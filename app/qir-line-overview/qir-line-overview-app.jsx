@@ -192,14 +192,12 @@ function App(){
     React.createElement(window.PageHeader,{
       backHref:'/',
       avatarText:'สด',
+      navbarExtra:scopeToggle,
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวม QIR '+scopeLabel}],
       title:'ภาพรวม QIR '+scopeLabel,
-      actions:React.createElement(React.Fragment,null,
-        scopeToggle,
-        tab==='sel'
-          ?React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'plus',size:16}),onClick:goSelect},'คัดเลือกประจำปี')
-          :React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'download',size:16}),onClick:()=>window.qqExportExcel(processes,quarters)},'Export Excel')
-      ),
+      actions:tab==='sel'
+        ?React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'plus',size:16}),onClick:goSelect},'คัดเลือกประจำปี')
+        :React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'download',size:16}),onClick:()=>window.qqExportExcel(processes,quarters)},'Export Excel'),
       subtitle:tab==='sel'
         ?'ติดตามสถานะการคัดเลือก QIR ระดับ'+scopeLabel+'ของ '+scopeName+' ในแต่ละรอบปี'
         :'ติดตามความคืบหน้ารายไตรมาสของ QIR ที่ '+scopeName+' คัดเลือกไว้ · คลิกที่การ์ดไตรมาสเพื่อดูรายละเอียดหรือรายงานผล',

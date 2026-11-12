@@ -20,10 +20,10 @@ const PERIOD = {
 
 const ACTIVITY_ALL = [
 {id:1,actor:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',action:'ส่งรายงาน SLA',target:'"ระยะเวลาแก้ไขไฟฟ้าขัดข้อง"',statusKey:'submitted',time:'วันนี้ 09:42',audience:['admin','manager']},
-{id:2,actor:'กนอ. · สมชาย ตั้งใจดี',action:'คืนแก้ไขรายงาน',target:'"อัตราการติดตั้งมิเตอร์ใหม่" — เอกสารหลักฐานไม่ครบ',statusKey:'returned',time:'วันนี้ 08:15',audience:['admin','manager','staff']},
+{id:2,actor:'กนอ. · สมชาย ตั้งใจดี',action:'คืนแก้ไขรายงาน',target:'"อัตราการติดตั้งมิเตอร์ใหม่" — เอกสารหลักฐานไม่ครบ',statusKey:'returned',time:'วันนี้ 08:15',audience:['admin','manager','province','branch']},
 {id:3,actor:'ผู้บริหารกอง · วิภา รักงาน',action:'รับรองผลรายงาน',target:'"อัตราความพึงพอใจลูกค้า"',statusKey:'certified',time:'เมื่อวาน 17:50',audience:['admin','manager']},
 {id:4,actor:'กนอ.',action:'แก้ไข BA Master',target:'ปรับค่าเป้าหมาย KPI "เวลาตอบสนอง Call Center" จาก 90% เป็น 92%',statusKey:'locked',time:'เมื่อวาน 14:02',audience:['admin']},
-{id:5,actor:'ผู้บริหารสายงาน · ประยุทธ์ มั่นคง',action:'มอบหมาย Learning Form ปี 2569',target:'ให้ 6 หน่วยงานในสายงาน',statusKey:'resubmitted',time:'2 วันที่แล้ว',audience:['admin','manager','staff']},
+{id:5,actor:'ผู้บริหารสายงาน · ประยุทธ์ มั่นคง',action:'มอบหมาย Learning Form ปี 2569',target:'ให้ 6 หน่วยงานในสายงาน',statusKey:'resubmitted',time:'2 วันที่แล้ว',audience:['admin','manager','province','branch']},
 {id:6,actor:'กนอ.',action:'ล็อกข้อมูลรอบรายงาน',target:'มิถุนายน 2569',statusKey:'locked',time:'5 วันที่แล้ว',audience:['admin','manager']},
 {id:7,actor:'ฝ่ายปฏิบัติการเขต 4',action:'ส่งรายงานใหม่หลังแก้ไข',target:'"ระยะเวลาการซ่อมแซมระบบจำหน่าย"',statusKey:'resubmitted',time:'6 วันที่แล้ว',audience:['admin']},
 {id:8,actor:'ระบบ',action:'สร้าง QIR อัตโนมัติ',target:'จาก KPI ที่ไม่ผ่านเกณฑ์ "อัตราไฟดับเฉลี่ยต่อราย (SAIFI)"',statusKey:'returned',time:'6 วันที่แล้ว',audience:['admin','manager']}
@@ -31,7 +31,7 @@ const ACTIVITY_ALL = [
 
 const ROLES = {
   admin:{
-    key:'admin',roleLabel:'กนอ. (System Admin)',shortLabel:'กนอ.',division:'กองพัฒนาระบบงานองค์กร (กพอ.)',
+    key:'admin',roleLabel:'กนอ. (System Admin)',shortLabel:'admin/ กนอ.',division:'กองพัฒนาระบบงานองค์กร (กพอ.)',
     person:'สมหญิง ดูแลดี',initials:'สด',scopeLabel:'ทุกหน่วยงานทั่วองค์กร',
     counts:{not_reported:32,draft:58,submitted:96,returned:21,resubmitted:34,certified:152,locked:35},
     bannerText:'มี 12 หน่วยงานยังไม่ส่งรายงาน SLA ประจำเดือนกรกฎาคม 2569',
@@ -44,11 +44,13 @@ const ROLES = {
       ba:{enabled:true,badge:'จัดการได้',cta:'จัดการ BA Master',ctaVariant:'primary',stat:'5 รายการรอตรวจสอบ'},
       sla:{enabled:true,badge:'ภาพรวมองค์กร',cta:'ดูรายงานทั้งหมด',ctaVariant:'secondary',stat:'96 ส่งแล้ว · 21 ถูกคืน',href:'/sla-overview'},
       learning:{enabled:true,badge:'ภาพรวมองค์กร',cta:'จัดการ learning form',ctaVariant:'secondary',stat:'8 หน่วยงานอยู่ระหว่างวิเคราะห์',href:'/learning-form-overview-admin'},
-      qirLine:{enabled:true,badge:'สายงาน',cta:'ไปที่ QIR',ctaVariant:'secondary',stat:'1 กลุ่มรอคัดเลือก',href:'/qir-line-overview'}
+      qirLine:{enabled:true,badge:'สายงาน',cta:'ไปที่ QIR',ctaVariant:'secondary',stat:'1 กลุ่มรอคัดเลือก',href:'/qir-line-overview'},
+      slaTracking:{enabled:true,badge:'SLA Tracking',cta:'ไปที่ติดตามสถานะ SLA',ctaVariant:'secondary',stat:'ติดตามสถานะคำร้อง SLA ทั่วองค์กร',href:'/sla-status-tracking'},
+      dashboard:{enabled:true,badge:'ตัวอย่าง (Mock)',cta:'ดูแดชบอร์ด',ctaVariant:'secondary',stat:'ภาพรวมข้อมูล SLA Tracking รายกระบวนการ',href:'/sla-dashboard'}
     }
   },
   manager:{
-    key:'manager',roleLabel:'ผู้บริหารระดับฝ่าย/เขต',shortLabel:'ฝ่าย/เขต',division:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',
+    key:'manager',roleLabel:'ผู้บริหารระดับฝ่าย/เขต',shortLabel:'สายงาน/ฝ่าย/เขต',division:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',
     person:'ไฟฟ้า สว่างจ้า',initials:'ปม',scopeLabel:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',
     counts:{not_reported:2,draft:4,submitted:6,returned:2,resubmitted:3,certified:5,locked:2},
     bannerText:'คุณมีรายการที่ยังไม่รายงาน 4 รายการ ก่อนถึงกำหนดส่ง',
@@ -61,23 +63,46 @@ const ROLES = {
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
       sla:{enabled:true,badge:'ต้องดำเนินการ',cta:'ไปที่รายงาน SLA',ctaVariant:'primary',stat:'4 ต้องกรอก · 2 ถูกคืน',href:'/sla-overview'},
       learning:{enabled:true,badge:'ได้รับมอบหมาย',cta:'ไปที่ Learning Form',ctaVariant:'secondary',stat:'2 รายการรอดำเนินการ',href:'/learning-form-overview'},
-      qirLine:{enabled:true,badge:'สายงาน',cta:'ไปที่ QIR',ctaVariant:'secondary',stat:'1 กลุ่มรอคัดเลือก',href:'/qir-line-overview'}
+      qirLine:{enabled:true,badge:'สายงาน',cta:'ไปที่ QIR',ctaVariant:'secondary',stat:'1 กลุ่มรอคัดเลือก',href:'/qir-line-overview'},
+      slaTracking:{enabled:true,badge:'SLA Tracking',cta:'ไปที่ติดตามสถานะ SLA',ctaVariant:'secondary',stat:'ติดตามสถานะคำร้อง SLA ของหน่วยงาน',href:'/sla-status-tracking'},
+      dashboard:{enabled:true,badge:'ตัวอย่าง (Mock)',cta:'ดูแดชบอร์ด',ctaVariant:'secondary',stat:'ภาพรวมข้อมูล SLA Tracking รายกระบวนการ',href:'/sla-dashboard'}
     }
   },
-  staff:{
-    key:'staff',roleLabel:'พนักงานหน้างาน',shortLabel:'หน้างาน',division:'แขวงเชียงใหม่ 2',
+  province:{
+    key:'province',roleLabel:'การไฟฟ้าส่วนภูมิภาคจังหวัด',shortLabel:'การไฟฟ้าจังหวัด',division:'การไฟฟ้าส่วนภูมิภาคจังหวัดพิษณุโลก',
     person:'มานี ใจดี',initials:'มจ',scopeLabel:'หน่วยงานของฉันเท่านั้น',
     counts:{not_reported:1,draft:1,submitted:1,returned:0,resubmitted:1,certified:1,locked:1},
-    bannerText:'คุณมี Learning Form ที่ได้รับมอบหมาย 1 รายการ',
+    bannerText:'คุณมีรายงานผล P1-P11 ที่ต้องติดตามก่อนถึงกำหนดส่ง',
+    hideReportTasks:true,
     kpi:[
       {value:2,label:'งานที่ต้องทำวันนี้',cta:'ดูงานของฉัน',color:'success'},
-      {value:1,label:'Learning Form รอดำเนินการ',cta:'ไปที่ Learning Form',color:'blue'},
+      {value:1,label:'รายงาน P1-P11 รอดำเนินการ',cta:'ไปที่รายงานผล P1-P11',color:'blue'},
       {value:1,label:'SLA ของฉันที่ต้องติดตาม',cta:'ดูผลของฉัน',color:'error'}
     ],
     cards:{
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
-      sla:{enabled:false,badge:'ดูผลของฉัน',cta:'ดูผล SLA ของฉัน',ctaVariant:'primary',stat:'1 รายการรอกรอก',href:'/sla-status-tracking'},
-      learning:{enabled:true,badge:'ได้รับมอบหมาย',cta:'กรอก Learning Form',ctaVariant:'primary',stat:'1 รายการ ครบกำหนด 20 ก.ค.',href:'/learning-form-overview-province'}
+      p1p11:{enabled:true,badge:'รายงานประจำปี',cta:'ไปที่รายงานผล P1-P11',ctaVariant:'primary',stat:'รายงานผล P1-P11 และ QIR ประจำปี',href:'/p1-p11-overview'},
+      slaTracking:{enabled:true,badge:'SLA Tracking',cta:'ไปที่ติดตามสถานะ SLA',ctaVariant:'secondary',stat:'ติดตามสถานะคำร้อง SLA ของหน่วยงาน',href:'/sla-status-tracking'},
+      dashboard:{enabled:true,badge:'ตัวอย่าง (Mock)',cta:'ดูแดชบอร์ด',ctaVariant:'secondary',stat:'ภาพรวมข้อมูล SLA Tracking รายกระบวนการ',href:'/sla-dashboard'},
+      qirActivity:{enabled:true,badge:'กิจกรรม QIR',cta:'ไปที่กิจกรรม QIR',ctaVariant:'secondary',stat:'ข้อเสนอโอกาสในการปรับปรุงกระบวนการ (QIR) ประจำปี',href:'/qir-annual-overview'}
+    }
+  },
+  branch:{
+    key:'branch',roleLabel:'การไฟฟ้าส่วนภูมิภาคสาขา',shortLabel:'การไฟฟ้าสาขา',division:'การไฟฟ้าส่วนภูมิภาคสาขาวังทอง',
+    person:'มานี ใจดี',initials:'มจ',scopeLabel:'หน่วยงานของฉันเท่านั้น',
+    counts:{not_reported:1,draft:1,submitted:1,returned:0,resubmitted:1,certified:1,locked:1},
+    bannerText:'คุณมีรายงานผล P1-P11 ที่ต้องติดตามก่อนถึงกำหนดส่ง',
+    hideReportTasks:true,
+    kpi:[
+      {value:2,label:'งานที่ต้องทำวันนี้',cta:'ดูงานของฉัน',color:'success'},
+      {value:1,label:'รายงาน P1-P11 รอดำเนินการ',cta:'ไปที่รายงานผล P1-P11',color:'blue'},
+      {value:1,label:'SLA ของฉันที่ต้องติดตาม',cta:'ดูผลของฉัน',color:'error'}
+    ],
+    cards:{
+      ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
+      p1p11:{enabled:true,badge:'รายงานประจำปี',cta:'ไปที่รายงานผล P1-P11',ctaVariant:'primary',stat:'รายงานผล P1-P11 และ QIR ประจำปี',href:'/p1-p11-overview'},
+      slaTracking:{enabled:true,badge:'SLA Tracking',cta:'ไปที่ติดตามสถานะ SLA',ctaVariant:'secondary',stat:'ติดตามสถานะคำร้อง SLA ของหน่วยงาน',href:'/sla-status-tracking'},
+      dashboard:{enabled:true,badge:'ตัวอย่าง (Mock)',cta:'ดูแดชบอร์ด',ctaVariant:'secondary',stat:'ภาพรวมข้อมูล SLA Tracking รายกระบวนการ',href:'/sla-dashboard'}
     }
   }
 };

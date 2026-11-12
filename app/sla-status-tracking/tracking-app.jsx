@@ -108,7 +108,7 @@ function App(){
     React.createElement(Sidebar,null),
     React.createElement('div',{className:'main-col'},
       React.createElement(window.PageHeader,{
-        backHref:'/',
+        hideNavbarBrand:true,
         avatarText:'มจ',
         breadcrumb:[{label:'ติดตามสถานะ'},{label:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง'}],
         title:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง',

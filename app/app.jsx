@@ -134,7 +134,8 @@ function TopBar({role,setRoleKey}){
   const NAV_BY_ROLE={
     admin:{ba:'/ba-sla-master',sla:'/sla-overview',learning:'/learning-form-overview-admin'},
     manager:{ba:'/ba-structure-view',sla:'/sla-overview',learning:'/learning-form-overview'},
-    staff:{ba:'/ba-structure-view',sla:'/sla-status-tracking',learning:'/learning-form-overview-province'}
+    province:{ba:'/ba-structure-view',sla:'/sla-status-tracking',learning:'/learning-form-overview-province'},
+    branch:{ba:'/ba-structure-view',sla:'/sla-status-tracking',learning:'/learning-form-overview-province'}
   };
   const nav=NAV_BY_ROLE[role.key]||NAV_BY_ROLE.manager;
   const navLinks=[
@@ -169,10 +170,16 @@ function TopBar({role,setRoleKey}){
       )
     ),
     React.createElement('div',{className:'topbar-right'},
-      React.createElement('div',{className:'role-switcher',role:'group','aria-label':'สลับมุมมองตาม Role (สำหรับตรวจสอบ)'},
-        Object.values(window.ROLES).map(r=>
-          React.createElement(Button,{key:r.key,variant:role.key===r.key?'primary':'tertiary',size:'sm',className:'role-pill-btn',onClick:()=>setRoleKey(r.key)},r.shortLabel)
-        )
+      React.createElement('div',{className:'role-switcher-wrap'},
+        React.createElement('span',{className:'role-switcher-label'},'role:'),
+        React.createElement(window.SelectMenu,{
+          className:'role-switcher-select',
+          style:{width:'168px'},
+          ariaLabel:'สลับมุมมองตาม Role (สำหรับตรวจสอบ)',
+          value:role.key,
+          options:Object.values(window.ROLES).map(r=>({value:r.key,label:r.shortLabel})),
+          onChange:setRoleKey
+        })
       ),
       React.createElement('div',{className:'icon-btn-wrap'},
         React.createElement(Button,{variant:'tertiary',size:'sm',iconOnly:true,leadingIcon:React.createElement(Icon,{name:'bell',size:19}),onClick:()=>setNotifOpen(v=>!v),'aria-label':'การแจ้งเตือน '+unreadCount+' รายการ'}),
@@ -250,11 +257,24 @@ function ModuleCard({title,desc,descStyle,badge,cta,ctaVariant,stat,enabled,acce
 
 function ModuleCards({role}){
   const c=role.cards;
-  return React.createElement('section',{className:'module-grid'+(c.qirLine?' is-4':'')},
+  if(c.p1p11){
+    const p1CardCount=['ba','p1p11','slaTracking','dashboard','qirActivity'].filter(k=>c[k]).length;
+    return React.createElement('section',{className:'module-grid'+(p1CardCount===4?' is-4':'')},
+      React.createElement(ModuleCard,{title:'BA & SLA Master',desc:'โครงสร้างสถาปัตยกรรมธุรกิจและตัวชี้วัด SLA ต้นแบบขององค์กร',img:'/assets/SLAandBAmaster.png',href:'/ba-structure-view',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.ba}),
+      React.createElement(ModuleCard,{title:'รายงานผล SLA (P1-P11)',desc:'- ดูภาพรวมและรายงานผล SLA รายเดือน กระบวนการ P1-P11',img:'/assets/SLAtracking.webp',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.p1p11}),
+      React.createElement(ModuleCard,{title:'ติดตามสถานะ SLA',desc:'ค้นหาและติดตามสถานะคำร้อง SLA ของหน่วยงานแบบรายเหตุการณ์',img:'/assets/sla%20tracking.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.slaTracking}),
+      React.createElement(ModuleCard,{title:'แดชบอร์ด',desc:'แดชบอร์ดภาพรวมข้อมูล SLA Tracking รายกระบวนการ',img:'/assets/Learningform.webp',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.dashboard}),
+      c.qirActivity&&React.createElement(ModuleCard,{title:'กิจกรรม QIR',desc:'ข้อเสนอโอกาสในการปรับปรุงกระบวนการ (QIR) ประจำปีของหน่วยงาน',img:'/assets/qir-line-building.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.qirActivity})
+    );
+  }
+  const cardCount=['ba','sla','learning','qirLine','slaTracking','dashboard'].filter(k=>c[k]).length;
+  return React.createElement('section',{className:'module-grid'+(cardCount===4?' is-4':'')},
     React.createElement(ModuleCard,{title:'BA & SLA Master',desc:'โครงสร้างสถาปัตยกรรมธุรกิจและตัวชี้วัด SLA ต้นแบบขององค์กร',img:'/assets/SLAandBAmaster.png',href:role.key==='admin'?'/ba-sla-master':'/ba-structure-view',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.ba}),
-    React.createElement(ModuleCard,{title:'SLA Tracking & รายงานผล SLA',desc:['- กรอกผล ตรวจสอบและติดตามสถานะ SLA',React.createElement('br',{key:'br1'}),'- รายงานผล SLA (รายเดือน)',React.createElement('br',{key:'br2'}),'- SLA Dashboard'],img:'/assets/SLAtracking.webp',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.sla}),
+    React.createElement(ModuleCard,{title:'รายงานผล SLA',desc:role.key==='admin'?['- รายงานผล SLA (รายเดือน)',React.createElement('br',{key:'br1'}),'- ตรวจสอบและติดตามสถานะกระบวนการ P1-P11',React.createElement('br',{key:'br2'}),'- Dashboard SLA รายเดือน']:['- กรอกผล ตรวจสอบและติดตามสถานะ SLA',React.createElement('br',{key:'br1'}),'- รายงานผล SLA (รายเดือน)',React.createElement('br',{key:'br2'}),'- SLA Dashboard'],img:'/assets/SLAtracking.webp',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.sla}),
     React.createElement(ModuleCard,{title:'Learning Form & กิจกรรม QIR',desc:'ทบทวน SLA ที่ไม่ผ่านเกณฑ์และวางแผนปรับปรุงกระบวนการ',img:'/assets/Learningform.webp',...c.learning}),
-    c.qirLine&&React.createElement(ModuleCard,{title:'คัดเลือก QIR สายงาน & รายงานผล QIR',desc:['ภาพรวมคัดเลือก QIR สำหรับสายงาน',React.createElement('br',{key:'br'}),'และรายงานความคืบหน้า QIR รายไตรมาส'],img:'/assets/qir-line-building.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},...c.qirLine})
+    c.qirLine&&React.createElement(ModuleCard,{title:'เสนอคัดเลือก & รายงานผล QIR',desc:['ภาพรวมคัดเลือก QIR สำหรับสายงาน',React.createElement('br',{key:'br'}),'และรายงานความคืบหน้า QIR รายไตรมาส'],img:'/assets/qir-line-building.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},...c.qirLine}),
+    c.slaTracking&&React.createElement(ModuleCard,{title:'ติดตามสถานะ SLA',desc:'ค้นหาและติดตามสถานะคำร้อง SLA ของหน่วยงานแบบรายเหตุการณ์',img:'/assets/target.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.slaTracking}),
+    c.dashboard&&React.createElement(ModuleCard,{title:'แดชบอร์ด',desc:'แดชบอร์ดภาพรวมข้อมูล SLA Tracking รายกระบวนการ',img:'/assets/mascot-searching.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.dashboard})
   );
 }
 
@@ -331,7 +351,7 @@ function RoleInfoCard({role}){
 }
 
 function App(){
-  const [roleKey,setRoleKey]=React.useState('manager');
+  const [roleKey,setRoleKey]=React.useState('admin');
   const [bannerOpen,setBannerOpen]=React.useState(true);
   const role=window.ROLES[roleKey];
   return React.createElement(React.Fragment,null,
@@ -341,8 +361,8 @@ function App(){
       React.createElement(Hero,{role}),
       React.createElement('div',{className:'layout'},
         React.createElement('div',{className:'layout-main'},
-          React.createElement(SectionHeader,{title:'งานที่ต้องรายงาน'}),
-          React.createElement(ReportTasksRow,null),
+          !role.hideReportTasks&&React.createElement(SectionHeader,{title:'งานที่ต้องรายงาน'}),
+          !role.hideReportTasks&&React.createElement(ReportTasksRow,null),
           React.createElement(SectionHeader,{title:'ฟีเจอร์หลัก'}),
           React.createElement(ModuleCards,{role}),
           React.createElement(FeatureRow,null),

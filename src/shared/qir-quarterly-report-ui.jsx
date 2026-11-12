@@ -45,7 +45,8 @@ function QqOverview({processes,quarters,onOpenCell}){
     processes.map(p=>React.createElement('div',{key:p.key,className:'qq-ov-row'},
       React.createElement('div',{className:'qq-ov-info'},
         React.createElement('span',{className:'qq-ov-group'},p.isOwn?window.QLF_LINE_NAME:p.group),
-        React.createElement('div',{className:'qq-ov-title'},p.title)
+        React.createElement('div',{className:'qq-ov-title'},p.title),
+        React.createElement('div',{className:'qq-ov-process'},window.qlfProcessLabel(p.processKey))
       ),
       quarters.map(q=>React.createElement(QqOverviewCell,{key:q.key,process:p,quarter:q,onOpen:onOpenCell}))
     ))

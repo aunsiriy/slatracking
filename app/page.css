@@ -27,8 +27,10 @@ button{font-family:inherit}
   .nav-menu{display:block}
 }
 .topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.role-switcher{display:flex;gap:2px;background:var(--pea-bg-secondary);border:1px solid var(--pea-border-secondary);border-radius:9999px;padding:3px;margin-right:6px;flex-shrink:0}
-.role-pill-btn{border-radius:9999px !important;white-space:nowrap;padding:6px 12px !important;height:auto !important;min-height:0 !important}
+.role-switcher-wrap{display:flex;align-items:center;gap:8px;margin-right:6px;flex-shrink:0}
+.role-switcher-label{font-size:12.5px;font-weight:600;color:var(--pea-text-tertiary);white-space:nowrap}
+.role-switcher-select{flex-shrink:0}
+.role-switcher-select .peasel-trigger{min-height:36px;padding:6px 10px;font-weight:600}
 .icon-btn-wrap{position:relative;flex-shrink:0}
 .notif-count{position:absolute;top:-2px;right:-2px;min-width:15px;height:15px;padding:0 3px;border-radius:9999px;background:var(--pea-bg-error-solid);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;pointer-events:none}
 .user-menu{position:relative}
@@ -92,7 +94,7 @@ button{font-family:inherit}
 /* ---- module cards v2 ---- */
 .module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .module-grid.is-4{grid-template-columns:repeat(4,1fr)}
-.module-card-v2{position:relative;min-height:300px;padding:22px;display:grid;grid-template-columns:63% 37%;grid-template-rows:1fr auto;column-gap:14px;overflow:hidden}
+.module-card-v2{position:relative;min-height:300px;padding:22px;display:grid;grid-template-columns:63fr 37fr;grid-template-rows:1fr auto;column-gap:14px;overflow:hidden}
 .module-card-v2.is-view-only{background:#155EEF;transition:transform .2s ease,box-shadow .2s ease;animation:moduleCardIn .5s ease both}
 .module-card-v2.is-view-only:hover{transform:translateY(-4px);box-shadow:0 16px 32px -12px rgba(21,94,239,.35)}
 @keyframes moduleCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
