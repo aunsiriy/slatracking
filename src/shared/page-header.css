@@ -27,7 +27,7 @@
 
 .ph-titlerow{padding:18px 0;background:#fff}
 .ph-titlerow .ph-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.ph-title-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ph-title-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .ph-title{font-size:22px;font-weight:700;color:var(--pea-text-primary);margin:0}
 .ph-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
 

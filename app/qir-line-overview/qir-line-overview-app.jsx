@@ -1,4 +1,4 @@
-const {Button}=window.DesignSystem_cbd181;
+const {Button,Badge}=window.DesignSystem_cbd181;
 
 // มุมมองของสายงาน (default) — ติดตามและคัดเลือก QIR ของฝ่ายภายใต้สายงาน
 const QLO_LINE_NAME='สายงานดิจิทัลและการสื่อสาร';
@@ -44,7 +44,7 @@ function QloTabs({active,setActive,pendingCount,showReporting}){
 
 // Cumulative narrative log of what's been done on the line's QIR this fiscal year,
 // one entry per quarter it was updated in (some quarters cover several dated actions).
-// Shown collapsed by default above the KPI cards on the "รายงานรายไตรมาส" tab — a
+// Shown expanded by default above the KPI cards on the "รายงานรายไตรมาส" tab — a
 // quick narrative overview distinct from the per-process quarterly grid below it.
 const QLO_QUARTERLY_LOG=[
   {quarter:'Q1',lines:[
@@ -62,7 +62,7 @@ const QLO_QUARTERLY_LOG=[
 ];
 
 function QloQuarterlyLogSection({year}){
-  const [open,setOpen]=React.useState(false);
+  const [open,setOpen]=React.useState(true);
   return React.createElement('div',{className:'card qlo-log'},
     React.createElement('button',{type:'button',className:'qlo-log-head',onClick:()=>setOpen(!open)},
       React.createElement('span',{className:'qlo-log-head-left'},
@@ -84,11 +84,40 @@ function QloQuarterlyLogSection({year}){
   );
 }
 
-function SelectionKpiCards({rows}){
-  const total=rows.length;
-  const latestYear=total?rows.map(r=>Number(r.year)).sort((a,b)=>b-a)[0]:null;
+// กนอ. watches every line and zone at once, so its selection tab leads with an org-wide
+// view of who has sent their annual QIR selection in. A closed year counts as complete.
+function qirSelBuildGroups(scopeKey,year){
+  const open=year===window.QIR_SEL_OPEN_YEAR;
+  if(scopeKey==='line'){
+    const depts=window.ORG_LINE_DEPTS||[];
+    const sentDepts=window.QIR_SEL_SENT_DEPTS||[];
+    return Array.from(new Set(depts.map(d=>d.line))).map(line=>({
+      key:line,name:line,
+      children:depts.filter(d=>d.line===line).map(d=>({name:d.dept,sent:!open||sentDepts.indexOf(d.dept)>=0}))
+    }));
+  }
+  return (window.ORG_ZONES||[]).map(zone=>{
+    const sentUnits=(window.QIR_SEL_SENT_ZONE_UNITS||{})[zone]||[];
+    return {
+      key:zone,name:zone,
+      children:(window.ORG_ZONE_UNIT_NAMES||[]).map((unit,i)=>({name:unit,sent:!open||sentUnits.indexOf(i)>=0}))
+    };
+  });
+}
+
+function SelectionOverview(){
+  return React.createElement(window.SubmissionOverview,{
+    title:'ภาพรวมการส่งคัดเลือก QIR ประจำปี',
+    subtitle:s=>'สถานะการส่งผลคัดเลือก QIR ประจำปี รายหน่วยงาน ในแต่ละ'+s.label,
+    years:window.QIR_SEL_YEARS||['2569'],
+    scopes:[{key:'line',label:'สายงาน',unitWord:'ฝ่าย'},{key:'zone',label:'การไฟฟ้าเขต',unitWord:'หน่วยงาน'}],
+    buildGroups:qirSelBuildGroups
+  });
+}
+
+function SelectionKpiCards({rows,latestYear}){
   const cards=[
-    {icon:'calendar',label:'รอบปีทั้งหมด',value:total,color:'brand'},
+    {icon:'calendar',label:'รอบปีทั้งหมด',value:rows.length,color:'brand'},
     {icon:'check-circle',label:'ปีล่าสุดที่ส่ง',value:latestYear?'ปี '+latestYear:'—',color:'success'}
   ];
   return React.createElement('div',{className:'qlo-kpi-grid'},
@@ -138,6 +167,9 @@ function mergeRow(r,scope){
 }
 
 const QLO_INITIAL_SCOPE=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('scope')==='zone')?'zone':'line';
+// กนอ. oversees every line and zone rather than sitting in one of them, so it gets the
+// page without the scope toggle and always lands on the annual-selection tab.
+const QLO_IS_ADMIN=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='admin';
 
 function App(){
   const [scope,setScope]=React.useState(QLO_INITIAL_SCOPE);
@@ -149,6 +181,7 @@ function App(){
   // The history table is a record of what's actually happened, so only years with a
   // real submitted selection belong in it — a year nobody has picked yet isn't "history".
   const rows=scopeRowsRaw.map(r=>mergeRow(r,scope)).filter(r=>r.status==='submitted');
+  const latestYear=rows.length?rows.map(r=>Number(r.year)).sort((a,b)=>b-a)[0]:null;
   const [yearFilter,setYearFilter]=React.useState('all');
   const [search,setSearch]=React.useState('');
 
@@ -166,7 +199,7 @@ function App(){
   // someone who just finished picking proposals in October shouldn't land back on the
   // selection tab in January when reports are waiting, and vice versa. Zone view has
   // no reporting tab at all, so it always starts (and stays) on "sel".
-  const [tab,setTab]=React.useState(()=>(!isZone&&pendingCount>0)?'rep':'sel');
+  const [tab,setTab]=React.useState(()=>(!QLO_IS_ADMIN&&!isZone&&pendingCount>0)?'rep':'sel');
   function changeScope(next){setScope(next);if(next==='zone')setTab('sel');}
   const [modal,setModal]=React.useState(null);
   const [toast,setToast]=React.useState(null);
@@ -192,19 +225,24 @@ function App(){
     React.createElement(window.PageHeader,{
       backHref:'/',
       avatarText:'สด',
-      navbarExtra:scopeToggle,
+      navbarExtra:QLO_IS_ADMIN?null:scopeToggle,
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวม QIR '+scopeLabel}],
       title:'ภาพรวม QIR '+scopeLabel,
+      titleExtra:QLO_IS_ADMIN&&latestYear&&React.createElement(Badge,{label:'ปีล่าสุดที่ส่ง ปี '+latestYear,type:'pill-color',color:'success',size:'sm'}),
       actions:tab==='sel'
         ?React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'plus',size:16}),onClick:goSelect},'คัดเลือกประจำปี')
         :React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'download',size:16}),onClick:()=>window.qqExportExcel(processes,quarters)},'Export Excel'),
-      subtitle:tab==='sel'
-        ?'ติดตามสถานะการคัดเลือก QIR ระดับ'+scopeLabel+'ของ '+scopeName+' ในแต่ละรอบปี'
-        :'ติดตามความคืบหน้ารายไตรมาสของ QIR ที่ '+scopeName+' คัดเลือกไว้ · คลิกที่การ์ดไตรมาสเพื่อดูรายละเอียดหรือรายงานผล',
+      subtitle:QLO_IS_ADMIN
+        ?'ติดตามสถานะการคัดเลือก QIR ทุกสายงาน ในแต่ละรอบปีและตรวจสอบ จัดทำรายงานรายไตรมาส'
+        :tab==='sel'
+          ?'ติดตามสถานะการคัดเลือก QIR ระดับ'+scopeLabel+'ของ '+scopeName+' ในแต่ละรอบปี'
+          :'ติดตามความคืบหน้ารายไตรมาสของ QIR ที่ '+scopeName+' คัดเลือกไว้ · คลิกที่การ์ดไตรมาสเพื่อดูรายละเอียดหรือรายงานผล',
       tabs:React.createElement(QloTabs,{active:tab,setActive:setTab,pendingCount,showReporting:!isZone})
     }),
     tab==='sel'?React.createElement('main',{className:'lfcontent'},
-      React.createElement(SelectionKpiCards,{rows}),
+      QLO_IS_ADMIN
+        ?React.createElement(SelectionOverview,null)
+        :React.createElement(SelectionKpiCards,{rows,latestYear}),
       React.createElement('div',{className:'card lsection'},
         React.createElement('div',{className:'lsection-head'},
           React.createElement('div',null,
