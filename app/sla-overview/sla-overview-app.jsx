@@ -1,5 +1,9 @@
 const {Button,Badge}=window.DesignSystem_cbd181;
 
+// กนอ. มีทางเข้า SLA Tracking และแบบฟอร์มรายงานจากหน้าหลักอยู่แล้ว หน้านี้จึงไม่ต้องมีการ์ดทางลัดซ้ำ
+// เหลือแค่ Export Excel ที่ย้ายขึ้นไปอยู่กับปุ่มรายงานผลบนหัวข้อหน้า
+const SO_IS_ADMIN=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='admin');
+
 const STATUS_MAP={
   reported:{label:'รายงานแล้ว',color:'success'},
   not_reported:{label:'ยังไม่รายงาน',color:'gray'},
@@ -85,11 +89,14 @@ function App(){
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวมการรายงานผล SLA'}],
       title:'ภาพรวมการรายงานผล SLA',
       subtitle:'สรุปผลการดำเนินงาน SLA ของหน่วยงานคุณ กดดูหน่วยงานอื่นเพื่อดูภาพรวมทั้งองค์กร',
-      actions:React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'file-text',size:16}),onClick:()=>{window.location.href='/sla-report-form';}},'รายงานผล SLA')
+      actions:React.createElement(React.Fragment,null,
+        SO_IS_ADMIN&&React.createElement(Button,{variant:'secondary',size:'md',trailingIcon:React.createElement(Icon,{name:'download',size:16})},'Export Excel'),
+        React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'file-text',size:16}),onClick:()=>{window.location.href='/sla-report-form';}},'รายงานผล SLA')
+      )
     }),
     React.createElement('main',{className:'ocontent'},
       React.createElement(KpiCards,{data,showAll}),
-      React.createElement(FeatureCards),
+      !SO_IS_ADMIN&&React.createElement(FeatureCards),
       React.createElement(ListSection,{data,year,setYear,showAll,setShowAll})
     )
   );

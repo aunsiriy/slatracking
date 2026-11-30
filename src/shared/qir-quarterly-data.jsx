@@ -110,13 +110,12 @@ function qqSeedHistory(){
         const q=QIR_QUARTERLY_QUARTERS[qIndex];
         const values={};
         p.activities.forEach(a=>{values[a.id]=qqValueAt(a,qIndex);});
-        const approved=!(pi===1&&qIndex===2); // one deliberate "รอรับรอง" example, matching the reference mock
         qqSave(QIR_QUARTERLY_YEAR,p.key,q.key,{
           status:'submitted',values,
           narrative:'ดำเนินการตามแผนงาน'+q.label+'ตามที่กำหนดไว้ ไม่มีประเด็นติดขัด',
           effectiveness:null,
           reportedBy:window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-',reportedAt:q.range,
-          approvedBy:approved?QIR_QUARTERLY_APPROVER.name:null,approvedAt:approved?q.range:null
+          approvedBy:QIR_QUARTERLY_APPROVER.name,approvedAt:q.range
         });
       });
     });
@@ -137,12 +136,11 @@ function qqExportExcel(processes,quarters){
         'ไตรมาส':q.label,
         'ช่วงเวลา':q.range,
         'ความคืบหน้า (%)':total===null?'':total,
-        'สถานะ':!rec?'ยังไม่ถึงรอบ':(rec.approvedBy?'รับรองแล้ว':'รอรับรอง'),
+        'สถานะ':!rec?'ยังไม่ถึงรอบ':'ส่งรายงานแล้ว',
         'รายละเอียดผลการดำเนินงาน':rec?rec.narrative:'',
         'ผู้รายงาน':rec?rec.reportedBy:'',
         'วันที่รายงาน':rec?rec.reportedAt:'',
-        'ผู้รับรอง':rec&&rec.approvedBy?rec.approvedBy:'',
-        'วันที่รับรอง':rec&&rec.approvedAt?rec.approvedAt:''
+        'ผู้อนุมัติ':rec?(rec.approvedBy||QIR_QUARTERLY_APPROVER.name):''
       });
     });
   });

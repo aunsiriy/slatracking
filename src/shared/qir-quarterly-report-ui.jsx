@@ -22,17 +22,14 @@ function QqOverviewCell({process,quarter,onOpen}){
     React.createElement('span',{className:'qq-cell-todo-cta'},'กรอกรายงาน ',React.createElement(Icon,{name:'arrow-right',size:12}))
   );
   const total=window.qqProcessTotal(process,quarter.index);
-  const approved=!!rec.approvedBy;
   return React.createElement('button',{type:'button',className:'qq-cell',onClick:()=>onOpen(process,quarter,isCurrent?'edit':'view')},
     React.createElement('div',{className:'qq-cell-head'},
-      React.createElement(Badge,{label:approved?'รับรองแล้ว':'รอรับรอง',type:'pill-color',color:approved?'success':'warning',size:'sm'}),
+      React.createElement(Badge,{label:'ส่งรายงานแล้ว',type:'pill-color',color:'success',size:'sm'}),
       React.createElement('span',{className:'qq-cell-pct'},total+'%')
     ),
     React.createElement('div',{className:'qq-progress'},React.createElement('div',{className:'qq-progress-bar',style:{width:total+'%'}})),
     React.createElement('div',{className:'qq-cell-person'},React.createElement(Icon,{name:'edit',size:12}),rec.reportedBy),
-    approved?
-      React.createElement('div',{className:'qq-cell-person'},React.createElement(Icon,{name:'check-circle',size:12}),rec.approvedBy):
-      React.createElement('div',{className:'qq-cell-note'},'ยังไม่มีผู้รับรอง')
+    React.createElement('div',{className:'qq-cell-person'},React.createElement(Icon,{name:'check-circle',size:12}),rec.approvedBy||window.QIR_QUARTERLY_APPROVER.name)
   );
 }
 function QqOverview({processes,quarters,onOpenCell}){
@@ -53,8 +50,8 @@ function QqOverview({processes,quarters,onOpenCell}){
   );
 }
 
-function QqFieldStatic({label,value}){
-  return React.createElement('div',{className:'qq-static-field'},
+function QqFieldStatic({label,value,boxed}){
+  return React.createElement('div',{className:'qq-static-field'+(boxed?' qq-static-field--boxed':'')},
     React.createElement('span',{className:'report-field-label'},label),
     React.createElement('div',{className:'qq-static-value'},value||'-')
   );
@@ -124,7 +121,8 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
       status,values,narrative,effectiveness:isQ4?eff:null,
       reportedBy:window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-',
       reportedAt:window.qqNow(),
-      approvedBy:existing?existing.approvedBy:null,approvedAt:existing?existing.approvedAt:null
+      // ไม่มีขั้นตอนรับรอง — เก็บชื่อผู้อนุมัติของหน่วยงานไว้แสดงและส่งออกเท่านั้น
+      approvedBy:window.QIR_QUARTERLY_APPROVER.name,approvedAt:existing?existing.approvedAt:null
     };
     window.QQ_STORE.save(window.QIR_QUARTERLY_YEAR,process.key,quarter.key,record);
     onSaved(status);
@@ -153,7 +151,7 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
           React.createElement('span',{className:'qq-table-total'},'รวม '+total()+'%')
         )
       ),
-      readOnly?React.createElement(QqFieldStatic,{label:'รายละเอียดผลการดำเนินงานไตรมาสนี้',value:narrative}):
+      readOnly?React.createElement(QqFieldStatic,{label:'รายละเอียดผลการดำเนินงานไตรมาสนี้',value:narrative,boxed:true}):
         React.createElement(Textarea,{label:'รายละเอียดผลการดำเนินงานไตรมาสนี้',isRequired:true,placeholder:'อธิบายสิ่งที่ดำเนินการในไตรมาสนี้ เช่น วันที่ประชุม หนังสือที่อ้างอิง ผลที่ได้',value:narrative,onChange:setNarrative,error:errors.narrative}),
       isQ4&&React.createElement('div',{className:'qq-eff-box'},
         React.createElement('div',{className:'qq-eff-head'},
@@ -178,12 +176,10 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
           React.createElement('div',{className:'qq-people-name'},existing?existing.reportedBy:(window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-')),
           React.createElement('div',{className:'qq-people-note'},readOnly?'รายงานเมื่อ '+existing.reportedAt:'ระบบบันทึกเวลาเมื่อกดยืนยัน')
         ),
-        React.createElement('div',{className:'qq-people-card'+(existing&&existing.approvedBy?'':' qq-people-card--pending')},
+        React.createElement('div',{className:'qq-people-card'},
           React.createElement('span',{className:'report-field-label'},React.createElement(Icon,{name:'check-circle',size:13}),window.QIR_QUARTERLY_APPROVER.position),
           React.createElement('div',{className:'qq-people-name'},window.QIR_QUARTERLY_APPROVER.name),
-          existing&&existing.approvedBy?
-            React.createElement('div',{className:'qq-people-note'},'รับรองเมื่อ '+existing.approvedAt):
-            React.createElement('div',{className:'qq-people-note qq-people-note--warn'},'รับรองหลังผู้รายงานยืนยัน')
+          React.createElement('div',{className:'qq-people-note'},'ผู้อนุมัติของหน่วยงาน')
         )
       )
     ),

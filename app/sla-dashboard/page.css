@@ -7,8 +7,11 @@ a:hover{color:var(--pea-text-brand-secondary-hover)}
 .card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
 
 .sdm-page{max-width:var(--app-content-max-width);margin:0 auto;padding:24px 28px 60px;display:flex;flex-direction:column;gap:16px}
-.sdm-note{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;background:var(--pea-bg-warning-secondary,#fffaf0)}
+.sdm-note{display:flex;align-items:flex-start;gap:10px;padding:12px 24px;background:var(--pea-bg-warning-secondary,#fffaf0);border-bottom:1px solid var(--pea-fg-warning-primary,#dc6803)}
 .sdm-note .icon{background-color:var(--pea-fg-warning-primary,#dc6803);margin-top:2px}
+.sdm-note strong{display:block;font-size:13px;font-weight:700;color:var(--pea-text-primary);margin-bottom:2px}
 .sdm-note p{margin:0;font-size:13.5px;color:var(--pea-text-secondary);line-height:1.6}
+.sdm-note p+p{margin-top:4px}
+.sdm-note-link{font-weight:600;text-decoration:underline}
 .sdm-frame{padding:12px;overflow:hidden}
 .sdm-img{width:100%;height:auto;display:block;border-radius:8px}

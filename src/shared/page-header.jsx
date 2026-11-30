@@ -27,9 +27,7 @@ function BreadcrumbRow({items,maxWidth}){
 }
 
 // Shared fixed header used across every route: 72px navbar (back + brand left,
-// omit both with `hideNavbarBrand` on pages that already show their own brand/back
-// in a side nav, optional `navbarExtra` + notification + profile right, always
-// edge-to-edge) →
+// optional `navbarExtra` + notification + profile right, always edge-to-edge) →
 // optional breadcrumb →
 // title row (+ optional actions) → optional subtitle → optional tabs. The
 // breadcrumb/title/subtitle/tabs rows have their content width-matched to the
@@ -38,7 +36,7 @@ function BreadcrumbRow({items,maxWidth}){
 // divider except the breadcrumb (never dividered) and the last section. The
 // whole header stays sticky to the viewport top instead of scrolling with
 // page content.
-function PageHeader({backHref,onBack,systemSubtitle,avatarText,breadcrumb,title,titleExtra,actions,subtitle,tabs,maxWidth,navbarExtra,hideNavbarBrand}){
+function PageHeader({backHref,onBack,systemSubtitle,avatarText,breadcrumb,title,titleExtra,actions,subtitle,tabs,maxWidth,navbarExtra}){
   const hasBreadcrumb=!!(breadcrumb&&breadcrumb.length);
   const sections=['navbar'];
   if(hasBreadcrumb)sections.push('breadcrumb');
@@ -50,8 +48,8 @@ function PageHeader({backHref,onBack,systemSubtitle,avatarText,breadcrumb,title,
   return React.createElement('header',{className:'ph'},
     React.createElement('div',{className:'ph-navbar'+(isLast('navbar')?'':' ph-bordered')},
       React.createElement('div',{className:'ph-navbar-left'},
-        !hideNavbarBrand&&React.createElement(BackControl,{backHref,onBack}),
-        !hideNavbarBrand&&React.createElement('div',{className:'ph-brand'},
+        React.createElement(BackControl,{backHref,onBack}),
+        React.createElement('div',{className:'ph-brand'},
           React.createElement(Image,{className:'ph-brand-logo',src:'/assets/sla-logo-checkmark.png',alt:'SLA',width:36,height:36}),
           React.createElement('div',{className:'ph-brand-word'},
             React.createElement('span',{className:'ph-brand-title'},'SLA Tracking System'),

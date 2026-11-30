@@ -19,6 +19,28 @@ button{font-family:inherit}
 .lreadonly-note{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:var(--pea-bg-secondary);border:1px solid var(--pea-border-secondary);color:var(--pea-text-secondary);font-size:13px;font-weight:600}
 .lstep-content--locked{pointer-events:none}
 .lstep-content--locked input,.lstep-content--locked textarea,.lstep-content--locked button{cursor:default}
+/* สถานะ "ส่งรายงานแล้ว" อ่านอย่างเดียว — ลบกรอบ/พื้นหลังของช่องกรอกให้อ่านเป็นข้อความธรรมดา
+   ไม่ให้ดูเหมือนช่องที่พิมพ์ได้ (กรอบอยู่ที่ div ครอบของ design system จึงเลือกด้วย :has)
+   field-sizing ทำให้ textarea หดตามเนื้อหาแทนที่จะค้างความสูงขั้นต่ำไว้ */
+.lstep-content--locked div:has(> input),
+.lstep-content--locked div:has(> textarea),
+.lstep-content--locked .peasel-trigger,
+.lstep-content--locked .lprocess-multiselect-trigger{border-color:transparent;background:transparent;box-shadow:none}
+/* ลูกศร dropdown สื่อว่ากดเลือกได้ จึงซ่อนตอนอ่านอย่างเดียว
+   (ไอคอนตั้ง display มาจาก inline style จึงต้อง !important ถึงจะทับได้) */
+.lstep-content--locked .peasel-trigger .icon,
+.lstep-content--locked .lprocess-multiselect-trigger .chevron-down{display:none !important}
+.lstep-content--locked input,
+.lstep-content--locked textarea{color:var(--pea-text-primary);resize:none;min-height:0;field-sizing:content}
+/* ปุ่มที่ใช้แก้ข้อมูล (เปลี่ยน/ลบ/เพิ่ม/อัปโหลด) ไม่มีความหมายตอนอ่านอย่างเดียว จึงซ่อนทิ้ง
+   ปุ่มของ design system ทุกตัวในส่วนนี้เป็นปุ่ม action ส่วนแท็บ/หัวข้อพับได้เป็นปุ่มของหน้าเอง (class ขึ้นต้น l) จึงยังอยู่ */
+.lstep-content--locked button.select-none,
+.lstep-content--locked .ldiagram-drop,
+.lstep-content--locked .ldiagram-preview-remove,
+.lstep-content--locked .lqir-remove{display:none}
+/* ตัวเลือกที่ไม่ได้ติ๊กไว้ไม่ต้องแสดง เหลือเฉพาะที่ผู้กรอกเลือกจริง */
+.lstep-content--locked label:has(input[type="checkbox"]:not(:checked)),
+.lstep-content--locked label:has(input[type="radio"]:not(:checked)){display:none}
 
 .lincomplete-modal{width:460px}
 .lincomplete-body{padding:32px 28px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}

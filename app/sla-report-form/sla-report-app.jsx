@@ -642,6 +642,7 @@ function App(){
         React.createElement(ReportLevelSelect)
       ),
       subtitle:React.createElement(React.Fragment,null,
+        React.createElement('div',{className:'rpage-head-desc'},'กรอกและส่งผลการดำเนินงาน SLA ประจำรอบ'),
         React.createElement('div',{className:'rpage-head-subtitle'},window.SLA_REPORT_DEPT.name),
         React.createElement('div',{className:'rpage-head-meta'},
           isReadOnlyHistoricalView?

@@ -1,6 +1,9 @@
 const {Button,Badge}=window.DesignSystem_cbd181;
 const P11_VIEW=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('view')==='1');
 const P11_VQ=P11_VIEW?'view=1':'';
+// การไฟฟ้าสาขาเข้าหน้านี้จากการ์ดหน้าหลัก (?role=branch) — ยังไม่ได้ต่อข้อมูลจริง จึงขึ้นหมายเหตุ
+// บอกทีมพัฒนาว่าต้องดึงจากระบบเดิมและกรองตามสังกัดของผู้ใช้
+const P11_IS_BRANCH=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='branch');
 
 function StatusIcon({color}){
   return React.createElement('span',{className:`pstatus-icon pstatus-icon--${color}`},React.createElement(Icon,{name:'file-text',size:14}));
@@ -25,6 +28,14 @@ function TreeRow({node,depth,onQirClick}){
   );
 }
 
+// role การไฟฟ้าสาขาเห็นได้เฉพาะระดับสาขา — ตัดแถวระดับจังหวัดออกและดันสาขาที่อยู่ใต้
+// จังหวัดขึ้นมาเป็นระดับบนสุดแทน (ระดับที่เหลือใต้สาขายังกางได้เหมือนเดิม)
+function p11VisibleTree(){
+  const tree=window.P11_TREE||[];
+  if(!P11_IS_BRANCH)return tree;
+  return tree.reduce((rows,node)=>rows.concat(node.level===0?(node.children||[]):[node]),[]);
+}
+
 function App(){
   const [month,setMonth]=React.useState('กรกฎาคม');
   const [year,setYear]=React.useState('2569');
@@ -35,7 +46,7 @@ function App(){
   function goToQir(node){window.location.href='/qir-annual-form'+(P11_VQ?'?'+P11_VQ:'');}
   return React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
-      backHref:'/learning-form-overview-province',
+      backHref:'/',
       systemSubtitle:'P1-P11 / QIR ประจำปี',
       title:React.createElement(React.Fragment,null,'P1-P11 / QIR ประจำปี',P11_VIEW&&React.createElement('span',{style:{marginLeft:'16px'}},React.createElement(Badge,{label:'ดูอย่างเดียว',type:'pill-color',color:'gray',size:'sm'}))),
       actions:React.createElement(React.Fragment,null,
@@ -44,6 +55,13 @@ function App(){
       )
     }),
     React.createElement('main',{className:'pcontent'},
+      P11_IS_BRANCH&&React.createElement('div',{className:'card pdevnote'},
+        React.createElement(Icon,{name:'alert-triangle',size:18}),
+        React.createElement('div',null,
+          React.createElement('strong',null,'หมายเหตุสำหรับทีมพัฒนา'),
+          React.createElement('p',null,'หน้านี้ของ role การไฟฟ้าสาขา ให้เชื่อมต่อข้อมูลไปที่ระบบ SLA Tracking (Phase 1) โดยกรองข้อมูลตามสังกัดของผู้ใช้ที่ล็อกอินเข้ามาเท่านั้น เช่น ผู้ใช้สังกัดการไฟฟ้าส่วนภูมิภาคสาขาบางระกำ จะเห็นเฉพาะข้อมูลระดับสาขาของตัวเอง ไม่เห็นระดับจังหวัดหรือสาขาอื่น')
+        )
+      ),
       React.createElement('div',{className:'card psearch-card'},
         React.createElement('span',{className:'psearch-label'},'ค้นหา'),
         React.createElement('div',{className:'psearch-row'},
@@ -73,7 +91,7 @@ function App(){
             React.createElement('th',null,'QIR')
           )),
           React.createElement('tbody',null,
-            window.P11_TREE.map(node=>React.createElement(TreeRow,{key:node.id,node,depth:0,onQirClick:goToQir}))
+            p11VisibleTree().map(node=>React.createElement(TreeRow,{key:node.id,node,depth:0,onQirClick:goToQir}))
           )
         )
       )

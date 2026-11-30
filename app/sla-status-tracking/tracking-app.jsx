@@ -104,23 +104,36 @@ function TablePagination(){
 
 function App(){
   const [tab,setTab]=React.useState('all');
-  return React.createElement('div',{className:'shell'},
-    React.createElement(Sidebar,null),
-    React.createElement('div',{className:'main-col'},
-      React.createElement(window.PageHeader,{
-        hideNavbarBrand:true,
-        avatarText:'มจ',
-        breadcrumb:[{label:'ติดตามสถานะ'},{label:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง'}],
-        title:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง',
-        tabs:React.createElement(Tabs,{active:tab,setActive:setTab})
-      }),
-      React.createElement('main',{className:'content'},
-        React.createElement(KpiCards,null),
-        React.createElement(SearchBar,null),
-        React.createElement(FilterChips,null),
-        React.createElement('div',{className:'card table-card'},
-          React.createElement('div',{className:'table-scroll'},React.createElement(DataTable,null)),
-          React.createElement(TablePagination,null)
+  return React.createElement(React.Fragment,null,
+    React.createElement('div',{className:'tsnote'},
+      React.createElement(Icon,{name:'alert-triangle',size:18}),
+      React.createElement('div',null,
+        React.createElement('strong',null,'หมายเหตุสำหรับทีมพัฒนา'),
+        React.createElement('p',null,'หน้านี้ให้เชื่อมต่อข้อมูลไปที่ระบบ SLA Tracking (Phase 1)'),
+        React.createElement('p',null,'ให้เชื่อมมาจากหน้า ',
+          React.createElement('a',{className:'tsnote-link',href:'https://slatracking-dev.pea.co.th/tracking?stage=p3',target:'_blank',rel:'noreferrer'},'https://slatracking-dev.pea.co.th/tracking?stage=p3'),
+          ' โดยข้อมูลที่แสดงให้ผูกกับผู้ใช้ที่ล็อกอินเข้ามา'
+        )
+      )
+    ),
+    React.createElement('div',{className:'shell'},
+      React.createElement(Sidebar,null),
+      React.createElement('div',{className:'main-col'},
+        React.createElement(window.PageHeader,{
+          backHref:'/',
+          avatarText:'มจ',
+          breadcrumb:[{label:'ติดตามสถานะ'},{label:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง'}],
+          title:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง',
+          tabs:React.createElement(Tabs,{active:tab,setActive:setTab})
+        }),
+        React.createElement('main',{className:'content'},
+          React.createElement(KpiCards,null),
+          React.createElement(SearchBar,null),
+          React.createElement(FilterChips,null),
+          React.createElement('div',{className:'card table-card'},
+            React.createElement('div',{className:'table-scroll'},React.createElement(DataTable,null)),
+            React.createElement(TablePagination,null)
+          )
         )
       )
     )

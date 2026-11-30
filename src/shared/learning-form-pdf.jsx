@@ -29,6 +29,23 @@ var LF_PDF_TABLE_BORDER = { hLineWidth: function () { return 1; }, vLineWidth: f
 var LF_PDF_YELLOW = '#FAE495';
 var LF_PDF_LAVENDER = '#D0B9E6';
 
+// LETTER landscape (792pt) minus the 40pt page margins set in the doc definition.
+var LF_PDF_CONTENT_WIDTH = 712;
+// A table's numbers in `widths` are CONTENT widths: pdfmake adds cell padding (4pt per
+// side) and every vertical border (1pt) on top of them, so widths that sum to the
+// printable width still run off the right edge — the more columns, the further off.
+// Scale the requested proportions down into what is actually left for content.
+function lfPdfFitWidths(widths) {
+  var cols = widths.length;
+  // The trailing 2pt keeps a table off the exact right edge, where pdfmake still wraps
+  // the last column onto a second page.
+  var budget = LF_PDF_CONTENT_WIDTH - cols * 8 - (cols + 1) - 2;
+  var sum = widths.reduce(function (a, b) { return a + b; }, 0);
+  if (sum <= budget) return widths;
+  var scale = budget / sum;
+  return widths.map(function (w) { return Math.floor(w * scale * 100) / 100; });
+}
+
 // Renders a fixed option list as plain-text checkboxes ("[x] label" / "[ ] label") — safe
 // with any font, unlike Unicode ☑/☐ glyphs which aren't guaranteed to be in every typeface.
 function lfPdfCheckLines(options, selectedKeys) {
@@ -87,10 +104,9 @@ function lfPdfBuildMetaSection(data) {
     lfPdfHeaderBar('การประเมินและปรับปรุงกระบวนการ'),
     {
       // Fixed pixel widths throughout (never '*' — pdfmake's star-column sizing silently
-      // overflows the page with long/multi-line cell text) and always a bit LESS than the
-      // page's full content width (712pt here) — summing to the exact width also overflows,
-      // confirmed via a minimal repro. Leaving ~20pt of slack avoids both failure modes.
-      table: { widths: [108, 258, 48, 66, 78, 56, 36, 42], body: body, dontBreakRows: true },
+      // overflows the page with long/multi-line cell text), passed through lfPdfFitWidths
+      // so padding and borders are accounted for.
+      table: { widths: lfPdfFitWidths([108, 258, 48, 66, 78, 56, 36, 42]), body: body, dontBreakRows: true },
       layout: LF_PDF_TABLE_BORDER,
       margin: [0, 0, 0, 0]
     }
@@ -121,7 +137,7 @@ function lfPdfMetricRow(item, data) {
   ];
 }
 function lfPdfBuildMetricsSection(data) {
-  var widths = [100, 140, 55, 50, 45, 45, 45, 106, 106];
+  var widths = lfPdfFitWidths([100, 140, 55, 50, 45, 45, 45, 106, 106]);
   var body = [
     [
       { text: 'ขั้นตอน', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 9.5, margin: [5, 8, 5, 8] },
@@ -169,7 +185,7 @@ function lfPdfBuildDiagramSection(headerText, file) {
 
 // ส่วนที่ 3 — ประเด็นพิจารณาสำหรับการประเมินและปรับปรุงกระบวนการและจัดลำดับความสำคัญ
 function lfPdfBuildIssuesSection(data) {
-  var widths = [110, 186, 186, 140, 70];
+  var widths = lfPdfFitWidths([110, 186, 186, 140, 70]);
   var body = [
     [
       { text: 'ประเด็นพิจารณา', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 10, margin: [5, 7, 5, 7] },
@@ -199,7 +215,7 @@ function lfPdfBuildIssuesSection(data) {
 
   // QIR — บันทึกกิจกรรมที่จะดำเนินการ (ไม่มีหน้าต้นแบบแนบมาให้ จึงออกแบบให้อยู่ในภาษาเดียวกับส่วนอื่น)
   (data.qirGroups || []).forEach(function (g) {
-    var qirWidths = [40, 597, 55];
+    var qirWidths = lfPdfFitWidths([40, 597, 55]);
     var qirBody = [[
       { text: 'กิจกรรมที่จะดำเนินการ', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 9.5, margin: [5, 6, 5, 6], colSpan: 2 }, {},
       { text: 'น้ำหนัก', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 9.5, margin: [5, 6, 5, 6] }
@@ -215,7 +231,7 @@ function lfPdfBuildIssuesSection(data) {
     out.push({ text: 'QIR — บันทึกกิจกรรมที่จะดำเนินการ', bold: true, fontSize: 11, margin: [0, 14, 0, 6] });
     out.push({
       table: {
-        widths: [346, 346],
+        widths: lfPdfFitWidths([346, 346]),
         body: [[
           { text: 'ข้อเสนอโอกาสในการปรับปรุงกระบวนการ (QIR):\n' + (g.issueText || '-'), fontSize: 9.5, margin: [6, 6, 6, 6] },
           { text: 'สอดคล้องกับกระบวนการ: ' + procLabel + '\n\nหลักเกณฑ์ (Criteria):\n' + lfPdfCheckLines(data.qirCriteriaOptions, g.criteria), fontSize: 9.5, margin: [6, 6, 6, 6] }
@@ -231,7 +247,7 @@ function lfPdfBuildIssuesSection(data) {
 
 // ส่วนที่ 5 — การกำหนดตัวชี้วัดและเป้าหมายของกระบวนการ ประจำปี (ปีปัจจุบัน / ปีถัดไป)
 function lfPdfNextYearTable(leadingRows, laggingRows, targetLabel) {
-  var widths = [150, 432, 110];
+  var widths = lfPdfFitWidths([150, 432, 110]);
   var body = [[
     { text: 'ขั้นตอน', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 9.5, margin: [5, 6, 5, 6] },
     { text: 'ตัวชี้วัด', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 9.5, margin: [5, 6, 5, 6] },
@@ -259,7 +275,7 @@ function lfPdfBuildNextYearSection(data) {
 
 // ส่วนที่ 6 — องค์ความรู้ที่ใช้ / องค์ความรู้ใหม่ที่เกิดขึ้นจากการปรับปรุงกระบวนการ
 function lfPdfBuildKnowledgeSection(data) {
-  var widths = [173, 173, 173, 173];
+  var widths = lfPdfFitWidths([173, 173, 173, 173]);
   var body = [[
     { text: 'หัวข้อองค์ความรู้', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 10, margin: [5, 7, 5, 7] },
     { text: 'ที่อยู่ในการจัดเก็บ', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 10, margin: [5, 7, 5, 7] },
@@ -301,7 +317,7 @@ function lfPdfBuildGuideSection(formGuide) {
     ]);
   });
   return {
-    table: { widths: [70, 622], headerRows: 1, body: body },
+    table: { widths: lfPdfFitWidths([70, 622]), headerRows: 1, body: body },
     layout: LF_PDF_TABLE_BORDER
   };
 }

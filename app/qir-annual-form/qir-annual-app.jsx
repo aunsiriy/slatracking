@@ -79,11 +79,16 @@ function ActivityTable(){
   );
 }
 
-function App(){
+// `backHref` is overridable because /qir-annual-overview renders this same form
+// for the province role, and gets there straight from the homepage card rather
+// than through /p1-p11-overview.
+function App(props){
   const m=window.QIR_ANNUAL_META;
+  const backHref=(props&&props.backHref)||'/p1-p11-overview'+(QA_VIEW?'?view=1':'');
   return React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
-      backHref:'/p1-p11-overview'+(QA_VIEW?'?view=1':''),
+      backHref:backHref,
+      avatarText:props&&props.avatarText,
       systemSubtitle:'ข้อเสนอโอกาสในการปรับปรุงกระบวนการ (QIR)',
       breadcrumb:[{label:'ข้อเสนอโอกาสการปรับปรุงฯ (QIR)',href:'/'},{label:'P1-P11 / QIR ประจำปี',href:'/p1-p11-overview'+(QA_VIEW?'?view=1':'')},{label:'ข้อเสนอโอกาสในการปรับปรุงกระบวนการ (QIR)'}],
       title:React.createElement(React.Fragment,null,m.division,QA_VIEW&&React.createElement('span',{style:{marginLeft:'16px'}},React.createElement(Badge,{label:'ดูอย่างเดียว',type:'pill-color',color:'gray',size:'sm'}))),

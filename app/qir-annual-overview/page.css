@@ -1,27 +1,7 @@
-*{box-sizing:border-box}
-body{margin:0;background:var(--pea-bg-secondary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
-h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
-a{color:var(--pea-text-brand-secondary);text-decoration:none}
-a:hover{color:var(--pea-text-brand-secondary-hover)}
-.icon{display:inline-block;flex-shrink:0}
-.card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
-
-.qao-page{max-width:var(--app-content-max-width);margin:0 auto;padding:24px 28px 80px;display:flex;flex-direction:column;gap:16px}
-.qao-legend-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--pea-text-secondary)}
-.qao-legend-label{font-weight:700}
-.qao-legend-item{display:flex;align-items:center;gap:6px}
-.qao-status-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center}
-.qao-status-icon--blue{background:var(--pea-blue-50);color:var(--pea-blue-600)}
-.qao-status-icon--success{background:var(--pea-utility-success-50);color:var(--pea-utility-success-700)}
-.qao-status-icon--warning{background:var(--pea-utility-warning-50);color:var(--pea-utility-warning-600)}
-.qao-status-icon--error{background:var(--pea-utility-error-50);color:var(--pea-utility-error-700)}
-.qao-status-icon--gray{background:var(--pea-bg-tertiary);color:var(--pea-text-tertiary)}
-
-.qao-table-card{padding:0;overflow-x:auto}
-.qao-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:900px}
-.qao-table th{text-align:left;font-size:12px;font-weight:700;color:var(--pea-text-tertiary);padding:14px 16px;border-bottom:1px solid var(--pea-border-tertiary);white-space:nowrap}
-.qao-table td{padding:14px 16px;color:var(--pea-text-primary);vertical-align:middle}
-
-.qao-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:70px 20px;color:var(--pea-text-tertiary)}
-.qao-empty-icon{width:48px;height:48px;border-radius:10px;border:1px solid var(--pea-border-secondary);display:flex;align-items:center;justify-content:center;color:var(--pea-text-tertiary)}
-.qao-empty p{margin:0;font-size:14px;font-weight:700;color:var(--pea-text-secondary)}
+/* Base/form styles come from qir-annual-form/page.css (imported in view-inner.jsx);
+   this file only adds the dev note banner that sits above the page header. */
+.qaonote{display:flex;align-items:flex-start;gap:10px;padding:12px 24px;background:var(--pea-bg-warning-secondary,#fffaf0);border-bottom:1px solid var(--pea-fg-warning-primary,#dc6803)}
+.qaonote .icon{background-color:var(--pea-fg-warning-primary,#dc6803);margin-top:2px}
+.qaonote strong{display:block;font-size:13px;font-weight:700;color:var(--pea-text-primary);margin-bottom:2px}
+.qaonote p{margin:0;font-size:13.5px;color:var(--pea-text-secondary);line-height:1.6}
+.qaonote p+p{margin-top:4px}

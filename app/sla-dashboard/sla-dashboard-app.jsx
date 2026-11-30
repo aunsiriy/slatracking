@@ -8,6 +8,17 @@ const {Badge}=window.DesignSystem_cbd181;
 // what the real dashboard (per-process KPIs, charts, map) looks like there.
 function SlaDashboardMock(){
   return React.createElement(React.Fragment,null,
+    React.createElement('div',{className:'sdm-note'},
+      React.createElement(Icon,{name:'alert-triangle',size:18}),
+      React.createElement('div',null,
+        React.createElement('strong',null,'หมายเหตุสำหรับทีมพัฒนา'),
+        React.createElement('p',null,'หน้านี้ยังไม่เชื่อมต่อข้อมูลจริง — แสดงเป็นภาพตัวอย่างรูปแบบแดชบอร์ด SLA Tracking รายกระบวนการ (ตัวกรองพื้นที่/เหตุการณ์/วันเวลา, การ์ดสรุปผล, กราฟสาเหตุ, 10 อันดับสาขา, แผนที่) เพื่อให้ทีมพัฒนาเชื่อมฟีเจอร์เดิมมาแสดงที่จุดนี้'),
+        React.createElement('p',null,'ให้เชื่อมมาจากหน้า ',
+          React.createElement('a',{className:'sdm-note-link',href:'https://slatracking-dev.pea.co.th/dashboard',target:'_blank',rel:'noreferrer'},'https://slatracking-dev.pea.co.th/dashboard'),
+          ' โดยแสดงผลอยู่ภายในระบบใหม่ ไม่ให้ผู้ใช้หลุดออกไปยังระบบเดิม'
+        )
+      )
+    ),
     React.createElement(window.PageHeader,{
       backHref:'/',
       avatarText:'มจ',
@@ -17,10 +28,6 @@ function SlaDashboardMock(){
       subtitle:'ภาพตัวอย่างอ้างอิงจากแดชบอร์ด SLA Tracking ที่มีอยู่แล้วในระบบเดิม สำหรับทีมพัฒนาเชื่อมต่อข้อมูลจริงมาแสดงในตำแหน่งนี้'
     }),
     React.createElement('main',{className:'sdm-page'},
-      React.createElement('div',{className:'card sdm-note'},
-        React.createElement(Icon,{name:'alert-triangle',size:18}),
-        React.createElement('p',null,'หน้านี้ยังไม่เชื่อมต่อข้อมูลจริง — แสดงเป็นภาพตัวอย่างรูปแบบแดชบอร์ด SLA Tracking รายกระบวนการ (ตัวกรองพื้นที่/เหตุการณ์/วันเวลา, การ์ดสรุปผล, กราฟสาเหตุ, 10 อันดับสาขา, แผนที่) เพื่อให้ทีมพัฒนาเชื่อมฟีเจอร์เดิมมาแสดงที่จุดนี้')
-      ),
       React.createElement('div',{className:'card sdm-frame'},
         React.createElement(Image,{src:'/assets/sla-dashboard-mock.png',alt:'ตัวอย่างแดชบอร์ด SLA Tracking',width:3812,height:1894,className:'sdm-img'})
       )

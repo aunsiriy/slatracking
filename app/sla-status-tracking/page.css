@@ -29,6 +29,12 @@ button{font-family:inherit}
 
 /* content */
 .content{padding:28px 32px 60px;max-width:var(--app-content-max-width);width:100%;margin:0 auto}
+.tsnote{display:flex;align-items:flex-start;gap:10px;padding:12px 24px;background:var(--pea-bg-warning-secondary,#fffaf0);border-bottom:1px solid var(--pea-fg-warning-primary,#dc6803)}
+.tsnote .icon{background-color:var(--pea-fg-warning-primary,#dc6803);margin-top:2px}
+.tsnote strong{display:block;font-size:13px;font-weight:700;color:var(--pea-text-primary);margin-bottom:2px}
+.tsnote p{margin:0;font-size:13.5px;color:var(--pea-text-secondary);line-height:1.6}
+.tsnote p+p{margin-top:4px}
+.tsnote-link{font-weight:600;text-decoration:underline}
 
 /* kpi */
 .tkpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
@@ -74,6 +80,14 @@ button{font-family:inherit}
 .page-btn{width:32px !important;height:32px !important;padding:0 !important;border-radius:9999px !important;font-size:13px !important;font-weight:600 !important;color:var(--pea-text-tertiary)}
 .page-btn.is-active{background:var(--pea-bg-brand-solid) !important;color:#fff !important}
 .tsb-group-head{width:100%;justify-content:flex-start !important;text-align:left}
+
+/* กว้างพอให้เห็น sidebar: ปุ่มกลับ/แบรนด์อยู่ใน sidebar แล้ว ไม่ต้องซ้ำบน top bar
+   แคบกว่านั้น sidebar ถูกซ่อน จึงต้องปล่อยให้ top bar แสดงปุ่มกลับแทน */
+@media (min-width:1181px){
+  .shell .ph-navbar-left{display:none}
+  /* เหลือแค่กลุ่มขวา space-between จะดันมาชิดซ้าย จึงต้องบังคับให้ชิดขวาเอง */
+  .shell .ph-navbar{justify-content:flex-end}
+}
 
 @media (max-width:1180px){
   .tsb{display:none}
