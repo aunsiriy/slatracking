@@ -42,3 +42,25 @@ button{font-family:inherit}
 .olist-row-dept{font-size:12.5px;color:var(--pea-text-tertiary);margin-top:2px}
 
 @media (max-width:900px){.okpi-grid,.ofeature-grid{grid-template-columns:1fr}.olist-row{grid-template-columns:1fr;gap:8px}}
+
+/* หัวตาราง: รอบรายงาน + ตัวกรองรอบเดือน */
+.oslacycle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--pea-border-tertiary)}
+.oslacycle-label{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:var(--pea-text-secondary)}
+.oslacycle-label .icon{color:var(--pea-text-tertiary)}
+.oslacycle-count{margin-left:auto;font-size:13px;color:var(--pea-text-tertiary)}
+
+/* ตารางรายการ SLA — คอลัมน์เยอะ จึงให้เลื่อนแนวนอนแทนการบีบข้อความ */
+.oslatable-scroll{overflow-x:auto;border-top:1px solid var(--pea-border-tertiary)}
+.oslatable{width:100%;border-collapse:collapse;font-size:13.5px;min-width:1180px}
+.oslatable th{text-align:left;font-size:12px;font-weight:700;color:var(--pea-text-tertiary);padding:12px 14px;white-space:nowrap;border-bottom:1px solid var(--pea-border-tertiary)}
+.oslatable td{padding:14px;color:var(--pea-text-primary);vertical-align:top;border-bottom:1px solid var(--pea-border-tertiary)}
+.oslatable tbody tr:last-child td{border-bottom:none}
+.oslatable tbody tr:hover td{background:var(--pea-bg-secondary-hover)}
+.oslatable-process{min-width:200px;color:var(--pea-text-secondary)}
+.oslatable-sla{min-width:300px;font-weight:600;line-height:1.5}
+.oslatable-date{white-space:nowrap}
+.oslatable-action{text-align:right;white-space:nowrap}
+.oslatable-row{cursor:pointer}
+.oslatable-view{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--pea-border-secondary);border-radius:8px;background:#fff;color:var(--pea-text-tertiary);cursor:pointer}
+.oslatable-row:hover .oslatable-view{border-color:var(--pea-border-brand);color:var(--pea-text-brand-secondary)}
+.oslatable-view:hover{background:var(--pea-bg-secondary-hover)}

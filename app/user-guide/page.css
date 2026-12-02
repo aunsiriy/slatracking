@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--pea-bg-primary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+a{color:var(--pea-text-brand-secondary);text-decoration:none}
+.icon{display:inline-block;flex-shrink:0}
+
+.ugcontent{max-width:var(--app-content-max-width);margin:0 auto;width:100%;padding:24px 28px 80px}
+.ugsearch{display:flex;align-items:center;gap:10px;border:1px solid var(--pea-border-secondary);border-radius:10px;padding:11px 16px;color:var(--pea-text-tertiary);max-width:560px}
+.ugsearch input{border:none;outline:none;flex:1;font-size:14.5px;font-family:inherit;color:var(--pea-text-primary);background:transparent}
+
+.uglist{margin-top:10px}
+.ugitem{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 4px;border-bottom:1px solid var(--pea-border-tertiary);color:inherit}
+.ugitem:hover .ugitem-title{color:var(--pea-text-brand-secondary)}
+.ugitem:hover .icon{color:var(--pea-text-brand-secondary)}
+.ugitem .icon{color:var(--pea-text-tertiary)}
+.ugitem-title{font-size:17px;font-weight:700;color:var(--pea-text-primary)}
+.ugitem-desc{font-size:14px;color:var(--pea-text-tertiary);margin-top:4px}
+.ugempty{padding:48px 0;text-align:center;font-size:14px;color:var(--pea-text-tertiary)}

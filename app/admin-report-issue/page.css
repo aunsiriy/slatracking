@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--pea-bg-primary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+a{color:var(--pea-text-brand-secondary);text-decoration:none}
+button,input{font-family:inherit}
+.icon{display:inline-block;flex-shrink:0}
+.card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
+
+.aricontent{max-width:var(--app-content-max-width);margin:0 auto;width:100%;padding:24px 28px 80px;display:flex;flex-direction:column;gap:20px}
+
+/* แถบค้นหา */
+.arisearch-card{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--pea-bg-secondary);border-radius:12px;padding:18px 20px}
+.arifield{display:flex;flex-direction:column;gap:7px;min-width:0}
+.arifield--grow{flex:1;min-width:260px}
+.arifield--type{width:200px}
+.arifield-label{font-size:14px;color:var(--pea-text-secondary)}
+.ariinput{width:100%;border:1px solid var(--pea-border-secondary);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--pea-text-primary);background:#fff;outline:none}
+.ariinput::placeholder{color:var(--pea-text-placeholder)}
+.ariinput:focus{border-color:var(--pea-border-brand);box-shadow:0 0 0 3px var(--pea-bg-brand-primary)}
+
+/* ตารางรายการ */
+.aritable-card{padding:0;overflow:hidden}
+.aritable-scroll{overflow-x:auto}
+.aritable{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
+.aritable th{text-align:left;font-size:14px;font-weight:700;color:var(--pea-text-primary);padding:18px 20px;white-space:nowrap;border-bottom:1px solid var(--pea-border-tertiary)}
+.aritable td{padding:16px 20px;color:var(--pea-text-primary);vertical-align:top;line-height:1.5}
+/* แถวสลับสีแบบหน้าเดิม อ่านแถวยาว ๆ ได้ง่ายขึ้น */
+.aritable tbody tr:nth-child(odd){background:var(--pea-bg-secondary)}
+.arinowrap{white-space:nowrap}
+.ariunit{min-width:320px}
+.ariempty{padding:48px 20px;text-align:center;color:var(--pea-text-tertiary)}

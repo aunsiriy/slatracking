@@ -20,7 +20,8 @@ button{font-family:inherit}
 .rlevel-select .peasel-trigger{font-weight:600;color:var(--pea-text-brand-secondary)}
 .rpage-head-desc{font-size:13.5px;color:var(--pea-text-tertiary);margin-bottom:4px}
 .rpage-head-subtitle{font-size:14px;color:var(--pea-text-tertiary)}
-.rpage-head-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rpage-head-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.rpage-meta-divider{width:1px;height:12px;background:var(--pea-border-secondary)}
 .rpage-deadline{display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--pea-text-tertiary)}
 
 /* period bar */

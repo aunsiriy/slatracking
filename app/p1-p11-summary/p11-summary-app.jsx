@@ -1,5 +1,14 @@
 const {Button,Badge}=window.DesignSystem_cbd181;
 const PS_VIEW=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('view')==='1');
+// การไฟฟ้าจังหวัด/สาขาเดินทางมาจาก /p1-p11-overview?role=… จึงพา role ต่อมาทุกหน้า
+// เพื่อแสดงในกรอบ sidebar ของระบบเดิมเหมือนกัน (focus เมนู QIR)
+const PS_ROLE=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role'))||'';
+const PS_WITH_SIDEBAR=PS_ROLE==='province'||PS_ROLE==='branch';
+const PS_ROLE_Q=PS_ROLE?'&role='+PS_ROLE:'';
+function psOverviewHref(){
+  const q=[PS_VIEW?'view=1':'',PS_ROLE?'role='+PS_ROLE:''].filter(Boolean).join('&');
+  return '/p1-p11-overview'+(q?'?'+q:'');
+}
 
 const SUM_MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 
@@ -29,13 +38,13 @@ function App(){
     setYear(y);
     try{setReported(JSON.parse(localStorage.getItem('p11_reported_'+y)||'{}'));}catch(e){}
   },[]);
-  return React.createElement(React.Fragment,null,
+  const page=React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
-      backHref:'/p1-p11-overview',
+      backHref:psOverviewHref(),
       systemSubtitle:'สรุปรายงานภาพรวม P1-P11',
       breadcrumb:[
         {label:'ข้อเสนอโอกาสในการปรับปรุงฯ (QIR)',href:'/learning-form-overview'},
-        {label:'P1-P11 / QIR ประจำปี',href:'/p1-p11-overview'},
+        {label:'P1-P11 / QIR ประจำปี',href:psOverviewHref()},
         {label:'การรายงานผลข้อตกลงระดับการให้บริการ (SLA)'}
       ],
       title:unit,
@@ -63,7 +72,7 @@ function App(){
                 React.createElement('td',{className:'is-center'},React.createElement(PersonCell,r&&r.recorder?r.recorder:{})),
                 React.createElement('td',{className:'is-center'},React.createElement(PersonCell,r&&r.approver?r.approver:{})),
                 React.createElement('td',{className:'is-center'},
-                  React.createElement('button',{className:'pqir-btn'+(r?' pqir-btn--success':' pqir-btn--error'),onClick:()=>{window.location.href='/p1-p11-sla-report-form?unit='+encodeURIComponent(unit)+'&year='+year+'&month='+encodeURIComponent(m)+(PS_VIEW?'&view=1':'');}},React.createElement(Icon,{name:'file-search-02',size:15}))
+                  React.createElement('button',{className:'pqir-btn'+(r?' pqir-btn--success':' pqir-btn--error'),onClick:()=>{window.location.href='/p1-p11-sla-report-form?unit='+encodeURIComponent(unit)+'&year='+year+'&month='+encodeURIComponent(m)+(PS_VIEW?'&view=1':'')+PS_ROLE_Q;}},React.createElement(Icon,{name:'file-search-02',size:15}))
                 )
               );
             })
@@ -71,9 +80,14 @@ function App(){
         )
       ),
       React.createElement('div',{className:'psum-foot'},
-        React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'chevron-left',size:16}),onClick:()=>{window.location.href='/p1-p11-overview';}},'ย้อนกลับ')
+        React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'chevron-left',size:16}),onClick:()=>{window.location.href=psOverviewHref();}},'ย้อนกลับ')
       )
     )
+  );
+  if(!PS_WITH_SIDEBAR)return page;
+  return React.createElement('div',{className:'lgshell'},
+    React.createElement(window.LegacySidebar,{active:'qir',nav:['qir'],admin:false}),
+    React.createElement('div',{className:'lgmain'},page)
   );
 }
 

@@ -2,20 +2,46 @@ import Image from 'next/image';
 import Link from 'next/link';
 const {Button,Badge,InputField}=window.DesignSystem_cbd181;
 
+// จำสถานะเปิด/หุบของ sidebar ไว้ เพื่อไม่ให้กลับมากางเองทุกครั้งที่โหลดหน้าใหม่
+const TSB_OPEN_KEY='tsb_open';
+function tsbReadOpen(){try{return localStorage.getItem(TSB_OPEN_KEY)!=='0';}catch(e){return true;}}
+function tsbWriteOpen(v){try{localStorage.setItem(TSB_OPEN_KEY,v?'1':'0');}catch(e){}}
+
+// เมนูย่อยของ "สรุปคำร้อง" — mockup ของระบบเดิม ยังไม่ได้ต่อหน้าจริง
+const TSB_SUMMARY_ITEMS=['ติดตามงานตัวเอง','ติดตามงานหน่วยงาน'];
+
 function Sidebar(){
   const [open,setOpen]=React.useState(true);
+  const [sumOpen,setSumOpen]=React.useState(true);
+  // ตั้งต้นกางไว้ก่อนแล้วค่อยอ่านค่าที่จำไว้หลัง mount เพื่อให้ HTML ฝั่ง server ตรงกับ client
+  const [shown,setShown]=React.useState(true);
+  React.useEffect(()=>{setShown(tsbReadOpen());},[]);
+  function toggleShown(){setShown(v=>{tsbWriteOpen(!v);return !v;});}
+  // ตอนหุบยังเห็นไอคอนของทุกเมนูหลัก กดแล้วกางกลับมาเพื่อเลือกเมนูย่อย
+  if(!shown)return React.createElement('aside',{className:'tsb tsb--collapsed'},
+    React.createElement('button',{type:'button',className:'tsb-toggle',onClick:toggleShown,title:'เปิดเมนู','aria-label':'เปิดเมนู'},React.createElement(Icon,{name:'menu-01',size:20})),
+    React.createElement(Link,{href:'/',className:'tsb-toggle',title:'กลับหน้าหลัก','aria-label':'กลับหน้าหลัก'},React.createElement(Icon,{name:'home',size:20})),
+    React.createElement('button',{type:'button',className:'tsb-toggle is-active',onClick:toggleShown,title:'ติดตามสถานะ','aria-label':'ติดตามสถานะ'},React.createElement(Icon,{name:'clock',size:20})),
+    React.createElement('button',{type:'button',className:'tsb-toggle',onClick:toggleShown,title:'สรุปคำร้อง','aria-label':'สรุปคำร้อง'},React.createElement(Icon,{name:'clipboard',size:20}))
+  );
   return React.createElement('aside',{className:'tsb'},
     React.createElement('div',{className:'tsb-brand'},
       React.createElement(Image,{src:'/sla-logo.svg',alt:'SLA',className:'tsb-logo',width:36,height:36}),
-      React.createElement('span',{className:'tsb-brand-text'},'SLA Tracking System')
+      React.createElement('span',{className:'tsb-brand-text'},'SLA Tracking System'),
+      React.createElement('button',{type:'button',className:'tsb-toggle tsb-toggle--inline',onClick:toggleShown,title:'หุบเมนู','aria-label':'หุบเมนู'},React.createElement(Icon,{name:'menu-01',size:20}))
     ),
     React.createElement('nav',{className:'tsb-nav'},
       React.createElement(Link,{href:'/',className:'tsb-item tsb-item--back'},React.createElement(Icon,{name:'home',size:19}),React.createElement('span',null,'กลับหน้าหลัก')),
-      React.createElement('a',{href:'#',className:'tsb-item'},React.createElement(Icon,{name:'layout-grid',size:19}),React.createElement('span',null,'แดชบอร์ด'),React.createElement(Icon,{name:'chevron-down',size:15,className:'tsb-item-chevron'})),
       React.createElement('div',{className:'tsb-group'},
         React.createElement(Button,{variant:'tertiary',size:'md',className:'tsb-item tsb-group-head',leadingIcon:React.createElement(Icon,{name:'clock',size:19}),trailingIcon:React.createElement(Icon,{name:open?'chevron-down':'chevron-right',size:15}),onClick:()=>setOpen(v=>!v)},'ติดตามสถานะ'),
         open&&React.createElement('div',{className:'tsb-sub'},
           window.NAV_ITEMS[1].children.map((c,i)=>React.createElement('a',{key:c.key,href:'#',className:'tsb-sub-item'+(i===0?' is-active':'')},c.label))
+        )
+      ),
+      React.createElement('div',{className:'tsb-group'},
+        React.createElement(Button,{variant:'tertiary',size:'md',className:'tsb-item tsb-group-head',leadingIcon:React.createElement(Icon,{name:'clipboard',size:19}),trailingIcon:React.createElement(Icon,{name:sumOpen?'chevron-down':'chevron-right',size:15}),onClick:()=>setSumOpen(v=>!v)},'สรุปคำร้อง'),
+        sumOpen&&React.createElement('div',{className:'tsb-sub'},
+          TSB_SUMMARY_ITEMS.map(label=>React.createElement('a',{key:label,href:'#',className:'tsb-sub-item'},label))
         )
       )
     ),
@@ -123,14 +149,15 @@ function App(){
           backHref:'/',
           avatarText:'มจ',
           breadcrumb:[{label:'ติดตามสถานะ'},{label:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง'}],
-          title:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง',
-          tabs:React.createElement(Tabs,{active:tab,setActive:setTab})
+          title:'P2 : กระบวนการแก้กระแสไฟฟ้าขัดข้อง'
         }),
         React.createElement('main',{className:'content'},
           React.createElement(KpiCards,null),
           React.createElement(SearchBar,null),
           React.createElement(FilterChips,null),
           React.createElement('div',{className:'card table-card'},
+            // แท็บย้ายลงมาอยู่หัวตาราง ใต้แถวผลลัพธ์ตัวกรอง (เดิมอยู่บน page header)
+            React.createElement(Tabs,{active:tab,setActive:setTab}),
             React.createElement('div',{className:'table-scroll'},React.createElement(DataTable,null)),
             React.createElement(TablePagination,null)
           )

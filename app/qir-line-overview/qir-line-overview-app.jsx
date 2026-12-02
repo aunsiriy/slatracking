@@ -1,4 +1,4 @@
-const {Button,Badge}=window.DesignSystem_cbd181;
+const {Button}=window.DesignSystem_cbd181;
 
 // มุมมองของสายงาน (default) — ติดตามและคัดเลือก QIR ของฝ่ายภายใต้สายงาน
 const QLO_LINE_NAME='สายงานดิจิทัลและการสื่อสาร';
@@ -22,6 +22,15 @@ function QloScopeToggle({scope,setScope}){
   return React.createElement('div',{className:'lfscope-toggle'},
     React.createElement('button',{type:'button',className:'lfscope-toggle-opt'+(scope==='line'?' is-active':''),onClick:()=>setScope('line')},'มุมมองของสายงาน'),
     React.createElement('button',{type:'button',className:'lfscope-toggle-opt'+(scope==='zone'?' is-active':''),onClick:()=>setScope('zone')},'มุมมองของเขต')
+  );
+}
+
+// แท็บย่อยของแท็บ "คัดเลือกประจำปี" — ดูประวัติของหน่วยงานตัวเอง หรือดูภาพรวม
+// การส่งคัดเลือกของหน่วยงานอื่นทั้งองค์กร (เดิม กนอ. เห็นแต่ภาพรวม ส่วน role อื่นเห็นแต่ของตัวเอง)
+function QloUnitToggle({unit,setUnit}){
+  return React.createElement('div',{className:'lfscope-toggle'},
+    React.createElement('button',{type:'button',className:'lfscope-toggle-opt'+(unit==='own'?' is-active':''),onClick:()=>setUnit('own')},'หน่วยงานตัวเอง'),
+    React.createElement('button',{type:'button',className:'lfscope-toggle-opt'+(unit==='other'?' is-active':''),onClick:()=>setUnit('other')},'หน่วยงานอื่น')
   );
 }
 
@@ -86,27 +95,40 @@ function QloQuarterlyLogSection({year}){
 
 // กนอ. watches every line and zone at once, so its selection tab leads with an org-wide
 // view of who has sent their annual QIR selection in. A closed year counts as complete.
+// หน่วยงานที่ส่งคัดเลือกแล้วกดเข้าไปดูผลการคัดเลือกของปีนั้นได้ (หน้าเดียวกับที่กด
+// จากตารางประวัติ) — ปีที่ยังไม่ปิดรอบจะเปิดเป็นหน้าคัดเลือกซึ่งมีข้อเสนอของหน่วยงานอยู่
+function qirSelDetailHref(scopeKey,year){
+  return '/qir-line-form?year='+year+'&mode=view&scope='+scopeKey;
+}
 function qirSelBuildGroups(scopeKey,year){
   const open=year===window.QIR_SEL_OPEN_YEAR;
+  const href=qirSelDetailHref(scopeKey,year);
   if(scopeKey==='line'){
     const depts=window.ORG_LINE_DEPTS||[];
     const sentDepts=window.QIR_SEL_SENT_DEPTS||[];
     return Array.from(new Set(depts.map(d=>d.line))).map(line=>({
       key:line,name:line,
-      children:depts.filter(d=>d.line===line).map(d=>({name:d.dept,sent:!open||sentDepts.indexOf(d.dept)>=0}))
+      children:depts.filter(d=>d.line===line).map(d=>{
+        const sent=!open||sentDepts.indexOf(d.dept)>=0;
+        return {name:d.dept,sent,href:sent?href:null};
+      })
     }));
   }
   return (window.ORG_ZONES||[]).map(zone=>{
     const sentUnits=(window.QIR_SEL_SENT_ZONE_UNITS||{})[zone]||[];
     return {
       key:zone,name:zone,
-      children:(window.ORG_ZONE_UNIT_NAMES||[]).map((unit,i)=>({name:unit,sent:!open||sentUnits.indexOf(i)>=0}))
+      children:(window.ORG_ZONE_UNIT_NAMES||[]).map((unit,i)=>{
+        const sent=!open||sentUnits.indexOf(i)>=0;
+        return {name:unit,sent,href:sent?href:null};
+      })
     };
   });
 }
 
-function SelectionOverview(){
+function SelectionOverview({headExtra}){
   return React.createElement(window.SubmissionOverview,{
+    headExtra,
     title:'ภาพรวมการส่งคัดเลือก QIR ประจำปี',
     subtitle:s=>'สถานะการส่งผลคัดเลือก QIR ประจำปี รายหน่วยงาน ในแต่ละ'+s.label,
     years:window.QIR_SEL_YEARS||['2569'],
@@ -201,6 +223,7 @@ function App(){
   // no reporting tab at all, so it always starts (and stays) on "sel".
   const [tab,setTab]=React.useState(()=>(!QLO_IS_ADMIN&&!isZone&&pendingCount>0)?'rep':'sel');
   function changeScope(next){setScope(next);if(next==='zone')setTab('sel');}
+  const [unit,setUnit]=React.useState('own');
   const [modal,setModal]=React.useState(null);
   const [toast,setToast]=React.useState(null);
 
@@ -220,6 +243,7 @@ function App(){
   }
 
   const scopeToggle=React.createElement(QloScopeToggle,{scope,setScope:changeScope});
+  const unitToggle=React.createElement(QloUnitToggle,{unit,setUnit});
 
   return React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
@@ -228,7 +252,6 @@ function App(){
       navbarExtra:QLO_IS_ADMIN?null:scopeToggle,
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวม QIR '+scopeLabel}],
       title:'ภาพรวม QIR '+scopeLabel,
-      titleExtra:QLO_IS_ADMIN&&latestYear&&React.createElement(Badge,{label:'ปีล่าสุดที่ส่ง ปี '+latestYear,type:'pill-color',color:'success',size:'sm'}),
       actions:tab==='sel'
         ?React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'plus',size:16}),onClick:goSelect},'คัดเลือกประจำปี')
         :React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'download',size:16}),onClick:()=>window.qqExportExcel(processes,quarters)},'Export Excel'),
@@ -240,15 +263,18 @@ function App(){
       tabs:React.createElement(QloTabs,{active:tab,setActive:setTab,pendingCount,showReporting:!isZone})
     }),
     tab==='sel'?React.createElement('main',{className:'lfcontent'},
-      QLO_IS_ADMIN
-        ?React.createElement(SelectionOverview,null)
-        :React.createElement(SelectionKpiCards,{rows,latestYear}),
+      // กนอ. ดูแลทุกสายงาน/เขต จึงเห็นภาพรวมการส่งของทั้งองค์กรค้างไว้บนสุดเสมอ
+      // ส่วนการ์ด KPI กับประวัติด้านล่างเป็นของหน่วยงานตัวเอง (สลับด้วย toggle)
+      QLO_IS_ADMIN&&unit==='own'&&React.createElement(SelectionOverview,null),
+      unit==='other'?React.createElement(SelectionOverview,{headExtra:unitToggle}):React.createElement(React.Fragment,null,
+      React.createElement(SelectionKpiCards,{rows,latestYear}),
       React.createElement('div',{className:'card lsection'},
         React.createElement('div',{className:'lsection-head'},
           React.createElement('div',null,
             React.createElement('h3',null,'ประวัติการคัดเลือกรายปี'),
             React.createElement('p',{className:'lsection-hint'},'แต่ละปีระบุว่าได้ส่งผลการคัดเลือก QIR ของ'+scopeLabel+'เรียบร้อยแล้วหรือยัง')
-          )
+          ),
+          unitToggle
         ),
         rows.length>0&&React.createElement('div',{className:'qlo-filters'},
           React.createElement('div',{className:'qlo-search'},
@@ -292,6 +318,7 @@ function App(){
                 )
               ))
             )
+      )
       )
     ):React.createElement('main',{className:'lfcontent'},
       React.createElement(QloQuarterlyLogSection,{year:Number(window.QIR_QUARTERLY_YEAR)+1}),

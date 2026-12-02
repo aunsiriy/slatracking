@@ -1,6 +1,8 @@
 const {Button,Badge,InputField,Checkbox}=window.DesignSystem_cbd181;
 const {qlfProcessLabel}=window;
 const QLF_STEPS=['คัดเลือก QIR ของฝ่าย','สรุปและยืนยัน'];
+// หลักเกณฑ์ (Criteria) ใช้ชุดเดียวกับ Learning Form และนับเป็นปีถัดจากรอบที่กำลังคัดเลือก
+function qlfCriteriaYear(year){return String(Number(year)+1);}
 
 function HistoryCard({history}){
   const [desc,setDesc]=React.useState(true);
@@ -115,7 +117,7 @@ function DeptBlock({dept,proposals,selectable,selectedIds,onToggle}){
   );
 }
 
-function QirGroupList({qirGroups,setGroupProposal,setGroupProcess,updateQir,addQirRow,removeQirRow,duplicateGroup,removeGroup}){
+function QirGroupList({qirGroups,setGroupProposal,setGroupProcess,toggleGroupCriteria,updateQir,addQirRow,removeQirRow,duplicateGroup,removeGroup}){
   return qirGroups.map((g,gi)=>{
     const qirTotal=g.rows.reduce((s,r)=>s+(Number(r.weight)||0),0);
     return React.createElement('div',{key:g.id,className:'lqir-group'},
@@ -136,6 +138,19 @@ function QirGroupList({qirGroups,setGroupProposal,setGroupProcess,updateQir,addQ
             React.createElement('span',{className:'lfield-label'},'สอดคล้องกับกระบวนการ'),
             React.createElement(window.SelectMenu,{value:g.processKey,onChange:v=>setGroupProcess(g.id,v),options:window.LF_BA_PROCESS_OPTIONS.map(o=>({value:o.key,label:o.label}))})
           )
+        )
+      ),
+      React.createElement('div',{className:'lqir-criteria'},
+        React.createElement('div',{className:'lqir-criteria-head'},
+          React.createElement(Icon,{name:'hand',size:16}),
+          'หลักเกณฑ์ (Criteria) การพิจารณาคัดเลือก QIR ประจำปี '+qlfCriteriaYear(QLF_YEAR)+' (เลือกอย่างน้อย 1 ข้อ)'
+        ),
+        React.createElement('div',{className:'lqir-criteria-note'},
+          React.createElement(Icon,{name:'alert-triangle',size:14}),
+          '*กำหนดเป้าหมายที่สามารถวัดประสิทธิผลได้ และสามารถเพิ่ม Productivity อย่างน้อย 5%'
+        ),
+        React.createElement('div',{className:'lqir-criteria-list'},
+          window.LF_QIR_CRITERIA_OPTIONS.map(o=>React.createElement(Checkbox,{key:o.key,label:o.label,isChecked:(g.criteria||[]).includes(o.key),onChange:()=>toggleGroupCriteria(g.id,o.key)}))
         )
       ),
       React.createElement('table',{className:'ltable'},
@@ -242,6 +257,14 @@ function OwnQirReadOnly({qirGroups}){
               React.createElement('div',{className:'qlf-dept-info-item'},
                 React.createElement('span',{className:'qlf-dept-info-label'},'สอดคล้องกับกระบวนการ'),
                 React.createElement('span',{className:'qlf-dept-info-value'},qlfProcessLabel(g.processKey))
+              ),
+              React.createElement('div',{className:'qlf-dept-info-item'},
+                React.createElement('span',{className:'qlf-dept-info-label'},'หลักเกณฑ์ (Criteria) การพิจารณาคัดเลือก QIR ประจำปี '+qlfCriteriaYear(QLF_YEAR)),
+                React.createElement('span',{className:'qlf-dept-info-value'},
+                  (g.criteria||[]).length
+                    ?window.LF_QIR_CRITERIA_OPTIONS.filter(o=>g.criteria.includes(o.key)).map(o=>o.label).join('\n')
+                    :'-'
+                )
               )
             )
           ),
@@ -322,21 +345,22 @@ function App(){
   const [viewTab,setViewTab]=React.useState('detail');
   function setGroupProposal(gid,text){setQirGroups(qirGroups.map(g=>g.id===gid?{...g,proposal:text}:g));}
   function setGroupProcess(gid,key){setQirGroups(qirGroups.map(g=>g.id===gid?{...g,processKey:key}:g));}
+  function toggleGroupCriteria(gid,key){setQirGroups(qirGroups.map(g=>g.id!==gid?g:{...g,criteria:(g.criteria||[]).includes(key)?g.criteria.filter(k=>k!==key):[...(g.criteria||[]),key]}));}
   function updateQir(gid,rid,field,value){setQirGroups(qirGroups.map(g=>g.id!==gid?g:{...g,rows:g.rows.map(r=>r.id===rid?{...r,[field]:value}:r)}));}
   function addQirRow(gid){setQirGroups(qirGroups.map(g=>g.id!==gid?g:{...g,rows:[...g.rows,{id:Date.now(),activity:'',weight:0,saved:false}]}));}
   function removeQirRow(gid,rid){setQirGroups(qirGroups.map(g=>g.id!==gid?g:{...g,rows:g.rows.filter(r=>r.id!==rid)}));}
-  function addGroup(){setQirGroups([...qirGroups,{id:Date.now(),proposal:'',processKey:window.LF_BA_PROCESS_OPTIONS[0].key,rows:[{id:Date.now()+1,activity:'',weight:0,saved:false}]}]);}
+  function addGroup(){setQirGroups([...qirGroups,{id:Date.now(),proposal:'',processKey:window.LF_BA_PROCESS_OPTIONS[0].key,criteria:[],rows:[{id:Date.now()+1,activity:'',weight:0,saved:false}]}]);}
   function duplicateGroup(gid){
     const g=qirGroups.find(x=>x.id===gid);
     if(!g)return;
     const idx=qirGroups.findIndex(x=>x.id===gid);
-    const copy={id:Date.now(),proposal:g.proposal,processKey:g.processKey,rows:g.rows.map((r,i)=>({...r,id:Date.now()+i+1,saved:false}))};
+    const copy={id:Date.now(),proposal:g.proposal,processKey:g.processKey,criteria:(g.criteria||[]).slice(),rows:g.rows.map((r,i)=>({...r,id:Date.now()+i+1,saved:false}))};
     const next=[...qirGroups];
     next.splice(idx+1,0,copy);
     setQirGroups(next);
   }
   function removeGroup(gid){setQirGroups(qirGroups.filter(g=>g.id!==gid));}
-  const groupHandlers={setGroupProposal,setGroupProcess,updateQir,addQirRow,removeQirRow,duplicateGroup,removeGroup};
+  const groupHandlers={setGroupProposal,setGroupProcess,toggleGroupCriteria,updateQir,addQirRow,removeQirRow,duplicateGroup,removeGroup};
   const scopeLabel=QLF_SCOPE_DEF.label;
   const selectedGroups=QLF_SCOPE_DEF.submissions
     .map(s=>({id:s.id,dept:s.dept,proposals:s.proposals.filter(p=>selectedIds.includes(p.id))}))
@@ -357,7 +381,7 @@ function App(){
     ?'รายละเอียดผลการคัดเลือก QIR ของ'+scopeLabel+'ประจำปี '+QLF_YEAR
     :(isEdit?'แก้ไขผลการคัดเลือก QIR ของ'+scopeLabel+'ประจำปี '+QLF_YEAR:'คัดเลือก QIR ของฝ่ายภายใต้'+scopeLabel+' แล้วสรุปยืนยันผลการคัดเลือก');
   const headerTitle=React.createElement(React.Fragment,null,
-    'QIR '+scopeLabel+' · ประจำปี '+QLF_YEAR,
+    'คัดเลือก QIR '+scopeLabel+' ประจำปี '+qlfCriteriaYear(QLF_YEAR),
     (viewMode||isEdit)&&React.createElement('span',{style:{marginLeft:'16px'}},React.createElement(Badge,{label:'ส่งคัดเลือกแล้ว',type:'pill-color',color:'success',size:'sm'}))
   );
   const headerSubtitle=React.createElement(React.Fragment,null,

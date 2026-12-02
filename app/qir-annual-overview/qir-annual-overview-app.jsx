@@ -14,7 +14,13 @@ function QirAnnualOverview(){
         React.createElement('p',null,'โดยให้ filter เป็นแบบฟอร์ม QIR ของการไฟฟ้าส่วนภูมิภาคจังหวัดที่ผู้ใช้สังกัดอยู่เท่านั้น ผู้ใช้จะเข้ามาที่หน้ากรอกฟอร์มของตัวเองได้ทันที ไม่ต้องเลือกหน่วยงานก่อน')
       )
     ),
-    React.createElement(QirAnnualForm,{backHref:'/',avatarText:'มจ'})
+    // ครอบด้วย sidebar ของระบบเดิมชุดเดียวกับหน้า p1-p11-overview (เมนู QIR กางค้าง)
+    React.createElement('div',{className:'lgshell'},
+      React.createElement(window.LegacySidebar,{active:'qir',nav:['qir'],admin:false}),
+      React.createElement('div',{className:'lgmain'},
+        React.createElement(QirAnnualForm,{backHref:'/',avatarText:'มจ'})
+      )
+    )
   );
 }
 

@@ -326,3 +326,11 @@ button{font-family:inherit}
 .ltoast .icon{color:var(--pea-fg-success-primary)}
 
 @media (max-width:720px){.ltable{display:block;overflow-x:auto}}
+
+/* เลือกขั้นตอนที่ต้องการ Export PDF */
+.lexport-modal{width:560px}
+.lexport-body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.lexport-hint{margin:0;font-size:13.5px;color:var(--pea-text-secondary);line-height:1.6}
+.lexport-all{padding-bottom:16px;border-bottom:1px solid var(--pea-border-tertiary)}
+.lexport-list{display:flex;flex-direction:column;gap:14px}
+.lexport-children{display:flex;flex-direction:column;gap:12px;margin:12px 0 2px 30px;padding-left:14px;border-left:2px solid var(--pea-border-secondary)}

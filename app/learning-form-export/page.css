@@ -57,3 +57,6 @@ button{font-family:inherit}
 .extoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--pea-border-secondary);box-shadow:0 8px 24px rgba(10,13,18,.14);border-radius:10px;padding:12px 18px;font-size:13.5px;font-weight:600;z-index:50}
 .extoast .icon{color:var(--pea-utility-success-600,#079455)}
 @media (max-width:1000px){.exgrid{grid-template-columns:1fr}.exsummary{position:static}}
+
+/* ตัวเลือกฝ่าย/หน่วยงาน (เฉพาะ role admin) */
+.exdept-picker{max-width:520px;margin-bottom:16px}

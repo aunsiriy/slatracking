@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--pea-bg-primary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+a{color:var(--pea-text-brand-secondary);text-decoration:none}
+button{font-family:inherit}
+.icon{display:inline-block;flex-shrink:0}
+
+.faqcontent{max-width:var(--app-content-max-width);margin:0 auto;width:100%;padding:24px 28px 80px}
+.faqsearch{display:flex;align-items:center;gap:10px;border:1px solid var(--pea-border-secondary);border-radius:10px;padding:11px 16px;color:var(--pea-text-tertiary);max-width:560px}
+.faqsearch input{border:none;outline:none;flex:1;font-size:14.5px;font-family:inherit;color:var(--pea-text-primary);background:transparent}
+
+.faqlist{margin-top:10px}
+.faqitem{border-bottom:1px solid var(--pea-border-tertiary)}
+.faqitem-head{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:20px 4px;border:none;background:none;text-align:left;cursor:pointer}
+.faqitem-q{font-size:17px;font-weight:700;color:var(--pea-text-primary)}
+.faqitem-head .icon{color:var(--pea-fg-brand-primary)}
+.faqitem-head:hover .faqitem-q{color:var(--pea-text-brand-secondary)}
+.faqitem-a{margin:0;padding:0 4px 20px;font-size:14.5px;color:var(--pea-text-secondary);line-height:1.7}
+.faqempty{padding:48px 0;text-align:center;font-size:14px;color:var(--pea-text-tertiary)}

@@ -31,5 +31,9 @@
 .subov-chip .icon{color:var(--pea-text-placeholder)}
 .subov-chip.is-sent{color:var(--pea-fg-success-primary);font-weight:600;background:var(--pea-bg-success-secondary);border-color:var(--pea-fg-success-primary)}
 .subov-chip.is-sent .icon{color:var(--pea-fg-success-primary)}
+.subov-chip.is-link{cursor:pointer;text-decoration:none}
+.subov-chip.is-link:hover{filter:brightness(.97);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.subov-chip.is-link.is-sent{color:var(--pea-fg-success-primary)}
+.subov-chip-go{margin-left:-1px}
 
 @media (max-width:860px){.subov-body{grid-template-columns:1fr;gap:20px;justify-items:start}.subov-list{width:100%}}

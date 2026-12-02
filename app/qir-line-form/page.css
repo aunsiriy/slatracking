@@ -114,3 +114,12 @@ button{font-family:inherit}
 .qlf-view-tab.is-active{color:var(--pea-fg-brand-primary);background:var(--pea-bg-brand-primary);border-color:var(--pea-border-tertiary);border-bottom:1px solid #fff}
 .qlf-view-tab.is-active .icon{background-color:var(--pea-fg-brand-primary)}
 
+
+/* หลักเกณฑ์ (Criteria) การพิจารณาคัดเลือก QIR — same block as the Learning Form's QIR section */
+.lqir-criteria{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--pea-border-tertiary);border-radius:10px;background:var(--pea-bg-warning-primary)}
+.lqir-criteria-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--pea-text-primary)}
+.lqir-criteria-head .icon{color:var(--pea-fg-warning-primary)}
+.lqir-criteria-note{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--pea-fg-warning-primary)}
+.lqir-criteria-list{display:flex;flex-direction:column;gap:8px;padding-left:2px}
+/* the read-only summary lists every ticked criterion on its own line */
+.qlf-dept-info-value{white-space:pre-line}

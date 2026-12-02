@@ -4,6 +4,9 @@ const P11_VQ=P11_VIEW?'view=1':'';
 // การไฟฟ้าสาขาเข้าหน้านี้จากการ์ดหน้าหลัก (?role=branch) — ยังไม่ได้ต่อข้อมูลจริง จึงขึ้นหมายเหตุ
 // บอกทีมพัฒนาว่าต้องดึงจากระบบเดิมและกรองตามสังกัดของผู้ใช้
 const P11_IS_BRANCH=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='branch');
+// การไฟฟ้าจังหวัดก็เข้าหน้านี้จากการ์ดหน้าหลักเช่นกัน (?role=province) และต้องผูกข้อมูล
+// กับหน่วยงานของผู้ใช้ที่ล็อกอินอยู่ จึงขึ้นหมายเหตุคนละข้อความกับระดับสาขา
+const P11_IS_PROVINCE=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='province');
 
 function StatusIcon({color}){
   return React.createElement('span',{className:`pstatus-icon pstatus-icon--${color}`},React.createElement(Icon,{name:'file-text',size:14}));
@@ -20,7 +23,7 @@ function TreeRow({node,depth,onQirClick}){
         hasChildren?React.createElement('button',{className:'ptree-toggle',onClick:()=>setOpen(v=>!v)},React.createElement(Icon,{name:open?'minus-circle':'plus-circle',size:16})):React.createElement('span',{className:'ptree-toggle-spacer'}),
         React.createElement('span',null,node.name)
       ),
-      React.createElement('td',{className:'ptree-qir'},React.createElement('button',{className:'pqir-btn'+(approved?' pqir-btn--success':''),onClick:()=>{window.location.href='/p1-p11-summary?unit='+encodeURIComponent(node.name)+'&year=2569'+(P11_VQ?'&'+P11_VQ:'');}},React.createElement(Icon,{name:'file-search-02',size:15}))),
+      React.createElement('td',{className:'ptree-qir'},React.createElement('button',{className:'pqir-btn'+(approved?' pqir-btn--success':''),onClick:()=>{window.location.href='/p1-p11-summary?unit='+encodeURIComponent(node.name)+'&year=2569'+(P11_VQ?'&'+P11_VQ:'')+P11_ROLE_Q;}},React.createElement(Icon,{name:'file-search-02',size:15}))),
       window.P11_COLUMNS.map(c=>React.createElement('td',{key:c,className:'ptree-qir'},React.createElement('button',{className:'pqir-btn',onClick:()=>onQirClick(node)},React.createElement(Icon,{name:'file-search-02',size:15})))),
       React.createElement('td',{className:'ptree-qir'},React.createElement('button',{className:'pqir-btn',onClick:()=>onQirClick(node)},React.createElement(Icon,{name:'file-search-02',size:15})))
     ),
@@ -36,6 +39,12 @@ function p11VisibleTree(){
   return tree.reduce((rows,node)=>rows.concat(node.level===0?(node.children||[]):[node]),[]);
 }
 
+// การไฟฟ้าจังหวัด/สาขาเข้าหน้านี้แทนหน้า P1-P11 ของระบบเดิม จึงแสดงในกรอบ sidebar
+// ของระบบเดิม (mockup) โดย focus ที่เมนู QIR ส่วน role อื่นยังเข้าหน้านี้แบบเต็มจอเหมือนเดิม
+const P11_WITH_SIDEBAR=P11_IS_PROVINCE||P11_IS_BRANCH;
+// ส่ง role ต่อไปหน้าถัดไปด้วย เพื่อให้หน้าสรุป/ฟอร์มรายงานรู้ว่าต้องแสดง sidebar เหมือนกัน
+const P11_ROLE_Q=P11_IS_PROVINCE?'&role=province':(P11_IS_BRANCH?'&role=branch':'');
+
 function App(){
   const [month,setMonth]=React.useState('กรกฎาคม');
   const [year,setYear]=React.useState('2569');
@@ -44,7 +53,7 @@ function App(){
   const [activeFilters,setActiveFilters]=React.useState([]);
   function removeFilter(f){setActiveFilters(activeFilters.filter(x=>x!==f));}
   function goToQir(node){window.location.href='/qir-annual-form'+(P11_VQ?'?'+P11_VQ:'');}
-  return React.createElement(React.Fragment,null,
+  const page=React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
       backHref:'/',
       systemSubtitle:'P1-P11 / QIR ประจำปี',
@@ -55,13 +64,6 @@ function App(){
       )
     }),
     React.createElement('main',{className:'pcontent'},
-      P11_IS_BRANCH&&React.createElement('div',{className:'card pdevnote'},
-        React.createElement(Icon,{name:'alert-triangle',size:18}),
-        React.createElement('div',null,
-          React.createElement('strong',null,'หมายเหตุสำหรับทีมพัฒนา'),
-          React.createElement('p',null,'หน้านี้ของ role การไฟฟ้าสาขา ให้เชื่อมต่อข้อมูลไปที่ระบบ SLA Tracking (Phase 1) โดยกรองข้อมูลตามสังกัดของผู้ใช้ที่ล็อกอินเข้ามาเท่านั้น เช่น ผู้ใช้สังกัดการไฟฟ้าส่วนภูมิภาคสาขาบางระกำ จะเห็นเฉพาะข้อมูลระดับสาขาของตัวเอง ไม่เห็นระดับจังหวัดหรือสาขาอื่น')
-        )
-      ),
       React.createElement('div',{className:'card psearch-card'},
         React.createElement('span',{className:'psearch-label'},'ค้นหา'),
         React.createElement('div',{className:'psearch-row'},
@@ -95,6 +97,32 @@ function App(){
           )
         )
       )
+    )
+  );
+  if(!P11_WITH_SIDEBAR)return page;
+  // หมายเหตุสำหรับทีมพัฒนาวางนอก .lgshell เพื่อให้อยู่บนสุดเต็มความกว้าง เหนือทั้ง sidebar
+  // และ header เหมือนหน้า mockup อื่นที่ครอบด้วย sidebar ของระบบเดิม
+  return React.createElement(React.Fragment,null,
+    P11_IS_PROVINCE&&React.createElement('div',{className:'lgnote'},
+      React.createElement(Icon,{name:'alert-triangle',size:18}),
+      React.createElement('div',null,
+        React.createElement('strong',null,'หมายเหตุสำหรับทีมพัฒนา'),
+        React.createElement('p',null,'หน้านี้ให้เชื่อมต่อข้อมูลไปที่ระบบ SLA Tracking (Phase 1) โดยเชื่อมมาจากหน้า P1-P11 / QIR ประจำปี ',
+          React.createElement('a',{className:'lgnote-link',href:'https://slatracking-dev.pea.co.th/qir/overall',target:'_blank',rel:'noreferrer'},'https://slatracking-dev.pea.co.th/qir/overall')
+        ),
+        React.createElement('p',null,'ข้อมูลที่แสดงให้ผูกกับผู้ใช้ที่ล็อกอินเข้ามา คือแสดงเฉพาะการไฟฟ้าส่วนภูมิภาคจังหวัดที่ผู้ใช้สังกัดอยู่ (รวมสาขาภายใต้จังหวัดนั้น) ไม่ให้เห็นข้อมูลของจังหวัดอื่น')
+      )
+    ),
+    P11_IS_BRANCH&&React.createElement('div',{className:'lgnote'},
+      React.createElement(Icon,{name:'alert-triangle',size:18}),
+      React.createElement('div',null,
+        React.createElement('strong',null,'หมายเหตุสำหรับทีมพัฒนา'),
+        React.createElement('p',null,'หน้านี้ของ role การไฟฟ้าสาขา ให้เชื่อมต่อข้อมูลไปที่ระบบ SLA Tracking (Phase 1) โดยกรองข้อมูลตามสังกัดของผู้ใช้ที่ล็อกอินเข้ามาเท่านั้น เช่น ผู้ใช้สังกัดการไฟฟ้าส่วนภูมิภาคสาขาบางระกำ จะเห็นเฉพาะข้อมูลระดับสาขาของตัวเอง ไม่เห็นระดับจังหวัดหรือสาขาอื่น')
+      )
+    ),
+    React.createElement('div',{className:'lgshell'},
+      React.createElement(window.LegacySidebar,{active:'qir',nav:['qir'],admin:false}),
+      React.createElement('div',{className:'lgmain'},page)
     )
   );
 }

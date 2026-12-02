@@ -15,13 +15,18 @@ const EX_REPORTS=[
  note:null}
 ];
 
-const EX_SCOPES=[['line','เฉพาะสายงานของตัวเอง'],['own','เฉพาะหน่วยงานของตัวเอง']];
+// กนอ. ดูแลทุกหน่วยงาน จึงเลือก export ของฝ่ายใดก็ได้ ไม่จำกัดแค่สังกัดตัวเอง
+const EX_IS_ADMIN=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='admin');
+const EX_SCOPES=[['line','เฉพาะสายงานของตัวเอง'],['own','เฉพาะหน่วยงานของตัวเอง']]
+  .concat(EX_IS_ADMIN?[['dept','เลือกฝ่าย/หน่วยงาน']]:[]);
 const EX_FORMATS=[['xlsx','Excel (.xlsx)'],['pdf','PDF']];
+const EX_ALL_DEPTS='all';
 
 function App(){
   const [years,setYears]=React.useState(['2569']);
   const [reports,setReports]=React.useState(['quarterly']);
   const [scope,setScope]=React.useState('line');
+  const [dept,setDept]=React.useState(EX_ALL_DEPTS);
   const [format,setFormat]=React.useState('xlsx');
   const [toast,setToast]=React.useState('');
   function toggle(list,setList,v){setList(list.includes(v)?list.filter(x=>x!==v):[...list,v]);}
@@ -79,10 +84,14 @@ function App(){
               React.createElement('h3',null,'ขอบเขตข้อมูลและรูปแบบไฟล์')
             ),
             React.createElement('span',{className:'exfield-label'},'เลือกขอบเขตข้อมูล'),
-            React.createElement('div',{className:'exradio-row',style:{marginBottom:'16px'}},
+            React.createElement('div',{className:'exradio-row',style:{marginBottom:scope==='dept'?'12px':'16px'}},
               EX_SCOPES.map(([k,label])=>React.createElement('button',{key:k,type:'button',className:'exradio'+(scope===k?' is-active':''),onClick:()=>setScope(k)},
                 React.createElement('span',{className:'exradio-dot'}),label
               ))
+            ),
+            scope==='dept'&&React.createElement('div',{className:'exdept-picker'},
+              React.createElement(window.SelectMenu,{value:dept,onChange:setDept,ariaLabel:'เลือกฝ่าย/หน่วยงาน',
+                options:[{value:EX_ALL_DEPTS,label:'ทุกฝ่าย/หน่วยงาน'},...(window.ORG_LINE_DEPTS||[]).map(d=>({value:d.dept,label:d.dept+' · '+d.line}))]})
             ),
             React.createElement('span',{className:'exfield-label'},'เลือกรูปแบบไฟล์'),
             React.createElement('div',{className:'exradio-row'},
@@ -111,7 +120,11 @@ function App(){
           ),
           React.createElement('div',{className:'exsum-block'},
             React.createElement('div',{className:'exsum-label'},'ขอบเขตข้อมูล'),
-            React.createElement('div',{className:'exsum-val'},(EX_SCOPES.find(s=>s[0]===scope)||[])[1])
+            React.createElement('div',{className:'exsum-val'},
+              scope==='dept'
+                ?(dept===EX_ALL_DEPTS?'ทุกฝ่าย/หน่วยงาน':dept)
+                :(EX_SCOPES.find(s=>s[0]===scope)||[])[1]
+            )
           ),
           React.createElement('div',{className:'exsum-block',style:{paddingBottom:0}},
             React.createElement('div',{className:'exsum-actions'},

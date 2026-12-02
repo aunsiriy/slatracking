@@ -981,6 +981,73 @@ function SaveAllConfirmModal({onClose,onConfirm,lastEdited}){
   );
 }
 
+// ---- "เลือกขั้นตอนที่ต้องการ Export PDF" ----
+// Keys match LF_PDF_SECTION_KEYS in src/shared/learning-form-pdf.jsx. ประเด็นพิจารณา is the
+// only one with sub-parts, so a report can carry just its QIR activity block.
+const LF_EXPORT_SECTIONS=[
+  {key:'meta',label:'ข้อมูลพื้นฐาน'},
+  {key:'diagramBefore',label:'แผนภาพก่อนปรับปรุง'},
+  {key:'metrics',label:'ผลการดำเนินงานตามตัวชี้วัด'},
+  {key:'issues',label:'ประเด็นพิจารณา',children:[
+    {key:'issuesTable',label:'ตารางประเด็นพิจารณา'},
+    {key:'issuesQir',label:'QIR — บันทึกกิจกรรมที่จะดำเนินการ'}
+  ]},
+  {key:'diagramAfter',label:'ผลการปรับปรุงกระบวนการ'},
+  {key:'nextYear',label:'ตัวชี้วัดปีถัดไป'},
+  {key:'knowledge',label:'องค์ความรู้'}
+];
+function lfExportAllSections(value){
+  const out={};
+  LF_EXPORT_SECTIONS.forEach(s=>{out[s.key]=value;(s.children||[]).forEach(c=>{out[c.key]=value;});});
+  return out;
+}
+
+function ExportPdfModal({onClose,onConfirm}){
+  const [sel,setSel]=React.useState(()=>lfExportAllSections(true));
+  function patch(p){setSel(s=>Object.assign({},s,p));}
+  function toggleSection(sec){
+    const next=!sel[sec.key];
+    const p={[sec.key]:next};
+    (sec.children||[]).forEach(c=>{p[c.key]=next;});
+    patch(p);
+  }
+  function toggleChild(sec,child){
+    const next=!sel[child.key];
+    const p={[child.key]:next};
+    // the parent stays on as long as at least one of its parts is still selected
+    p[sec.key]=(sec.children||[]).some(c=>c.key===child.key?next:sel[c.key]);
+    patch(p);
+  }
+  const count=LF_EXPORT_SECTIONS.filter(s=>sel[s.key]).length;
+  const allOn=LF_EXPORT_SECTIONS.every(s=>sel[s.key]&&(s.children||[]).every(c=>sel[c.key]));
+  return React.createElement('div',{className:'modal-overlay',onClick:onClose},
+    React.createElement('div',{className:'modal-card lexport-modal',onClick:e=>e.stopPropagation()},
+      React.createElement('div',{className:'modal-head'},
+        React.createElement('h3',null,'เลือกขั้นตอนที่ต้องการ Export PDF'),
+        React.createElement('button',{className:'lfa-modal-close',onClick:onClose},React.createElement(Icon,{name:'x',size:18}))
+      ),
+      React.createElement('div',{className:'lexport-body'},
+        React.createElement('p',{className:'lexport-hint'},'ระบบจะรวมขั้นตอนที่เลือกเป็นไฟล์ PDF เดียว โดยแต่ละขั้นตอนจะขึ้นหน้าใหม่'),
+        React.createElement('div',{className:'lexport-all'},
+          React.createElement(Checkbox,{label:'เลือกทั้งหมด',isChecked:allOn,onChange:()=>setSel(lfExportAllSections(!allOn))})
+        ),
+        React.createElement('div',{className:'lexport-list'},
+          LF_EXPORT_SECTIONS.map((sec,i)=>React.createElement('div',{key:sec.key,className:'lexport-item'},
+            React.createElement(Checkbox,{label:(i+1)+'. '+sec.label,isChecked:!!sel[sec.key],onChange:()=>toggleSection(sec)}),
+            sec.children&&sel[sec.key]&&React.createElement('div',{className:'lexport-children'},
+              sec.children.map(c=>React.createElement(Checkbox,{key:c.key,size:'sm',label:c.label,isChecked:!!sel[c.key],onChange:()=>toggleChild(sec,c)}))
+            )
+          ))
+        )
+      ),
+      React.createElement('div',{className:'lmodal-foot'},
+        React.createElement(Button,{variant:'secondary',size:'md',onClick:onClose},'ยกเลิก'),
+        React.createElement(Button,{variant:'primary',size:'md',isDisabled:count===0,leadingIcon:React.createElement(Icon,{name:'download-01',size:16}),onClick:()=>onConfirm(sel)},'Export PDF ('+count+')')
+      )
+    )
+  );
+}
+
 function App(){
   const [year,setYear]=React.useState(window.LF_META.year);
   const [step,setStep]=React.useState(0);
@@ -988,6 +1055,7 @@ function App(){
   const [draftToast,setDraftToast]=React.useState(null);
   const [saveConfirmOpen,setSaveConfirmOpen]=React.useState(false);
   const [exporting,setExporting]=React.useState(false);
+  const [exportOpen,setExportOpen]=React.useState(false);
   const [exportToast,setExportToast]=React.useState(null);
   const [stepState,setStepState]=React.useState(()=>LF_STEPS.map(()=>'empty'));
   const [incompleteSteps,setIncompleteSteps]=React.useState(null);
@@ -1034,15 +1102,16 @@ function App(){
     window.location.href=window.LF_BACK;
   }
   const canExport=window.LF_STATUS==='certified';
-  async function handleExportPdf(){
+  async function handleExportPdf(sections){
     if(exporting||!canExport)return;
     setExporting(true);
     try{
       await lfPdfEnsureFonts();
+      const wants=key=>!sections||sections[key]!==false;
       const [logoBase64,diagramBeforeFile,diagramAfterFile]=await Promise.all([
         lfPdfFetchImageBase64('/assets/pea-logo.png'),
-        window.lfFill(1)==='full'?lfPdfFetchImageBase64('/assets/target.png').then(b=>({base64:b})):Promise.resolve(null),
-        window.lfFill(4)==='full'?lfPdfFetchImageBase64('/assets/target.png').then(b=>({base64:b})):Promise.resolve(null)
+        wants('diagramBefore')&&window.lfFill(1)==='full'?lfPdfFetchImageBase64('/assets/target.png').then(b=>({base64:b})):Promise.resolve(null),
+        wants('diagramAfter')&&window.lfFill(4)==='full'?lfPdfFetchImageBase64('/assets/target.png').then(b=>({base64:b})):Promise.resolve(null)
       ]);
       const leading=lfSeedMetricList(window.LF_LEADING_METRICS);
       const lagging=lfSeedMetricList(window.LF_LAGGING_METRICS);
@@ -1050,6 +1119,7 @@ function App(){
       const qirGroups=lfSeedQirGroups();
       const knowledgeRows=lfSeedKnowledgeRows();
       const opts={
+        sections,
         meta:window.LF_META,
         baOptions:window.LF_BA_PROCESS_OPTIONS,
         recorder:{...window.LF_CURRENT_USER,role:'ผู้บันทึกข้อมูล'},
@@ -1109,7 +1179,7 @@ function App(){
       actions:React.createElement(React.Fragment,null,
         readOnly&&React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'edit',size:16}),onClick:()=>setReadOnly(false)},'แก้ไข'),
         React.createElement('span',{title:canExport?undefined:'Export PDF ได้เมื่อสถานะเป็น "ส่งรายงานแล้ว" เท่านั้น'},
-          React.createElement(Button,{variant:'secondary',size:'md',isDisabled:exporting||!canExport,leadingIcon:React.createElement(Icon,{name:'download-01',size:16}),onClick:handleExportPdf},exporting?'กำลังสร้าง PDF...':'Export PDF')
+          React.createElement(Button,{variant:'secondary',size:'md',isDisabled:exporting||!canExport,leadingIcon:React.createElement(Icon,{name:'download-01',size:16}),onClick:()=>setExportOpen(true)},exporting?'กำลังสร้าง PDF...':'Export PDF')
         ),
         React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'help-circle',size:16}),onClick:()=>setGuideOpen(true)},'คำอธิบายแบบฟอร์ม')
       ),
@@ -1151,6 +1221,7 @@ function App(){
       )
     ),
     guideOpen&&React.createElement(FormGuideModal,{onClose:()=>setGuideOpen(false)}),
+    exportOpen&&React.createElement(ExportPdfModal,{onClose:()=>setExportOpen(false),onConfirm:sections=>{setExportOpen(false);handleExportPdf(sections);}}),
     saveConfirmOpen&&React.createElement(SaveAllConfirmModal,{onClose:()=>setSaveConfirmOpen(false),onConfirm:confirmSaveAll,lastEdited:lastEdited||window.lfoThaiToday()}),
     incompleteSteps&&React.createElement(IncompleteStepsModal,{stepIndexes:incompleteSteps,onClose:()=>setIncompleteSteps(null),onGoTo:i=>{setStep(i);setIncompleteSteps(null);}}),
     draftToast&&React.createElement('div',{className:'toast'},React.createElement(Icon,{name:'check',size:16}),draftToast),

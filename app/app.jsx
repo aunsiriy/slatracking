@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-const {Button,Badge,Dot,Avatar,FeaturedIcon,Tag}=window.DesignSystem_cbd181;
+const {Button,Badge,Dot,Avatar,FeaturedIcon,FeaturedIconOutline,Textarea,Tag}=window.DesignSystem_cbd181;
 
 function Hero({role}){
   const p=window.PERIOD;
@@ -73,9 +73,53 @@ function FeatureRow(){
   );
 }
 
-function HelpSection(){
+function HelpSection({onReport}){
   return React.createElement('div',{className:'help-row'},
-    window.HELP_ITEMS.map((h,i)=>React.createElement('a',{key:i,href:'#',className:'card help-card'},
+    window.HELP_ITEMS.map((h,i)=>React.createElement('a',{key:i,href:h.href||'#',className:'card help-card',
+      onClick:h.action==='report'?e=>{e.preventDefault();onReport();}:undefined},
+      React.createElement(Icon,{name:h.icon,size:20}),
+      React.createElement('span',null,h.label)
+    ))
+  );
+}
+
+const REPORT_TYPE_OPTIONS=[
+  {value:'bug',label:'แจ้งปัญหาการใช้งาน'},
+  {value:'suggestion',label:'ข้อเสนอแนะ'},
+  {value:'question',label:'สอบถามการใช้งาน'},
+  {value:'other',label:'อื่นๆ'}
+];
+
+function ReportIssueModal({onClose,onSubmit}){
+  const [type,setType]=React.useState('');
+  const [detail,setDetail]=React.useState('');
+  const canSubmit=!!type&&!!detail.trim();
+  return React.createElement('div',{className:'modal-overlay',onClick:onClose},
+    React.createElement('div',{className:'modal-card report-modal',onClick:e=>e.stopPropagation()},
+      React.createElement('div',{className:'report-modal-head'},
+        React.createElement(FeaturedIconOutline,{icon:'alert-circle',size:'lg',color:'brand'}),
+        React.createElement('button',{type:'button',className:'report-modal-close','aria-label':'ปิด',onClick:onClose},React.createElement(Icon,{name:'x',size:22}))
+      ),
+      React.createElement('h3',{className:'report-modal-title'},'แจ้งปัญหาและข้อเสนอแนะ'),
+      React.createElement('div',{className:'report-modal-field'},
+        React.createElement('span',{className:'report-modal-label'},'ประเภทการแจ้ง'),
+        React.createElement(window.SelectMenu,{value:type,onChange:setType,placeholder:'เลือกประเภทการแจ้ง',options:REPORT_TYPE_OPTIONS,ariaLabel:'ประเภทการแจ้ง'})
+      ),
+      React.createElement('div',{className:'report-modal-field'},
+        React.createElement(Textarea,{label:'รายละเอียด',placeholder:'ระบุ...',value:detail,onChange:setDetail})
+      ),
+      React.createElement('div',{className:'report-modal-foot'},
+        React.createElement(Button,{variant:'secondary',size:'lg',onClick:onClose},'ยกเลิก'),
+        React.createElement(Button,{variant:'primary',size:'lg',isDisabled:!canSubmit,onClick:()=>onSubmit()},'ส่ง')
+      )
+    )
+  );
+}
+
+// กนอ. เป็นคนดูแลเนื้อหาในส่วนช่วยเหลือเอง จึงมีแถวเมนูจัดการต่อท้ายให้เฉพาะ role นี้
+function AdminHelpSection(){
+  return React.createElement('div',{className:'help-row help-row--admin'},
+    window.ADMIN_HELP_ITEMS.map((h,i)=>React.createElement('a',{key:i,href:h.href||'#',className:'card help-card'},
       React.createElement(Icon,{name:h.icon,size:20}),
       React.createElement('span',null,h.label)
     ))
@@ -195,12 +239,56 @@ function TopBar({role,setRoleKey}){
             React.createElement('span',{className:'user-role'},role.roleLabel)
           )
         ),
-        menuOpen&&React.createElement('div',{className:'user-dropdown'},
-          React.createElement('a',{href:'#',className:'dropdown-item'},React.createElement(Icon,{name:'settings',size:16}),'ตั้งค่าบัญชี'),
-          React.createElement('a',{href:'#',className:'dropdown-item'},React.createElement(Icon,{name:'help-circle',size:16}),'ช่วยเหลือ'),
-          React.createElement('a',{href:'#',className:'dropdown-item'},React.createElement(Icon,{name:'external-link',size:16}),'ออกจากระบบ')
-        )
+        menuOpen&&React.createElement(UserMenu,{role,setRoleKey})
       )
+    )
+  );
+}
+
+// เมนูโปรไฟล์: ข้อมูลผู้ใช้ > ทางกลับไประบบ Work D > ช่องสลับ EMP ID สำหรับทีมพัฒนา > ออกจากระบบ
+function UserMenu({role,setRoleKey}){
+  const [editing,setEditing]=React.useState(false);
+  const [empId,setEmpId]=React.useState(role.empId);
+  const [error,setError]=React.useState('');
+  React.useEffect(()=>{setEmpId(role.empId);setEditing(false);setError('');},[role.key]);
+  // ใช้สำหรับเทสต์เท่านั้น — พิมพ์รหัสพนักงานของอีก role แล้วหน้าจะสลับไปเป็น role นั้น
+  function applyEmpId(){
+    const match=Object.keys(window.ROLES).find(k=>window.ROLES[k].empId===empId.trim());
+    if(!match){setError('ไม่พบรหัสพนักงานนี้ในข้อมูลทดสอบ');return;}
+    setError('');
+    setEditing(false);
+    setRoleKey(match);
+  }
+  return React.createElement('div',{className:'user-dropdown'},
+    React.createElement('div',{className:'umenu-profile'},
+      React.createElement(Avatar,{variant:'text',size:'lg',text:role.initials}),
+      React.createElement('div',{className:'umenu-profile-info'},
+        React.createElement('div',{className:'umenu-name'},role.person),
+        React.createElement('div',{className:'umenu-line'},React.createElement('strong',null,'รหัสพนักงาน:'),' ',role.empId),
+        React.createElement('div',{className:'umenu-line'},React.createElement('strong',null,'ตำแหน่ง:'),' ',role.position),
+        React.createElement('div',{className:'umenu-line'},React.createElement('strong',null,'สังกัด:'),' ',role.division)
+      )
+    ),
+    React.createElement('a',{href:'#',className:'umenu-workd'},
+      React.createElement('span',{className:'umenu-workd-mark'},'W'),
+      React.createElement('span',null,'กลับสู่ระบบ Work D')
+    ),
+    React.createElement('div',{className:'umenu-dev'},
+      React.createElement('div',{className:'umenu-dev-head'},'Dev: เปลี่ยน EMP ID'),
+      React.createElement('div',{className:'umenu-dev-row'},
+        editing
+          ?React.createElement('input',{className:'umenu-dev-input',value:empId,autoFocus:true,
+              onChange:e=>{setEmpId(e.target.value.replace(/[^0-9]/g,''));setError('');},
+              onKeyDown:e=>{if(e.key==='Enter')applyEmpId();}})
+          :React.createElement('span',{className:'umenu-dev-value'},role.empId),
+        React.createElement('button',{type:'button',className:'umenu-dev-link',
+          onClick:()=>{editing?applyEmpId():setEditing(true);}},editing?'บันทึก':'แก้ไข')
+      ),
+      error&&React.createElement('div',{className:'umenu-dev-error'},error)
+    ),
+    React.createElement('a',{href:'#',className:'umenu-logout'},
+      React.createElement(Icon,{name:'log-out-01',size:20}),
+      'ออกจากระบบ'
     )
   );
 }
@@ -278,28 +366,55 @@ function ModuleCards({role}){
   );
 }
 
-function ActivityFeed({role}){
-  const items=window.ACTIVITY_ALL.filter(a=>a.audience.includes(role.key));
-  return React.createElement('section',{className:'card activity-card'},
-    React.createElement('div',{className:'card-head'},
-      React.createElement('span',{className:'card-head-meta'},`${items.length} เหตุการณ์ล่าสุด`),
-      React.createElement(Button,{variant:'link-color',size:'sm'},'ดูทั้งหมด')
-    ),
-    React.createElement('ul',{className:'activity-list'},
-      items.map(a=>{
-        const st=window.STATUS_STEPS.find(s=>s.key===a.statusKey);
-        return React.createElement('li',{key:a.id,className:'activity-item'},
-          React.createElement('div',{className:'activity-dot'},React.createElement(Dot,{size:'sm'})),
-          React.createElement('div',{className:'activity-body'},
-            React.createElement('p',{className:'activity-line'},React.createElement('strong',null,a.actor),' ',a.action,' ',React.createElement('span',{className:'activity-target'},a.target)),
-            React.createElement('div',{className:'activity-meta'},
-              React.createElement(Badge,{label:st.label,type:'badge-color',color:st.color==='gray-blue'?'gray-blue':st.color,size:'sm'}),
-              React.createElement('span',{className:'activity-time'},a.time)
-            )
+function ActivityList({items}){
+  return React.createElement('ul',{className:'activity-list'},
+    items.map(a=>{
+      const st=window.STATUS_STEPS.find(s=>s.key===a.statusKey);
+      return React.createElement('li',{key:a.id,className:'activity-item'},
+        React.createElement('div',{className:'activity-dot'},React.createElement(Dot,{size:'sm'})),
+        React.createElement('div',{className:'activity-body'},
+          React.createElement('p',{className:'activity-line'},React.createElement('strong',null,a.actor),' ',a.action,' ',React.createElement('span',{className:'activity-target'},a.target)),
+          React.createElement('div',{className:'activity-meta'},
+            React.createElement(Badge,{label:st.label,type:'badge-color',color:st.color==='gray-blue'?'gray-blue':st.color,size:'sm'}),
+            React.createElement('span',{className:'activity-time'},a.time)
           )
-        );
-      })
+        )
+      );
+    })
+  );
+}
+
+function ActivityAllModal({items,onClose}){
+  return React.createElement('div',{className:'modal-overlay',onClick:onClose},
+    React.createElement('div',{className:'modal-card activity-modal',onClick:e=>e.stopPropagation()},
+      React.createElement('div',{className:'activity-modal-head'},
+        React.createElement('div',null,
+          React.createElement('h3',null,'กิจกรรมทั้งหมด (Audit Trail)'),
+          React.createElement('p',null,items.length+' เหตุการณ์')
+        ),
+        React.createElement('button',{type:'button',className:'activity-modal-close','aria-label':'ปิด',onClick:onClose},React.createElement(Icon,{name:'x',size:20}))
+      ),
+      React.createElement('div',{className:'activity-modal-body'},
+        React.createElement(ActivityList,{items})
+      )
     )
+  );
+}
+
+function ActivityFeed({role}){
+  const [allOpen,setAllOpen]=React.useState(false);
+  const items=window.ACTIVITY_ALL.filter(a=>a.audience.includes(role.key));
+  // หน้าหลักแสดงเฉพาะรายการล่าสุด ส่วนประวัติเต็มอยู่ในป๊อปอัป "ดูทั้งหมด"
+  const recent=items.slice(0,window.ACTIVITY_RECENT_COUNT);
+  return React.createElement(React.Fragment,null,
+    React.createElement('section',{className:'card activity-card'},
+      React.createElement('div',{className:'card-head'},
+        React.createElement('span',{className:'card-head-meta'},`${recent.length} เหตุการณ์ล่าสุด`),
+        items.length>recent.length&&React.createElement(Button,{variant:'link-color',size:'sm',onClick:()=>setAllOpen(true)},'ดูทั้งหมด')
+      ),
+      React.createElement(ActivityList,{items:recent})
+    ),
+    allOpen&&React.createElement(ActivityAllModal,{items,onClose:()=>setAllOpen(false)})
   );
 }
 
@@ -353,7 +468,14 @@ function RoleInfoCard({role}){
 function App(){
   const [roleKey,setRoleKey]=React.useState('admin');
   const [bannerOpen,setBannerOpen]=React.useState(true);
+  const [reportOpen,setReportOpen]=React.useState(false);
+  const [reportSent,setReportSent]=React.useState(false);
   const role=window.ROLES[roleKey];
+  function submitReport(){
+    setReportOpen(false);
+    setReportSent(true);
+    setTimeout(()=>setReportSent(false),3500);
+  }
   return React.createElement(React.Fragment,null,
     React.createElement(TopBar,{role,setRoleKey}),
     React.createElement('main',{className:'page'},
@@ -375,9 +497,13 @@ function App(){
         )
       ),
       React.createElement(SectionHeader,{title:'ช่วยเหลือ',className:'section-header-help'}),
-      React.createElement(HelpSection,null)
+      React.createElement(HelpSection,{onReport:()=>setReportOpen(true)}),
+      role.key==='admin'&&React.createElement(SectionHeader,{title:'จัดการเนื้อหาส่วนช่วยเหลือ',className:'section-header-help'}),
+      role.key==='admin'&&React.createElement(AdminHelpSection,null)
     ),
-    React.createElement(SiteFooter,null)
+    React.createElement(SiteFooter,null),
+    reportOpen&&React.createElement(ReportIssueModal,{onClose:()=>setReportOpen(false),onSubmit:submitReport}),
+    reportSent&&React.createElement('div',{className:'report-toast'},React.createElement(Icon,{name:'check',size:16}),'ส่งเรื่องแจ้งเรียบร้อยแล้ว ทีมงานจะติดต่อกลับ')
   );
 }
 

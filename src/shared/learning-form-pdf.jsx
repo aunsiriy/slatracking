@@ -184,7 +184,12 @@ function lfPdfBuildDiagramSection(headerText, file) {
 }
 
 // ส่วนที่ 3 — ประเด็นพิจารณาสำหรับการประเมินและปรับปรุงกระบวนการและจัดลำดับความสำคัญ
-function lfPdfBuildIssuesSection(data) {
+// `parts` lets the export dialog take only half of this section: {table:bool, qir:bool}.
+// Omitted (or any key left undefined) means "include it", so old callers are unaffected.
+function lfPdfBuildIssuesSection(data, parts) {
+  var want = parts || {};
+  var withTable = want.table !== false;
+  var withQir = want.qir !== false;
   var widths = lfPdfFitWidths([110, 186, 186, 140, 70]);
   var body = [
     [
@@ -208,13 +213,14 @@ function lfPdfBuildIssuesSection(data) {
       { text: it.improveYear ? 'พ.ศ. ' + it.improveYear : '-', fontSize: 9.5, margin: [5, 6, 5, 6] }
     ]);
   });
-  var out = [
-    lfPdfHeaderBar('3. ประเด็นพิจารณาสำหรับการประเมินและปรับปรุงกระบวนการและจัดลำดับความสำคัญของแนวทางการพัฒนา/ปรับปรุง'),
-    { table: { widths: widths, headerRows: 1, body: body, dontBreakRows: true }, layout: LF_PDF_TABLE_BORDER }
-  ];
+  var out = [];
+  if (withTable) {
+    out.push(lfPdfHeaderBar('3. ประเด็นพิจารณาสำหรับการประเมินและปรับปรุงกระบวนการและจัดลำดับความสำคัญของแนวทางการพัฒนา/ปรับปรุง'));
+    out.push({ table: { widths: widths, headerRows: 1, body: body, dontBreakRows: true }, layout: LF_PDF_TABLE_BORDER });
+  }
 
   // QIR — บันทึกกิจกรรมที่จะดำเนินการ (ไม่มีหน้าต้นแบบแนบมาให้ จึงออกแบบให้อยู่ในภาษาเดียวกับส่วนอื่น)
-  (data.qirGroups || []).forEach(function (g) {
+  (withQir ? (data.qirGroups || []) : []).forEach(function (g, gi) {
     var qirWidths = lfPdfFitWidths([40, 597, 55]);
     var qirBody = [[
       { text: 'กิจกรรมที่จะดำเนินการ', fillColor: LF_PDF_PURPLE, color: '#fff', bold: true, fontSize: 9.5, margin: [5, 6, 5, 6], colSpan: 2 }, {},
@@ -228,7 +234,7 @@ function lfPdfBuildIssuesSection(data) {
       ]);
     });
     var procLabel = g.processKey === 'other' ? (g.processOther || 'อื่นๆ') : (baByKey[g.processKey] || g.processKey);
-    out.push({ text: 'QIR — บันทึกกิจกรรมที่จะดำเนินการ', bold: true, fontSize: 11, margin: [0, 14, 0, 6] });
+    out.push({ text: 'QIR — บันทึกกิจกรรมที่จะดำเนินการ', bold: true, fontSize: 11, margin: [0, (withTable || gi > 0) ? 14 : 0, 0, 6] });
     out.push({
       table: {
         widths: lfPdfFitWidths([346, 346]),
@@ -322,7 +328,16 @@ function lfPdfBuildGuideSection(formGuide) {
   };
 }
 
+// Which parts of the report the "เลือกขั้นตอนที่ต้องการ Export PDF" dialog can switch off.
+// The cover and คำอธิบายแบบฟอร์ม are not selectable and always go in.
+var LF_PDF_SECTION_KEYS = ['meta', 'diagramBefore', 'metrics', 'issues', 'diagramAfter', 'nextYear', 'knowledge'];
+
 function lfBuildLearningFormPdfDocDefinition(opts) {
+  // opts.sections is {key:boolean}; anything missing counts as selected, so callers
+  // that pass nothing still get the whole report.
+  var sections = opts.sections || {};
+  function on(key) { return sections[key] !== false; }
+
   var content = [];
 
   // ปก
@@ -335,14 +350,23 @@ function lfBuildLearningFormPdfDocDefinition(opts) {
     pageBreak: 'after'
   });
 
-  content.push({ stack: [lfPdfBuildGuideSection(opts.formGuide)], pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildMetaSection(opts), pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildDiagramSection('1. แผนภาพกระบวนการก่อนการปรับปรุง ประจำปี', opts.diagramBefore), pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildMetricsSection(opts), pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildIssuesSection(opts), pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildDiagramSection('4. แผนภาพกระบวนการหลังการปรับปรุง ประจำปี', opts.diagramAfter), pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildNextYearSection(opts), pageBreak: 'after' });
-  content.push({ stack: lfPdfBuildKnowledgeSection(opts) });
+  // One entry per page, so the page break lands between whatever was actually selected.
+  var pages = [[lfPdfBuildGuideSection(opts.formGuide)]];
+  if (on('meta')) pages.push(lfPdfBuildMetaSection(opts));
+  if (on('diagramBefore')) pages.push(lfPdfBuildDiagramSection('1. แผนภาพกระบวนการก่อนการปรับปรุง ประจำปี', opts.diagramBefore));
+  if (on('metrics')) pages.push(lfPdfBuildMetricsSection(opts));
+  if (on('issues') && (on('issuesTable') || on('issuesQir'))) {
+    pages.push(lfPdfBuildIssuesSection(opts, { table: on('issuesTable'), qir: on('issuesQir') }));
+  }
+  if (on('diagramAfter')) pages.push(lfPdfBuildDiagramSection('4. แผนภาพกระบวนการหลังการปรับปรุง ประจำปี', opts.diagramAfter));
+  if (on('nextYear')) pages.push(lfPdfBuildNextYearSection(opts));
+  if (on('knowledge')) pages.push(lfPdfBuildKnowledgeSection(opts));
+
+  pages.forEach(function (stack, i) {
+    var block = { stack: stack };
+    if (i < pages.length - 1) block.pageBreak = 'after';
+    content.push(block);
+  });
 
   return {
     pageSize: 'LETTER',
@@ -376,4 +400,4 @@ function lfBuildLearningFormPdfDocDefinition(opts) {
   };
 }
 
-Object.assign(window, { lfBuildLearningFormPdfDocDefinition: lfBuildLearningFormPdfDocDefinition });
+Object.assign(window, { lfBuildLearningFormPdfDocDefinition: lfBuildLearningFormPdfDocDefinition, LF_PDF_SECTION_KEYS: LF_PDF_SECTION_KEYS });

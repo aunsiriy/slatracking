@@ -26,13 +26,30 @@ const ACTIVITY_ALL = [
 {id:5,actor:'ผู้บริหารสายงาน · ประยุทธ์ มั่นคง',action:'มอบหมาย Learning Form ปี 2569',target:'ให้ 6 หน่วยงานในสายงาน',statusKey:'resubmitted',time:'2 วันที่แล้ว',audience:['admin','manager','province','branch']},
 {id:6,actor:'กนอ.',action:'ล็อกข้อมูลรอบรายงาน',target:'มิถุนายน 2569',statusKey:'locked',time:'5 วันที่แล้ว',audience:['admin','manager']},
 {id:7,actor:'ฝ่ายปฏิบัติการเขต 4',action:'ส่งรายงานใหม่หลังแก้ไข',target:'"ระยะเวลาการซ่อมแซมระบบจำหน่าย"',statusKey:'resubmitted',time:'6 วันที่แล้ว',audience:['admin']},
-{id:8,actor:'ระบบ',action:'สร้าง QIR อัตโนมัติ',target:'จาก KPI ที่ไม่ผ่านเกณฑ์ "อัตราไฟดับเฉลี่ยต่อราย (SAIFI)"',statusKey:'returned',time:'6 วันที่แล้ว',audience:['admin','manager']}
+{id:8,actor:'ระบบ',action:'สร้าง QIR อัตโนมัติ',target:'จาก KPI ที่ไม่ผ่านเกณฑ์ "อัตราไฟดับเฉลี่ยต่อราย (SAIFI)"',statusKey:'returned',time:'6 วันที่แล้ว',audience:['admin','manager']},
+// รายการต่อจากนี้เป็นประวัติย้อนหลัง — หน้าหลักแสดงเฉพาะ ACTIVITY_RECENT_COUNT รายการแรก
+// ส่วนที่เหลือดูได้จากป๊อปอัป "ดูทั้งหมด"
+{id:9,actor:'การไฟฟ้าส่วนภูมิภาคจังหวัดพิษณุโลก',action:'ส่งรายงานผล P1-P11',target:'รอบมิถุนายน 2569',statusKey:'submitted',time:'7 วันที่แล้ว',audience:['admin','province','branch']},
+{id:10,actor:'ฝ่ายพัฒนาระบบดิจิทัล',action:'บันทึกร่าง Learning Form',target:'ส่วนที่ 3 ประเด็นพิจารณา',statusKey:'draft',time:'8 วันที่แล้ว',audience:['admin','manager']},
+{id:11,actor:'กนอ. · สมชาย ตั้งใจดี',action:'รับรองผลรายงาน',target:'"ระยะเวลาติดตั้งมิเตอร์ใหม่ไม่เกิน 5 วันทำการ"',statusKey:'certified',time:'9 วันที่แล้ว',audience:['admin','manager']},
+{id:12,actor:'การไฟฟ้าส่วนภูมิภาคสาขาบางระกำ',action:'ส่งรายงานผล P1-P11',target:'รอบมิถุนายน 2569',statusKey:'submitted',time:'10 วันที่แล้ว',audience:['admin','province','branch']},
+{id:13,actor:'ผู้บริหารสายงาน · ประยุทธ์ มั่นคง',action:'ยืนยันผลคัดเลือก QIR สายงาน',target:'ประจำปี 2569 จำนวน 5 ข้อเสนอ',statusKey:'certified',time:'12 วันที่แล้ว',audience:['admin','manager']},
+{id:14,actor:'ฝ่ายบริการลูกค้า เขต 2 (ภาคกลาง)',action:'คืนแก้ไขรายงาน',target:'"เวลาตอบสนอง Call Center 1129" — ข้อมูลไม่ครบรอบเดือน',statusKey:'returned',time:'13 วันที่แล้ว',audience:['admin','manager']},
+{id:15,actor:'กนอ.',action:'เปิดรอบรายงาน',target:'มิถุนายน 2569',statusKey:'not_reported',time:'15 วันที่แล้ว',audience:['admin','manager','province','branch']},
+{id:16,actor:'ฝ่ายปฏิบัติการเขต 4',action:'บันทึกร่างรายงาน SLA',target:'"อัตราไฟดับเฉลี่ยต่อราย (SAIFI)"',statusKey:'draft',time:'16 วันที่แล้ว',audience:['admin','manager']},
+{id:17,actor:'กนอ.',action:'แก้ไข SLA Master',target:'เพิ่มข้อตกลงการให้บริการใหม่ 3 รายการในกระบวนการ E5.1',statusKey:'locked',time:'18 วันที่แล้ว',audience:['admin']},
+{id:18,actor:'ผู้บริหารกอง · วิภา รักงาน',action:'มอบหมายผู้รับผิดชอบ SLA',target:'กระบวนการ C7.4 จัดการข้อร้องเรียนลูกค้า',statusKey:'resubmitted',time:'20 วันที่แล้ว',audience:['admin','manager']},
+{id:19,actor:'ระบบ',action:'แจ้งเตือนใกล้ครบกำหนดส่ง',target:'รอบมิถุนายน 2569 เหลือเวลา 3 วัน',statusKey:'not_reported',time:'22 วันที่แล้ว',audience:['admin','manager','province','branch']},
+{id:20,actor:'กนอ.',action:'ล็อกข้อมูลรอบรายงาน',target:'พฤษภาคม 2569',statusKey:'locked',time:'30 วันที่แล้ว',audience:['admin','manager']}
 ];
+
+// จำนวนกิจกรรมที่แสดงบนหน้าหลัก ที่เหลือดูได้จากป๊อปอัป "ดูทั้งหมด"
+const ACTIVITY_RECENT_COUNT = 5;
 
 const ROLES = {
   admin:{
     key:'admin',roleLabel:'กนอ. (System Admin)',shortLabel:'admin/ กนอ.',division:'กองพัฒนาระบบงานองค์กร (กพอ.)',
-    person:'สมหญิง ดูแลดี',initials:'สด',scopeLabel:'ทุกหน่วยงานทั่วองค์กร',
+    person:'สมหญิง ดูแลดี',initials:'สด',scopeLabel:'ทุกหน่วยงานทั่วองค์กร',empId:'510706',position:'นวธ.6',
     counts:{not_reported:32,draft:58,submitted:96,returned:21,resubmitted:34,certified:152,locked:35},
     bannerText:'มี 12 หน่วยงานยังไม่ส่งรายงาน SLA ประจำเดือนกรกฎาคม 2569',
     kpi:[
@@ -51,7 +68,7 @@ const ROLES = {
   },
   manager:{
     key:'manager',roleLabel:'ผู้บริหารระดับฝ่าย/เขต',shortLabel:'สายงาน/ฝ่าย/เขต',division:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',
-    person:'ไฟฟ้า สว่างจ้า',initials:'ปม',scopeLabel:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',
+    person:'ไฟฟ้า สว่างจ้า',initials:'ปม',scopeLabel:'ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)',empId:'431208',position:'ผชก.7',
     counts:{not_reported:2,draft:4,submitted:6,returned:2,resubmitted:3,certified:5,locked:2},
     bannerText:'คุณมีรายการที่ยังไม่รายงาน 4 รายการ ก่อนถึงกำหนดส่ง',
     kpi:[
@@ -70,7 +87,7 @@ const ROLES = {
   },
   province:{
     key:'province',roleLabel:'การไฟฟ้าส่วนภูมิภาคจังหวัด',shortLabel:'การไฟฟ้าจังหวัด',division:'การไฟฟ้าส่วนภูมิภาคจังหวัดพิษณุโลก',
-    person:'มานี ใจดี',initials:'มจ',scopeLabel:'หน่วยงานของฉันเท่านั้น',
+    person:'มานี ใจดี',initials:'มจ',scopeLabel:'หน่วยงานของฉันเท่านั้น',empId:'301723',position:'พช.5',
     counts:{not_reported:1,draft:1,submitted:1,returned:0,resubmitted:1,certified:1,locked:1},
     bannerText:'คุณมีรายงานผล P1-P11 ที่ต้องติดตามก่อนถึงกำหนดส่ง',
     hideReportTasks:true,
@@ -81,7 +98,7 @@ const ROLES = {
     ],
     cards:{
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
-      p1p11:{enabled:true,badge:'รายงานประจำปี',cta:'ไปที่รายงานผล P1-P11',ctaVariant:'primary',stat:'รายงานผล P1-P11 และ QIR ประจำปี',href:'/p1-p11-overview'},
+      p1p11:{enabled:true,badge:'รายงานประจำปี',cta:'ไปที่รายงานผล P1-P11',ctaVariant:'primary',stat:'รายงานผล P1-P11 และ QIR ประจำปี',href:'/p1-p11-overview?role=province'},
       slaTracking:{enabled:true,badge:'SLA Tracking',cta:'ไปที่ติดตามสถานะ SLA',ctaVariant:'secondary',stat:'ติดตามสถานะคำร้อง SLA ของหน่วยงาน',href:'/sla-status-tracking'},
       dashboard:{enabled:true,badge:'ตัวอย่าง (Mock)',cta:'ดูแดชบอร์ด',ctaVariant:'secondary',stat:'ภาพรวมข้อมูล SLA Tracking รายกระบวนการ',href:'/sla-dashboard'},
       qirActivity:{enabled:true,badge:'กิจกรรม QIR',cta:'ไปที่กิจกรรม QIR',ctaVariant:'secondary',stat:'ข้อเสนอโอกาสในการปรับปรุงกระบวนการ (QIR) ประจำปี',href:'/qir-annual-overview'}
@@ -89,7 +106,7 @@ const ROLES = {
   },
   branch:{
     key:'branch',roleLabel:'การไฟฟ้าส่วนภูมิภาคสาขา',shortLabel:'การไฟฟ้าสาขา',division:'การไฟฟ้าส่วนภูมิภาคสาขาวังทอง',
-    person:'มานี ใจดี',initials:'มจ',scopeLabel:'หน่วยงานของฉันเท่านั้น',
+    person:'มานี ใจดี',initials:'มจ',scopeLabel:'หน่วยงานของฉันเท่านั้น',empId:'301845',position:'พช.4',
     counts:{not_reported:1,draft:1,submitted:1,returned:0,resubmitted:1,certified:1,locked:1},
     bannerText:'คุณมีรายงานผล P1-P11 ที่ต้องติดตามก่อนถึงกำหนดส่ง',
     hideReportTasks:true,
@@ -111,9 +128,17 @@ const FEATURE_ITEMS = [
 ];
 
 const HELP_ITEMS = [
-{icon:'book','label':'คู่มือการใช้งาน'},
-{icon:'help-circle',label:'คำถามที่พบบ่อย (FAQ)'},
-{icon:'alert-triangle',label:'แจ้งปัญหาการใช้งาน'}
+{icon:'book',label:'คู่มือการใช้งาน',href:'/user-guide'},
+{icon:'help-circle',label:'คำถามที่พบบ่อย (FAQ)',href:'/faqs'},
+{icon:'alert-triangle',label:'แจ้งปัญหาการใช้งาน',action:'report'}
+];
+
+// เมนูจัดการเนื้อหาส่วนช่วยเหลือ — เห็นเฉพาะ role admin (กนอ.)
+const ADMIN_HELP_ITEMS = [
+{icon:'book',label:'จัดการคู่มือการใช้งาน',href:'/admin-guide'},
+{icon:'bell',label:'จัดการการแจ้งเตือน',href:'/admin-notification'},
+{icon:'alert-triangle',label:'จัดการแจ้งปัญหาและข้อเสนอแนะ',href:'/admin-report-issue'},
+{icon:'help-circle',label:'จัดการ FAQs',href:'/admin-faqs'}
 ];
 
 const NOTIFICATIONS = [
@@ -126,4 +151,4 @@ const NOTIFICATIONS = [
 {id:7,text:'รายงาน SLA เลขที่ ',ref:'RPT-2569-098',after:' ได้รับการรับรองแล้ว',time:'01/07/2569 09:00',read:true}
 ];
 
-Object.assign(window,{STATUS_STEPS,PERIOD,ACTIVITY_ALL,ROLES,FEATURE_ITEMS,HELP_ITEMS,NOTIFICATIONS});
+Object.assign(window,{STATUS_STEPS,PERIOD,ACTIVITY_ALL,ACTIVITY_RECENT_COUNT,ROLES,FEATURE_ITEMS,HELP_ITEMS,ADMIN_HELP_ITEMS,NOTIFICATIONS});

@@ -10,27 +10,8 @@ function DueBanner(){
   );
 }
 
-const LFO_STATUS_ICON={pending:'file-text',draft:'edit',certified:'check-circle',overdue:'alert-triangle'};
 // สถานะจริงของรายการ = สถานะที่ผู้ใช้เพิ่งบันทึก > เลยกำหนดส่ง > สถานะตั้งต้น
 function lfoItemStatus(it){return window.lfoResolveStatus('item-'+it.id,it.status,it.due);}
-function KpiCards({year,scope}){
-  const items=window.LFO_ITEMS.filter(it=>it.scope===scope&&(scope!=='own'||it.year===year));
-  const cards=window.LFO_STATUS_ORDER.map(key=>({
-    icon:LFO_STATUS_ICON[key],
-    label:window.LFO_STATUS_MAP[key].label,
-    value:items.filter(it=>lfoItemStatus(it)===key).length,
-    color:window.LFO_STATUS_MAP[key].color
-  }));
-  return React.createElement('div',{className:'lfkpi-grid'},
-    cards.map((c,i)=>React.createElement('div',{key:i,className:'card lfkpi-card'},
-      React.createElement('span',{className:`lfkpi-icon lfkpi-icon--${c.color}`},React.createElement(Icon,{name:c.icon,size:18})),
-      React.createElement('div',null,
-        React.createElement('div',{className:'lfkpi-value'},c.value),
-        React.createElement('div',{className:'lfkpi-label'},c.label)
-      )
-    ))
-  );
-}
 
 function MenuCards({onGuide}){
   const cards=[
@@ -53,15 +34,22 @@ function MenuCards({onGuide}){
 function RecentList({year,setYear,scope,setScope}){
   const [line,setLine]=React.useState('สายงานดิจิทัลและการสื่อสาร');
   const [otherYear,setOtherYear]=React.useState('all');
+  const [stat,setStat]=React.useState('all');
   const [search,setSearch]=React.useState('');
+  const SM=window.LFO_STATUS_MAP;
   function parseDate(d){const[dd,mm,yy]=d.split('/').map(Number);return new Date(yy,mm-1,dd).getTime();}
   const lineOptions=Array.from(new Set(['สายงานดิจิทัลและการสื่อสาร',...window.LFO_ITEMS.filter(it=>it.scope==='other').map(it=>it.line)]));
   const otherYearOptions=Array.from(new Set(window.LFO_ITEMS.filter(it=>it.scope==='other').map(it=>it.process)));
-  const items=window.LFO_ITEMS.filter(it=>it.scope===scope&&(scope!=='own'||it.year===year))
+  // นับสถานะจากผลหลังกรองสายงาน/ปี/คำค้น เพื่อให้ตัวเลขบน chip ตรงกับชุดข้อมูลที่กำลังดูอยู่
+  const base=window.LFO_ITEMS.filter(it=>it.scope===scope&&(scope!=='own'||it.year===year))
     .filter(it=>scope!=='other'||line==='all'||it.line===line)
     .filter(it=>scope!=='other'||otherYear==='all'||it.process===otherYear)
     .filter(it=>scope!=='other'||!search.trim()||it.dept.toLowerCase().includes(search.trim().toLowerCase()))
     .slice().sort((a,b)=>parseDate(b.date)-parseDate(a.date));
+  const counts={all:base.length};
+  window.LFO_STATUS_ORDER.forEach(key=>{counts[key]=base.filter(it=>lfoItemStatus(it)===key).length;});
+  const chips=[['all','ทั้งหมด'],...window.LFO_STATUS_ORDER.map(key=>[key,SM[key].label])];
+  const items=scope==='other'&&stat!=='all'?base.filter(it=>lfoItemStatus(it)===stat):base;
   return React.createElement('div',{className:'card lflist-card'},
     React.createElement('div',{className:'lflist-head'},
       React.createElement('h3',null,scope==='other'?'Learning Form ทุกหน่วยงาน':'Learning Form ล่าสุด'),
@@ -69,6 +57,11 @@ function RecentList({year,setYear,scope,setScope}){
         React.createElement('button',{className:'lfscope-toggle-opt'+(scope==='own'?' is-active':''),onClick:()=>setScope('own')},'ระดับฝ่ายของตัวเอง'),
         React.createElement('button',{className:'lfscope-toggle-opt'+(scope==='other'?' is-active':''),onClick:()=>setScope('other')},'ดูระดับฝ่ายอื่นๆ')
       )
+    ),
+    scope==='other'&&React.createElement('div',{className:'lftrack-chips'},
+      chips.map(([k,label])=>React.createElement('button',{key:k,type:'button',className:'lftrack-chip'+(stat===k?' is-active':''),onClick:()=>setStat(k)},
+        label,React.createElement('span',{className:'lftrack-chip-n'},counts[k])
+      ))
     ),
     scope==='other'&&React.createElement('div',{className:'lfscope-filters'},
       React.createElement('div',{className:'lfscope-search'},
@@ -78,9 +71,9 @@ function RecentList({year,setYear,scope,setScope}){
       React.createElement(window.SelectMenu,{style:{width:'224px'},value:line,onChange:setLine,options:[{value:'all',label:'ทุกสายงาน'},...lineOptions.map(l=>({value:l,label:l}))]}),
       React.createElement(window.SelectMenu,{style:{width:'180px'},value:otherYear,onChange:setOtherYear,options:[{value:'all',label:'ทุกปี'},...otherYearOptions.map(p=>({value:p,label:p}))]}),
       React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'search',size:15})},'ค้นหา'),
-      React.createElement(Button,{variant:'secondary',size:'md',onClick:()=>{setSearch('');setLine('all');}},'ล้างค่า')
+      React.createElement(Button,{variant:'secondary',size:'md',onClick:()=>{setSearch('');setLine('all');setOtherYear('all');setStat('all');}},'ล้างค่า')
     ),
-    items.length===0?React.createElement('div',{className:'lflist-empty'},'ไม่มี Learning Form ในปีที่เลือก'):
+    items.length===0?React.createElement('div',{className:'lflist-empty'},scope==='other'?'ไม่มี Learning Form ตามเงื่อนไขที่เลือก':'ไม่มี Learning Form ในปีที่เลือก'):
     React.createElement('table',{className:'lftable'},
       React.createElement('thead',null,
         React.createElement('tr',null,
@@ -95,7 +88,7 @@ function RecentList({year,setYear,scope,setScope}){
         items.map((it,i)=>{
           const ref='item-'+it.id;
           const status=lfoItemStatus(it);
-          const s=window.LFO_STATUS_MAP[status];
+          const s=SM[status];
           return React.createElement('tr',{key:i,className:scope==='other'?'':'lftable-row',onClick:scope==='other'?undefined:()=>{window.location.href=window.lfoFormHref(status,ref)+'&back=%2Flearning-form-overview';}},
             scope==='other'&&React.createElement('td',null,it.dept),
             React.createElement('td',null,it.scope==='own'&&window.lfoRowTitle?window.lfoRowTitle(it.formYear):it.process),
@@ -163,7 +156,6 @@ function App(){
     React.createElement('main',{className:'lfcontent'},
       React.createElement(DueBanner),
       React.createElement(MenuCards,{onGuide:()=>setGuideOpen(true)}),
-      React.createElement(KpiCards,{year,scope}),
       React.createElement(RecentList,{year,setYear,scope,setScope})
     ),
     guideOpen&&React.createElement(FormGuideModal,{onClose:()=>setGuideOpen(false)}),

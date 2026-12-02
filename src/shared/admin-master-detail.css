@@ -1,0 +1,30 @@
+/* Shared master/detail layout for the admin content screens mocked from the legacy
+   SLA Tracking system (จัดการคู่มือการใช้งาน, จัดการ FAQs): a searchable list on the
+   left and the selected record's fields on the right. */
+.amdcontent{max-width:var(--app-content-max-width);margin:0 auto;width:100%;padding:24px 28px 80px;display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+
+/* รายการฝั่งซ้าย */
+.amdside{background:var(--pea-bg-secondary);padding:16px;max-height:calc(100vh - 160px);overflow-y:auto}
+.amdsearch{display:flex;align-items:center;gap:10px;border:1px solid var(--pea-border-secondary);border-radius:10px;padding:10px 14px;background:#fff;color:var(--pea-text-tertiary)}
+.amdsearch input{border:none;outline:none;flex:1;font-size:14px;font-family:inherit;color:var(--pea-text-primary);background:transparent}
+.amdside-list{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.amdside-item{text-align:left;border:none;background:none;padding:12px 14px;border-radius:8px;font-size:14.5px;color:var(--pea-text-primary);cursor:pointer;line-height:1.4}
+.amdside-item:hover{background:var(--pea-bg-secondary-hover)}
+.amdside-item.is-active{background:var(--pea-bg-brand-primary);color:var(--pea-text-brand-primary);font-weight:600}
+.amdside-empty{padding:28px 0;text-align:center;font-size:13.5px;color:var(--pea-text-tertiary)}
+
+/* รายละเอียดฝั่งขวา */
+.amddetail{overflow:hidden}
+.amddetail-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--pea-border-tertiary)}
+.amddetail-title{font-family:"IBM Plex Sans Thai",sans-serif;font-size:18px;font-weight:700}
+.amddetail-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.amdicon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:none;background:none;border-radius:8px;color:var(--pea-text-tertiary);cursor:pointer}
+.amdicon-btn:hover{background:var(--pea-bg-secondary-hover);color:var(--pea-text-secondary)}
+.amdicon-btn--danger{color:var(--pea-fg-error-primary)}
+.amdicon-btn--danger:hover{background:var(--pea-bg-error-primary,#fef3f2);color:var(--pea-fg-error-primary)}
+.amddetail-body{padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.amdrow{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.amdrow-label{font-size:15px;font-weight:700;color:var(--pea-text-primary)}
+.amdrow-value{font-size:15px;color:var(--pea-text-primary);min-width:0;line-height:1.6}
+
+@media (max-width:900px){.amdcontent{grid-template-columns:1fr}.amdrow{grid-template-columns:1fr;gap:4px}}

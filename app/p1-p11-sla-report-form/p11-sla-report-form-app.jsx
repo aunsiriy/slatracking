@@ -1,5 +1,14 @@
 const {Button,Badge,InputField}=window.DesignSystem_cbd181;
 const SLA_VIEW=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('view')==='1');
+// role การไฟฟ้าจังหวัด/สาขาถูกส่งต่อมาจากหน้าสรุป P1-P11 เพื่อให้หน้านี้อยู่ในกรอบ
+// sidebar ของระบบเดิมเช่นกัน (focus เมนู QIR)
+const SLA_ROLE=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role'))||'';
+const SLA_WITH_SIDEBAR=SLA_ROLE==='province'||SLA_ROLE==='branch';
+const SLA_ROLE_Q=SLA_ROLE?'&role='+SLA_ROLE:'';
+function slaOverviewHref(){
+  const q=[SLA_VIEW?'view=1':'',SLA_ROLE?'role='+SLA_ROLE:''].filter(Boolean).join('&');
+  return '/p1-p11-overview'+(q?'?'+q:'');
+}
 
 const SLA_MONTH_FULL={'ม.ค.':'มกราคม','ก.พ.':'กุมภาพันธ์','มี.ค.':'มีนาคม','เม.ย.':'เมษายน','พ.ค.':'พฤษภาคม','มิ.ย.':'มิถุนายน','ก.ค.':'กรกฎาคม','ส.ค.':'สิงหาคม','ก.ย.':'กันยายน','ต.ค.':'ตุลาคม','พ.ย.':'พฤศจิกายน','ธ.ค.':'ธันวาคม'};
 
@@ -65,15 +74,15 @@ function App(){
     setSuccessOpen(true);
   }
   function goToSummary(){
-    window.location.href='/p1-p11-summary?unit='+encodeURIComponent(unit)+'&year='+year;
+    window.location.href='/p1-p11-summary?unit='+encodeURIComponent(unit)+'&year='+year+SLA_ROLE_Q;
   }
-  return React.createElement(React.Fragment,null,
+  const page=React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
       onBack:()=>{history.back();},
       systemSubtitle:'การรายงานผลข้อตกลงระดับการให้บริการ (SLA)',
       breadcrumb:[
         {label:'ข้อเสนอโอกาสในการปรับปรุงฯ (QIR)',href:'/learning-form-overview'},
-        {label:'P1-P11 / QIR ประจำปี',href:'/p1-p11-overview'+(SLA_VIEW?'?view=1':'')},
+        {label:'P1-P11 / QIR ประจำปี',href:slaOverviewHref()},
         {label:'การรายงานผลข้อตกลงระดับการให้บริการ (SLA)'}
       ],
       title:React.createElement(React.Fragment,null,unit,SLA_VIEW&&React.createElement('span',{style:{marginLeft:'16px'}},React.createElement(Badge,{label:'ดูอย่างเดียว',type:'pill-color',color:'gray',size:'sm'}))),
@@ -129,6 +138,11 @@ function App(){
       ),
       toast&&React.createElement('div',{className:'ptoast'},React.createElement(Icon,{name:'check-circle',size:16}),toast)
     )
+  );
+  if(!SLA_WITH_SIDEBAR)return page;
+  return React.createElement('div',{className:'lgshell'},
+    React.createElement(window.LegacySidebar,{active:'qir',nav:['qir'],admin:false}),
+    React.createElement('div',{className:'lgmain'},page)
   );
 }
 

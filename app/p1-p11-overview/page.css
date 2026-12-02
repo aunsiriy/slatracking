@@ -8,10 +8,6 @@ button,select,input{font-family:inherit}
 
 .pcontent{max-width:var(--app-content-max-width);margin:0 auto;padding:28px 24px 80px;display:flex;flex-direction:column;gap:18px}
 
-.pdevnote{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;background:var(--pea-bg-warning-secondary,#fffaf0)}
-.pdevnote .icon{background-color:var(--pea-fg-warning-primary,#dc6803);margin-top:2px}
-.pdevnote strong{display:block;font-size:13px;font-weight:700;color:var(--pea-text-primary);margin-bottom:2px}
-.pdevnote p{margin:0;font-size:13.5px;color:var(--pea-text-secondary);line-height:1.6}
 .psearch-card{padding:20px 22px;display:flex;flex-direction:column;gap:10px}
 .psearch-label{font-size:13px;font-weight:700;color:var(--pea-text-secondary)}
 .psearch-row{display:flex;gap:12px}

@@ -19,17 +19,23 @@ function SlaDashboardMock(){
         )
       )
     ),
-    React.createElement(window.PageHeader,{
-      backHref:'/',
-      avatarText:'มจ',
-      breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'แดชบอร์ด SLA Tracking'}],
-      title:'แดชบอร์ด SLA Tracking',
-      titleExtra:React.createElement(Badge,{label:'ตัวอย่าง (Mock)',type:'pill-color',color:'warning',size:'sm'}),
-      subtitle:'ภาพตัวอย่างอ้างอิงจากแดชบอร์ด SLA Tracking ที่มีอยู่แล้วในระบบเดิม สำหรับทีมพัฒนาเชื่อมต่อข้อมูลจริงมาแสดงในตำแหน่งนี้'
-    }),
-    React.createElement('main',{className:'sdm-page'},
-      React.createElement('div',{className:'card sdm-frame'},
-        React.createElement(Image,{src:'/assets/sla-dashboard-mock.png',alt:'ตัวอย่างแดชบอร์ด SLA Tracking',width:3812,height:1894,className:'sdm-img'})
+    // ครอบด้วย sidebar ของระบบเดิม (เมนูแดชบอร์ดกางค้าง) เหมือนหน้ากลุ่ม p1-p11
+    React.createElement('div',{className:'lgshell'},
+      React.createElement(window.LegacySidebar,{active:'dashboard',nav:['dashboard'],admin:false}),
+      React.createElement('div',{className:'lgmain'},
+        React.createElement(window.PageHeader,{
+          backHref:'/',
+          avatarText:'มจ',
+          breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'แดชบอร์ด SLA Tracking'}],
+          title:'แดชบอร์ด SLA Tracking',
+          titleExtra:React.createElement(Badge,{label:'ตัวอย่าง (Mock)',type:'pill-color',color:'warning',size:'sm'}),
+          subtitle:'ภาพตัวอย่างอ้างอิงจากแดชบอร์ด SLA Tracking ที่มีอยู่แล้วในระบบเดิม สำหรับทีมพัฒนาเชื่อมต่อข้อมูลจริงมาแสดงในตำแหน่งนี้'
+        }),
+        React.createElement('main',{className:'sdm-page'},
+          React.createElement('div',{className:'card sdm-frame'},
+            React.createElement(Image,{src:'/assets/sla-dashboard-overview-mock.png',alt:'ตัวอย่างแดชบอร์ด SLA Tracking',width:2218,height:1456,className:'sdm-img'})
+          )
+        )
       )
     )
   );

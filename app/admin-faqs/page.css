@@ -1,0 +1,8 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--pea-bg-primary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+a{color:var(--pea-text-brand-secondary);text-decoration:none}
+button{font-family:inherit}
+.icon{display:inline-block;flex-shrink:0}
+.card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
+/* layout หลักใช้ร่วมกับหน้า /admin-guide ผ่าน admin-master-detail.css */

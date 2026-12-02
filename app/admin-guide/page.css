@@ -1,0 +1,13 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--pea-bg-primary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+a{color:var(--pea-text-brand-secondary);text-decoration:none}
+button{font-family:inherit}
+.icon{display:inline-block;flex-shrink:0}
+.card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
+
+/* ไฟล์ที่อัพโหลด (เฉพาะหน้านี้ — ส่วนที่เหลือใช้ layout กลางจาก admin-master-detail.css) */
+.agfile{display:flex;align-items:center;gap:14px;border:1px solid var(--pea-border-secondary);border-radius:10px;padding:14px 16px;max-width:620px}
+.agfile-icon{position:relative;display:flex;align-items:center;justify-content:center;color:var(--pea-text-tertiary);flex-shrink:0}
+.agfile-ext{position:absolute;left:-4px;bottom:-2px;background:var(--pea-fg-brand-primary);color:#fff;font-size:9px;font-weight:700;letter-spacing:.02em;padding:2px 4px;border-radius:3px}
+.agfile-name{flex:1;min-width:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

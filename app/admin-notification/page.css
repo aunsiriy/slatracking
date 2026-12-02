@@ -1,0 +1,17 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--pea-bg-primary);color:var(--pea-text-primary);font-family:"Google Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:"IBM Plex Sans Thai",sans-serif;margin:0}
+a{color:var(--pea-text-brand-secondary);text-decoration:none}
+button{font-family:inherit}
+.icon{display:inline-block;flex-shrink:0}
+.card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
+
+.ancontent{max-width:var(--app-content-max-width);margin:0 auto;width:100%;padding:24px 28px 80px}
+.anbar{display:flex;justify-content:flex-end;margin-bottom:20px}
+
+.antable-card{padding:0;overflow:hidden}
+.antable{width:100%;border-collapse:collapse;font-size:14px}
+.antable th{text-align:left;font-size:14px;font-weight:700;color:var(--pea-text-primary);padding:18px 20px;white-space:nowrap;border-bottom:1px solid var(--pea-border-tertiary)}
+.antable td{padding:16px 20px;color:var(--pea-text-primary);border-bottom:1px solid var(--pea-border-tertiary)}
+.antable tbody tr:last-child td{border-bottom:none}
+.antable-foot{display:flex;align-items:center;gap:14px;padding:16px 20px;font-size:14px;color:var(--pea-text-primary)}

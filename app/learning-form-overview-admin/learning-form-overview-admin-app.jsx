@@ -18,27 +18,6 @@ function getTrackRows(scope){
     return {dept:d.dept,line:d.line,ref,status:window.lfoResolveStatus(ref,p?p.status:'pending',p&&p.due),recorder:p?p.recorder:'—',date:p?p.date:'—',hasForm:!!p};
   });
 }
-const LFOA_KPI_ICON={pending:'file-text',draft:'edit',certified:'check-circle',overdue:'alert-triangle'};
-function KpiCards({scope}){
-  const rows=getTrackRows(scope);
-  const SM=window.LFO_STATUS_MAP;
-  const cards=window.LFO_STATUS_ORDER.map(key=>({
-    icon:LFOA_KPI_ICON[key],
-    label:SM[key].label,
-    value:rows.filter(r=>r.status===key).length,
-    color:SM[key].color
-  }));
-  return React.createElement('div',{className:'lfakpi-grid'},
-    cards.map((c,i)=>React.createElement('div',{key:i,className:'card lfakpi-card'},
-      React.createElement('span',{className:`lfakpi-icon lfakpi-icon--${c.color}`},React.createElement(Icon,{name:c.icon,size:18})),
-      React.createElement('div',null,
-        React.createElement('div',{className:'lfakpi-value'},c.value),
-        React.createElement('div',{className:'lfakpi-label'},c.label)
-      )
-    ))
-  );
-}
-
 function FormGuideModal({onClose}){
   const [open,setOpen]=React.useState(0);
   return React.createElement('div',{className:'modal-overlay',onClick:onClose},
@@ -64,7 +43,7 @@ function FormGuideModal({onClose}){
 function MenuCards({onGuide}){
   const cards=[
     {icon:'help-circle',title:'คำอธิบายแบบฟอร์ม',desc:'รายละเอียดการกรอกข้อมูลส่วนที่ 0-7 ของ Learning Form พร้อมคำนิยามแต่ละหัวข้อ',cta:'ดูคำอธิบาย',onClick:onGuide},
-    {icon:'download-01',title:'Export Learning Form',desc:'ดาวน์โหลดแบบฟอร์มของทุกหน่วยงานเป็นไฟล์ PDF / Excel เพื่อจัดเก็บหรือรายงาน',cta:'Export',href:'/learning-form-export'},
+    {icon:'download-01',title:'Export Learning Form',desc:'ดาวน์โหลดแบบฟอร์มของทุกหน่วยงานเป็นไฟล์ PDF / Excel เพื่อจัดเก็บหรือรายงาน',cta:'Export',href:'/learning-form-export?role=admin'},
     {icon:'map-pin',title:'QIR การไฟฟ้าจังหวัด',desc:'ภาพรวมเกณฑ์ P1-P11 และแบบฟอร์ม QIR ประจำปี สำหรับหน่วยงาน กฟฟ.',cta:'ดู Overview P1-P11',href:'/p1-p11-overview'}
   ];
   return React.createElement('div',{className:'lfamenu-grid'},
@@ -156,7 +135,11 @@ function lfoaBuildGroups(scopeKey,year){
     const depts=window.ORG_LINE_DEPTS||[];
     return Array.from(new Set(depts.map(d=>d.line))).map(line=>({
       key:line,name:line,
-      children:depts.filter(d=>d.line===line).map(d=>({name:d.dept,sent:lfoaSentDept(year,d.dept)}))
+      children:depts.filter(d=>d.line===line).map(d=>{
+        const sent=lfoaSentDept(year,d.dept);
+        // ฝ่ายที่ส่งแล้วกดดูแบบฟอร์มที่กรอกไว้ได้เลย ใช้ ref เดียวกับตารางความคืบหน้าด้านล่าง
+        return {name:d.dept,sent,href:sent?window.lfoFormHref('certified','dept-'+d.dept)+'&back=%2Flearning-form-overview-admin':null};
+      })
     }));
   }
   return (window.ORG_ZONES||[]).map(zone=>({
@@ -193,7 +176,6 @@ function App(){
     React.createElement('main',{className:'lfacontent'},
       React.createElement(MenuCards,{onGuide:()=>setGuideOpen(true)}),
       React.createElement(SubmissionDashboard,null),
-      React.createElement(KpiCards,{scope}),
       React.createElement(TrackList,{scope,setScope}),
       guideOpen&&React.createElement(FormGuideModal,{onClose:()=>setGuideOpen(false)})
     )

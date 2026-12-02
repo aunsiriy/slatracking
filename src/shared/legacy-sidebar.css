@@ -1,0 +1,41 @@
+/* Layout + styles for window.LegacySidebar (see legacy-sidebar.jsx). */
+.lgshell{display:flex;min-height:100vh;align-items:stretch}
+.lgmain{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* sticky: เมนูช่วยเหลือ/ADMIN ท้าย sidebar ต้องเห็นได้โดยไม่ต้องเลื่อนตามเนื้อหา */
+.lgsb{width:280px;flex-shrink:0;background:#fff;border-right:1px solid var(--pea-border-secondary);display:flex;flex-direction:column;padding:20px 0;position:sticky;top:0;height:100vh}
+.lgsb-brand{display:flex;align-items:center;gap:10px;padding:0 20px 20px}
+/* ปุ่มเปิด/หุบ sidebar — ตอนหุบเหลือแถบแคบที่มีแค่ปุ่มเปิดกับกลับหน้าหลัก */
+.lgsb-toggle{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:none;background:none;border-radius:8px;color:var(--pea-text-tertiary);cursor:pointer;flex-shrink:0}
+.lgsb-toggle:hover{background:var(--pea-bg-secondary-hover);color:var(--pea-text-secondary)}
+.lgsb-toggle.is-active{background:var(--pea-bg-brand-primary);color:var(--pea-text-brand-primary)}
+.lgsb-toggle--inline{margin-left:auto;margin-right:-8px}
+.lgsb--collapsed{width:68px;align-items:center;gap:4px;padding:20px 0}
+.lgsb-logo{width:36px;height:36px}
+.lgsb-brand-text{font-family:"IBM Plex Sans Thai";font-weight:700;font-size:17px}
+.lgsb-nav{flex:1;padding:0 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.lgsb-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:none;background:none;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:600;text-align:left;color:var(--pea-text-secondary);line-height:1.4;cursor:pointer}
+.lgsb-item--sub{font-size:13px;font-weight:600;color:var(--pea-text-tertiary)}
+.lgsb-item:hover{background:var(--pea-bg-secondary-hover);color:var(--pea-text-secondary)}
+.lgsb-item.is-active{background:var(--pea-bg-brand-primary);color:var(--pea-text-brand-primary)}
+.lgsb-item--back{margin-bottom:6px;padding-bottom:13px;border-bottom:1px solid var(--pea-border-tertiary);border-radius:8px 8px 0 0}
+.lgsb-chevron{margin-left:auto;color:var(--pea-border-primary)}
+.lgsb-footer{padding:12px 12px 0;border-top:1px solid var(--pea-border-tertiary);display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.lgsb-section{padding:14px 10px 6px;margin-top:6px;border-top:1px solid var(--pea-border-tertiary);font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--pea-text-tertiary)}
+
+/* จอแคบ: ซ่อน sidebar ของระบบเดิม ปุ่มกลับบน header ยังใช้ได้อยู่ */
+@media (max-width:1100px){.lgsb{display:none}}
+/* จอกว้าง: sidebar มี "กลับหน้าหลัก" กับแบรนด์อยู่แล้ว จึงซ่อนฝั่งซ้ายของ navbar ทิ้ง
+   (ซ่อนเฉพาะช่วงที่ sidebar แสดงอยู่ ไม่งั้นจอแคบจะไม่เหลือปุ่มกลับเลย) */
+@media (min-width:1101px){
+  .lgshell .ph-navbar-left{display:none}
+  .lgshell .ph-navbar{justify-content:flex-end}
+}
+
+/* แบนเนอร์หมายเหตุสำหรับทีมพัฒนา เหนือ header เต็มความกว้าง */
+.lgnote{display:flex;align-items:flex-start;gap:10px;padding:12px 24px;background:var(--pea-bg-warning-secondary,#fffaf0);border-bottom:1px solid var(--pea-fg-warning-primary,#dc6803)}
+.lgnote .icon{background-color:var(--pea-fg-warning-primary,#dc6803);margin-top:2px}
+.lgnote strong{display:block;font-size:13px;font-weight:700;color:var(--pea-text-primary);margin-bottom:2px}
+.lgnote p{margin:0;font-size:13.5px;color:var(--pea-text-secondary);line-height:1.6}
+.lgnote p+p{margin-top:4px}
+.lgnote-link{font-weight:600;text-decoration:underline}

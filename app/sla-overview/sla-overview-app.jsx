@@ -7,7 +7,7 @@ const SO_IS_ADMIN=(typeof window!=='undefined'&&new URLSearchParams(window.locat
 const STATUS_MAP={
   reported:{label:'รายงานแล้ว',color:'success'},
   not_reported:{label:'ยังไม่รายงาน',color:'gray'},
-  overdue:{label:'รายงานเกินวันที่กำหนด',color:'error'}
+  overdue:{label:'รายงานเกินกำหนด',color:'error'}
 };
 
 function KpiCards({data,showAll}){
@@ -46,7 +46,13 @@ function FeatureCards(){
 }
 
 function ListSection({data,year,setYear,showAll,setShowAll}){
-  const items=showAll?data.items:data.items.filter(it=>it.dept===window.SLA_OWN_UNIT);
+  const months=data.months||[];
+  const [month,setMonth]=React.useState(months[0]||'all');
+  // แต่ละปีมีรอบเดือนของตัวเอง — เปลี่ยนปีแล้วต้องกลับไปที่รอบล่าสุดของปีนั้น
+  React.useEffect(()=>{setMonth((data.months||[])[0]||'all');},[year]);
+  const items=data.items
+    .filter(it=>showAll||it.dept===window.SLA_OWN_UNIT)
+    .filter(it=>month==='all'||it.month===month);
   return React.createElement('div',{className:'card olist-card'},
     React.createElement('div',{className:'olist-head'},
       React.createElement('div',{className:'olist-head-title'},
@@ -54,26 +60,50 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
         React.createElement('span',{className:'olist-scope-note'},showAll?'แสดงทุกหน่วยงานในองค์กร':window.SLA_OWN_UNIT)
       ),
       React.createElement('div',{className:'olist-head-actions'},
-        React.createElement('div',{className:'oyear-filter'},
-          window.SLA_OVERVIEW_YEARS.map(y=>React.createElement('button',{key:y,className:'oyear-btn'+(y===year?' is-active':''),onClick:()=>setYear(y)},'ปี '+y))
-        ),
         React.createElement(Button,{variant:showAll?'secondary':'tertiary',size:'sm',leadingIcon:React.createElement(Icon,{name:showAll?'corner-up-left':'building',size:15}),onClick:()=>setShowAll(v=>!v)},showAll?'กลับไปหน่วยงานของฉัน':'ดูหน่วยงานอื่น')
       )
     ),
-    React.createElement('div',{className:'olist-rows'},
-      items.length===0?React.createElement('div',{className:'olist-empty'},'ไม่มีข้อมูล SLA ของหน่วยงานนี้ในปีที่เลือก'):
-      items.map((it,i)=>{
-        const s=STATUS_MAP[it.status];
-        return React.createElement('div',{key:i,className:'olist-row'},
-          React.createElement('span',{className:'ba-tag'},it.ba),
-          React.createElement('div',{className:'olist-row-main'},
-            React.createElement('div',{className:'olist-row-sla'},it.sla),
-            React.createElement('div',{className:'olist-row-dept'},it.dept)
-          ),
-          React.createElement(Badge,{label:it.cycle,type:'pill-color',color:'gray',size:'sm'}),
-          React.createElement(Badge,{label:s.label,type:'pill-color',color:s.color,size:'sm'})
-        );
-      })
+    React.createElement('div',{className:'oslacycle'},
+      React.createElement('span',{className:'oslacycle-label'},
+        React.createElement(Icon,{name:'calendar',size:15}),
+        'รอบรายงาน'
+      ),
+      React.createElement(window.SelectMenu,{style:{width:'220px'},value:month,onChange:setMonth,
+        options:[{value:'all',label:'ทุกรอบเดือน'},...months.map(mo=>({value:mo,label:'รอบเดือน'+mo+' '+year}))]}),
+      React.createElement('div',{className:'oyear-filter'},
+        window.SLA_OVERVIEW_YEARS.map(y=>React.createElement('button',{key:y,className:'oyear-btn'+(y===year?' is-active':''),onClick:()=>setYear(y)},'ปี '+y))
+      ),
+      React.createElement('span',{className:'oslacycle-count'},'ทั้งหมด '+items.length+' รายการ')
+    ),
+    items.length===0?React.createElement('div',{className:'olist-empty'},'ไม่มีข้อมูล SLA ของหน่วยงานนี้ในรอบที่เลือก'):
+    React.createElement('div',{className:'oslatable-scroll'},
+      React.createElement('table',{className:'oslatable'},
+        React.createElement('thead',null,React.createElement('tr',null,
+          ['รหัส','กระบวนการ','ข้อตกลงการให้บริการ (SLA)','หน่วยงานที่รับผิดชอบ','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ',''].map((h,i)=>React.createElement('th',{key:i},h))
+        )),
+        React.createElement('tbody',null,
+          items.map((it,i)=>{
+            const st=STATUS_MAP[it.status];
+            // ทั้งแถวกดได้ ปุ่มท้ายแถวเป็นแค่ตัวบอกว่ากดดูรายละเอียดได้
+            const openDetail=()=>{window.location.href='/sla-report-form';};
+            return React.createElement('tr',{key:i,className:'oslatable-row',onClick:openDetail},
+              React.createElement('td',null,React.createElement('span',{className:'ba-tag'},it.code)),
+              React.createElement('td',{className:'oslatable-process'},it.process),
+              React.createElement('td',{className:'oslatable-sla'},it.sla),
+              React.createElement('td',null,it.dept),
+              React.createElement('td',null,it.recorder),
+              React.createElement('td',{className:'oslatable-date'},it.date||'-'),
+              React.createElement('td',null,React.createElement(Badge,{label:st.label,type:'pill-color',color:st.color,size:'sm'})),
+              React.createElement('td',{className:'oslatable-action'},
+                React.createElement('button',{type:'button',className:'oslatable-view',title:'ดูรายละเอียด','aria-label':'ดูรายละเอียด',
+                  onClick:e=>{e.stopPropagation();openDetail();}},
+                  React.createElement(Icon,{name:'file-search-02',size:16})
+                )
+              )
+            );
+          })
+        )
+      )
     )
   );
 }

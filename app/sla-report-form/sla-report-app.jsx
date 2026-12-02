@@ -637,19 +637,21 @@ function App(){
       backHref:'/',
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'รายงานผล SLA (ระดับฝ่าย)'}],
       title:'รายงานผลการดำเนินงาน SLA (ระดับฝ่าย)',
+      // Badge ของรอบอยู่กับปุ่มด้านขวา ส่วนใต้หัวข้อเหลือ หน่วยงาน · กำหนดส่ง บรรทัดเดียว
       actions:React.createElement(React.Fragment,null,
+        isReadOnlyHistoricalView?
+          React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ย้อนหลัง',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
+        isUpcomingPeriod?
+          React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ยังไม่ถึงรอบ',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
+          React.createElement(Badge,{label:'รอบ '+p.name,type:'pill-color',color:'brand',icon:'dot',size:'md'}),
         React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'help-circle',size:16}),onClick:()=>setGuideOpen(true)},'คำอธิบายรายละเอียด'),
         React.createElement(ReportLevelSelect)
       ),
       subtitle:React.createElement(React.Fragment,null,
         React.createElement('div',{className:'rpage-head-desc'},'กรอกและส่งผลการดำเนินงาน SLA ประจำรอบ'),
-        React.createElement('div',{className:'rpage-head-subtitle'},window.SLA_REPORT_DEPT.name),
         React.createElement('div',{className:'rpage-head-meta'},
-          isReadOnlyHistoricalView?
-            React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ย้อนหลัง',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
-          isUpcomingPeriod?
-            React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ยังไม่ถึงรอบ',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
-            React.createElement(Badge,{label:'รอบ '+p.name,type:'pill-color',color:'brand',icon:'dot',size:'md'}),
+          React.createElement('span',{className:'rpage-head-subtitle'},window.SLA_REPORT_DEPT.name),
+          !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-meta-divider'}),
           !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-deadline'},React.createElement(Icon,{name:'clock',size:14}),'กำหนดส่ง '+p.deadline)
         )
       )

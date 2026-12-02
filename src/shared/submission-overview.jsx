@@ -8,7 +8,9 @@ import './submission-overview.css';
 // Each page supplies its own data through `buildGroups(scopeKey, year)`, which returns
 // [{key, name, children:[{name, sent}]}]; `scopes` drives the pill toggle above the list
 // (e.g. สายงาน vs การไฟฟ้าเขต) and carries the word each scope counts its units in.
-function SubmissionOverview({title,subtitle,years,scopes,buildGroups}){
+// `headExtra` is an optional node pinned to the right end of the head row, for a page
+// that needs its own switch to live in this panel's header (see /qir-line-overview).
+function SubmissionOverview({title,subtitle,years,scopes,buildGroups,headExtra}){
   const [year,setYear]=React.useState(years[0]);
   const [scopeKey,setScopeKey]=React.useState(scopes[0].key);
   const [expanded,setExpanded]=React.useState({});
@@ -34,7 +36,8 @@ function SubmissionOverview({title,subtitle,years,scopes,buildGroups}){
         scopes.length>1&&React.createElement('div',{className:'subov-scope'},
           scopes.map(s=>React.createElement('button',{key:s.key,type:'button',className:'subov-scope-opt'+(s.key===scope.key?' is-active':''),onClick:()=>setScopeKey(s.key)},s.label))
         ),
-        React.createElement(window.SelectMenu,{style:{width:'150px'},value:year,onChange:setYear,options:years.map(y=>({value:y,label:'ประจำปี '+y}))})
+        React.createElement(window.SelectMenu,{style:{width:'150px'},value:year,onChange:setYear,options:years.map(y=>({value:y,label:'ประจำปี '+y}))}),
+        headExtra
       )
     ),
     React.createElement('div',{className:'subov-body'},
@@ -65,9 +68,16 @@ function SubmissionOverview({title,subtitle,years,scopes,buildGroups}){
               React.createElement('span',{className:'subov-group-count'+(done===g.children.length?' is-complete':'')},'ส่งแล้ว '+done+'/'+g.children.length+' '+unitWord)
             ),
             expanded[g.key]&&React.createElement('div',{className:'subov-chips'},
-              g.children.map((c,ci)=>React.createElement('span',{key:ci,className:'subov-chip'+(c.sent?' is-sent':'')},
+              // หน่วยงานที่ผูก href มาด้วย (เช่น ฝ่ายที่ส่งแบบฟอร์มแล้ว) กดเข้าไปดูรายละเอียดได้
+              g.children.map((c,ci)=>React.createElement(c.href?'a':'span',{
+                key:ci,
+                href:c.href||undefined,
+                title:c.href?('ดูรายละเอียดของ'+c.name):undefined,
+                className:'subov-chip'+(c.sent?' is-sent':'')+(c.href?' is-link':'')
+              },
                 React.createElement(Icon,{name:c.sent?'check-circle':'clock',size:14}),
-                c.name
+                c.name,
+                c.href&&React.createElement(Icon,{name:'arrow-right',size:13,className:'subov-chip-go'})
               ))
             )
           );
