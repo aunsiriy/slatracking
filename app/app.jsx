@@ -175,25 +175,16 @@ function TopBar({role,setRoleKey}){
   const [notifOpen,setNotifOpen]=React.useState(false);
   const [notifications,setNotifications]=React.useState(()=>window.NOTIFICATIONS.slice());
   const unreadCount=notifications.filter(n=>!n.read).length;
-  const NAV_BY_ROLE={
-    admin:{ba:'/ba-sla-master',sla:'/sla-overview',learning:'/learning-form-overview-admin'},
-    manager:{ba:'/ba-structure-view',sla:'/sla-overview',learning:'/learning-form-overview'},
-    province:{ba:'/ba-structure-view',sla:'/sla-status-tracking',learning:'/learning-form-overview-province'},
-    branch:{ba:'/ba-structure-view',sla:'/sla-status-tracking',learning:'/learning-form-overview-province'}
-  };
-  const nav=NAV_BY_ROLE[role.key]||NAV_BY_ROLE.manager;
-  const navLinks=[
-    {label:'Dashboard',href:'/'},
-    {label:'BA & SLA Master',href:nav.ba},
-    {label:'รายงาน SLA',href:nav.sla,disabled:!nav.sla},
-    {label:'Learning Form & QIR',href:nav.learning}
-  ];
+  // เมนู top bar มาจาก role.nav เพื่อให้เปลี่ยนตามฟีเจอร์หลักของแต่ละ role
+  const navLinks=role.nav||window.ROLES.manager.nav;
+  const currentPath=(typeof window!=='undefined'&&window.location.pathname)||'/';
+  const isActive=l=>(l.href||'').split('?')[0]===currentPath;
   function goNav(e,link){
     e.preventDefault();
     if(link.disabled||!link.href)return;
     window.location.href=link.href;
   }
-  return React.createElement('header',{className:'topbar'},
+  return React.createElement('header',{className:'topbar'+(navLinks.length>6?' has-wide-nav':'')},
     React.createElement('div',{className:'topbar-left'},
       React.createElement('div',{className:'brand-mark'},
         React.createElement(Image,{className:'brand-logo',src:'/sla-logo.svg',alt:'SLA',width:36,height:36}),
@@ -203,7 +194,7 @@ function TopBar({role,setRoleKey}){
       ),
       React.createElement('nav',{className:'topnav'},
         navLinks.map(l=>
-          React.createElement('a',{key:l.label,href:l.disabled?undefined:(l.href||'#'),className:'topnav-link'+(l.label==='Dashboard'?' active':'')+(l.disabled?' is-disabled':''),'aria-disabled':l.disabled?'true':undefined,onClick:e=>goNav(e,l)},l.label)
+          React.createElement('a',{key:l.label,href:l.disabled?undefined:(l.href||'#'),className:'topnav-link'+(isActive(l)?' active':'')+(l.disabled?' is-disabled':''),'aria-disabled':l.disabled?'true':undefined,onClick:e=>goNav(e,l)},l.label)
         )
       ),
       React.createElement('div',{className:'nav-menu'},

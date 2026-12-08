@@ -16,7 +16,7 @@ function QirAnnualOverview(){
     ),
     // ครอบด้วย sidebar ของระบบเดิมชุดเดียวกับหน้า p1-p11-overview (เมนู QIR กางค้าง)
     React.createElement('div',{className:'lgshell'},
-      React.createElement(window.LegacySidebar,{active:'qir',nav:['qir'],admin:false}),
+      React.createElement(window.LegacySidebar,{active:['qir','qir-annual'],nav:['dashboard','tracking','qir','requests'],admin:false}),
       React.createElement('div',{className:'lgmain'},
         React.createElement(QirAnnualForm,{backHref:'/',avatarText:'มจ'})
       )

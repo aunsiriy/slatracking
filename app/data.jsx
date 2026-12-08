@@ -57,6 +57,16 @@ const ROLES = {
       {value:28,label:'QIR รอดำเนินการทั่วองค์กร',cta:'ดูรายละเอียด',color:'blue'},
       {value:35,label:'SLA ตกเกณฑ์ที่ต้องติดตาม',cta:'ไปที่รายงาน',color:'success'}
     ],
+    // เมนูบน top bar ของ role นี้ อิงฟีเจอร์หลักชุดเดียวกับการ์ดใน cards ด้านล่าง
+    nav:[
+      {label:'หน้าหลัก',href:'/'},
+      {label:'BA & SLA Master',href:'/ba-sla-master'},
+      {label:'รายงาน SLA',href:'/sla-overview?role=admin'},
+      {label:'Learning Form',href:'/learning-form-overview-admin'},
+      {label:'QIR สายงาน',href:'/qir-line-overview?role=admin'},
+      {label:'ติดตาม SLA',href:'/sla-status-tracking'},
+      {label:'แดชบอร์ด',href:'/sla-dashboard'}
+    ],
     cards:{
       ba:{enabled:true,badge:'จัดการได้',cta:'จัดการ BA Master',ctaVariant:'primary',stat:'5 รายการรอตรวจสอบ'},
       sla:{enabled:true,badge:'ภาพรวมองค์กร',cta:'ดูรายงานทั้งหมด',ctaVariant:'secondary',stat:'96 ส่งแล้ว · 21 ถูกคืน',href:'/sla-overview?role=admin'},
@@ -75,6 +85,15 @@ const ROLES = {
       {value:8,label:'งานที่ต้องทำวันนี้',cta:'ดูงานของฉัน',color:'success'},
       {value:5,label:'QIR รอดำเนินการ',cta:'ดูรายละเอียด',color:'blue'},
       {value:3,label:'SLA ตกเกณฑ์ที่ต้องรายงานผล',cta:'ไปที่รายงาน',color:'error'}
+    ],
+    nav:[
+      {label:'หน้าหลัก',href:'/'},
+      {label:'BA & SLA Master',href:'/ba-structure-view'},
+      {label:'รายงาน SLA',href:'/sla-overview'},
+      {label:'Learning Form',href:'/learning-form-overview'},
+      {label:'QIR สายงาน',href:'/qir-line-overview'},
+      {label:'ติดตาม SLA',href:'/sla-status-tracking'},
+      {label:'แดชบอร์ด',href:'/sla-dashboard'}
     ],
     cards:{
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
@@ -96,6 +115,14 @@ const ROLES = {
       {value:1,label:'รายงาน P1-P11 รอดำเนินการ',cta:'ไปที่รายงานผล P1-P11',color:'blue'},
       {value:1,label:'SLA ของฉันที่ต้องติดตาม',cta:'ดูผลของฉัน',color:'error'}
     ],
+    nav:[
+      {label:'หน้าหลัก',href:'/'},
+      {label:'BA & SLA Master',href:'/ba-structure-view'},
+      {label:'รายงานผล P1-P11',href:'/p1-p11-overview?role=province'},
+      {label:'กิจกรรม QIR',href:'/qir-annual-overview'},
+      {label:'ติดตาม SLA',href:'/sla-status-tracking'},
+      {label:'แดชบอร์ด',href:'/sla-dashboard'}
+    ],
     cards:{
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
       p1p11:{enabled:true,badge:'รายงานประจำปี',cta:'ไปที่รายงานผล P1-P11',ctaVariant:'primary',stat:'รายงานผล P1-P11 และ QIR ประจำปี',href:'/p1-p11-overview?role=province'},
@@ -114,6 +141,13 @@ const ROLES = {
       {value:2,label:'งานที่ต้องทำวันนี้',cta:'ดูงานของฉัน',color:'success'},
       {value:1,label:'รายงาน P1-P11 รอดำเนินการ',cta:'ไปที่รายงานผล P1-P11',color:'blue'},
       {value:1,label:'SLA ของฉันที่ต้องติดตาม',cta:'ดูผลของฉัน',color:'error'}
+    ],
+    nav:[
+      {label:'หน้าหลัก',href:'/'},
+      {label:'BA & SLA Master',href:'/ba-structure-view'},
+      {label:'รายงานผล P1-P11',href:'/p1-p11-overview?role=branch'},
+      {label:'ติดตาม SLA',href:'/sla-status-tracking'},
+      {label:'แดชบอร์ด',href:'/sla-dashboard'}
     ],
     cards:{
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},

@@ -21,7 +21,7 @@ function SlaDashboardMock(){
     ),
     // ครอบด้วย sidebar ของระบบเดิม (เมนูแดชบอร์ดกางค้าง) เหมือนหน้ากลุ่ม p1-p11
     React.createElement('div',{className:'lgshell'},
-      React.createElement(window.LegacySidebar,{active:'dashboard',nav:['dashboard'],admin:false}),
+      React.createElement(window.LegacySidebar,{active:['dashboard','dash-summary'],nav:['dashboard','tracking','qir','requests'],admin:false}),
       React.createElement('div',{className:'lgmain'},
         React.createElement(window.PageHeader,{
           backHref:'/',

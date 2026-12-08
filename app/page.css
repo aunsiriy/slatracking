@@ -15,13 +15,19 @@ button{font-family:inherit}
 .brand-word{display:flex;flex-direction:column;line-height:1.15}
 .brand-word-title{font-family:var(--pea-font-family-display);font-weight:700;font-size:15px;color:var(--pea-text-primary)}
 .brand-word-sub{font-size:11px;color:var(--pea-text-tertiary)}
-.topnav{display:flex;align-items:center;gap:4px}
-.topnav-link{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--pea-text-secondary);text-decoration:none;white-space:nowrap}
+.topnav{display:flex;align-items:center;gap:2px;min-width:0}
+.topnav-link{padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500;color:var(--pea-text-secondary);text-decoration:none;white-space:nowrap}
 .topnav-link:hover{background:var(--pea-bg-secondary-hover);color:var(--pea-text-primary)}
 .topnav-link.active{background:var(--pea-bg-brand-primary);color:var(--pea-text-brand-primary)}
 .topnav-link.is-disabled,.dropdown-item.is-disabled{opacity:.4;pointer-events:none;cursor:not-allowed}
 .nav-menu{position:relative;display:none}
-.nav-dropdown{position:absolute;left:0;top:calc(100% + 6px);width:180px;background:#fff;border:1px solid var(--pea-border-secondary);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px;display:flex;flex-direction:column;z-index:30}
+.nav-dropdown{position:absolute;left:0;top:calc(100% + 6px);min-width:200px;width:max-content;background:#fff;border:1px solid var(--pea-border-secondary);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px;display:flex;flex-direction:column;z-index:30}
+.nav-dropdown .dropdown-item{white-space:nowrap}
+/* เมนูยาวกว่า (role ที่มีฟีเจอร์หลักเยอะ) ยุบเป็น dropdown เร็วกว่าปกติ */
+@media (max-width:1400px){
+  .topbar.has-wide-nav .topnav{display:none}
+  .topbar.has-wide-nav .nav-menu{display:block}
+}
 @media (max-width:1300px){
   .topnav{display:none}
   .nav-menu{display:block}

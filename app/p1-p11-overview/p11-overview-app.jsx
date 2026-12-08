@@ -121,7 +121,7 @@ function App(){
       )
     ),
     React.createElement('div',{className:'lgshell'},
-      React.createElement(window.LegacySidebar,{active:'qir',nav:['qir'],admin:false}),
+      React.createElement(window.LegacySidebar,{active:['qir','qir-annual'],nav:['dashboard','tracking','qir','requests'],admin:false}),
       React.createElement('div',{className:'lgmain'},page)
     )
   );

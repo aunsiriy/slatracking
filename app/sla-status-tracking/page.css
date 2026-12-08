@@ -5,33 +5,7 @@ a{color:var(--pea-text-brand-secondary);text-decoration:none}
 a:hover{color:var(--pea-text-brand-secondary-hover)}
 button{font-family:inherit}
 .icon{display:inline-block;flex-shrink:0}
-.shell{display:flex;min-height:100vh}
 .card{background:#fff;border:1px solid var(--pea-border-secondary);border-radius:12px}
-
-/* sidebar */
-.tsb{width:280px;flex-shrink:0;background:#fff;border-right:1px solid var(--pea-border-secondary);display:flex;flex-direction:column;padding:20px 0}
-.tsb-brand{display:flex;align-items:center;gap:8px;padding:0 16px 20px}
-/* ปุ่มเปิด/หุบ sidebar — ตอนหุบเหลือแถบแคบที่มีแค่ปุ่มเปิดกับกลับหน้าหลัก */
-.tsb-toggle{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:none;background:none;border-radius:8px;color:var(--pea-text-tertiary);cursor:pointer;flex-shrink:0}
-.tsb-toggle:hover{background:var(--pea-bg-secondary-hover);color:var(--pea-text-secondary)}
-.tsb-toggle.is-active{background:var(--pea-bg-brand-primary);color:var(--pea-text-brand-primary)}
-.tsb-toggle--inline{margin-left:auto;margin-right:-8px}
-.tsb--collapsed{width:68px;align-items:center;gap:4px;padding:20px 0}
-.tsb-logo{width:36px;height:36px}
-.tsb-brand-text{font-family:"IBM Plex Sans Thai";font-weight:700;font-size:15px;white-space:nowrap}
-.tsb-nav{flex:1;padding:0 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-.tsb-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--pea-text-secondary);border:none;background:none;width:100%;text-align:left;cursor:pointer}
-.tsb-item--back{margin-bottom:6px;padding-bottom:13px;border-bottom:1px solid var(--pea-border-tertiary);border-radius:8px 8px 0 0}
-.tsb-item:hover{background:var(--pea-bg-secondary-hover)}
-.tsb-item-chevron{margin-left:auto;color:var(--pea-border-primary)}
-.tsb-sub{display:flex;flex-direction:column;gap:1px;padding-left:14px;margin-top:2px}
-.tsb-sub-item{display:block;padding:9px 12px;border-radius:8px;font-size:13px;color:var(--pea-text-tertiary);line-height:1.4}
-.tsb-sub-item:hover{background:var(--pea-bg-secondary-hover);color:var(--pea-text-primary)}
-.tsb-sub-item.is-active{background:var(--pea-bg-brand-primary);color:var(--pea-text-brand-primary);font-weight:600}
-.tsb-footer{padding:12px 12px 0;border-top:1px solid var(--pea-border-tertiary);display:flex;flex-direction:column;gap:2px}
-
-/* topbar */
-.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
 
 /* content */
 .content{padding:28px 32px 60px;max-width:var(--app-content-max-width);width:100%;margin:0 auto}
@@ -86,18 +60,8 @@ button{font-family:inherit}
 .pagination-controls{display:flex;gap:4px}
 .page-btn{width:32px !important;height:32px !important;padding:0 !important;border-radius:9999px !important;font-size:13px !important;font-weight:600 !important;color:var(--pea-text-tertiary)}
 .page-btn.is-active{background:var(--pea-bg-brand-solid) !important;color:#fff !important}
-.tsb-group-head{width:100%;justify-content:flex-start !important;text-align:left}
-
-/* กว้างพอให้เห็น sidebar: ปุ่มกลับ/แบรนด์อยู่ใน sidebar แล้ว ไม่ต้องซ้ำบน top bar
-   แคบกว่านั้น sidebar ถูกซ่อน จึงต้องปล่อยให้ top bar แสดงปุ่มกลับแทน */
-@media (min-width:1181px){
-  .shell .ph-navbar-left{display:none}
-  /* เหลือแค่กลุ่มขวา space-between จะดันมาชิดซ้าย จึงต้องบังคับให้ชิดขวาเอง */
-  .shell .ph-navbar{justify-content:flex-end}
-}
 
 @media (max-width:1180px){
-  .tsb{display:none}
   .tkpi-grid{grid-template-columns:1fr}
   .search-row{flex-wrap:wrap}
 }
