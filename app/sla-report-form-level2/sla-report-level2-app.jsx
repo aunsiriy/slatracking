@@ -370,7 +370,7 @@ const SLA_OVERVIEW_HREF='/sla-overview?role=admin';
 function SubmitConfirmModal({period,count,onCancel,onConfirm}){
   return React.createElement('div',{className:'rsm-overlay',onClick:onCancel},
     React.createElement('div',{className:'rsm-card',onClick:e=>e.stopPropagation()},
-      React.createElement('span',{className:'rsm-icon rsm-icon--warn'},React.createElement(Icon,{name:'alert-triangle',size:26})),
+      React.createElement('span',{className:'rsm-icon rsm-icon--ok'},React.createElement(Icon,{name:'check-circle',size:26})),
       React.createElement('h3',{className:'rsm-title'},'ยืนยันส่งรายงาน '+period.full+'?'),
       React.createElement('p',{className:'rsm-text'},'กำลังส่งผลการดำเนินงาน '+count+' รายการของรอบ '+period.full+' ให้ฝ่ายต้นสังกัดในครั้งเดียว'),
       React.createElement('ul',{className:'rsm-list'},
