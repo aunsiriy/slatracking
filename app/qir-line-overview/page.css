@@ -41,6 +41,25 @@ button{font-family:inherit}
 .lsection-head h3{font-size:16px;font-weight:700}
 .lsection-hint{font-size:12.5px;color:var(--pea-text-tertiary);margin:4px 0 0}
 
+/* แถบสลับมุมมองหน่วยงานตัวเอง/หน่วยงานอื่น — อยู่บนสุดของแท็บ ตำแหน่งเดียวทั้งสองมุมมอง */
+.qlo-unitbar{display:flex;justify-content:flex-start;margin-bottom:14px}
+
+/* แบนเนอร์รอบคัดเลือกประจำปี — วันตัดรอบ สถานะร่าง/ส่งแล้ว และผลที่จะเกิดในปีถัดไป */
+.qlo-notice{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;margin-bottom:16px;border-left:4px solid var(--pea-fg-brand-primary)}
+.qlo-notice--done{border-left-color:var(--pea-fg-success-primary)}
+.qlo-notice-icon{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;flex-shrink:0;background:var(--pea-bg-brand-primary);color:var(--pea-fg-brand-primary)}
+.qlo-notice--done .qlo-notice-icon{background:var(--pea-bg-success-primary);color:var(--pea-fg-success-primary)}
+.qlo-notice-body{flex:1;min-width:0}
+.qlo-notice-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px}
+.qlo-notice-head strong{font-size:15px;font-weight:700;color:var(--pea-text-primary)}
+.qlo-notice-chip{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.qlo-notice-chip.is-idle{background:var(--pea-bg-tertiary);color:var(--pea-text-tertiary)}
+.qlo-notice-chip.is-draft{background:var(--pea-utility-orange-50,#fef6ee);color:var(--pea-utility-orange-700,#b93815)}
+.qlo-notice-chip.is-done{background:var(--pea-bg-success-primary);color:var(--pea-fg-success-primary)}
+.qlo-notice-body p{margin:0;font-size:13.5px;color:var(--pea-text-tertiary);line-height:1.65}
+.qlo-notice-body p strong{color:var(--pea-text-primary);font-weight:700}
+@media (max-width:860px){.qlo-notice{flex-wrap:wrap}}
+
 .qlo-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,320px));gap:14px}
 .qlo-kpi-grid--3{grid-template-columns:repeat(3,minmax(200px,1fr))}
 .qlo-kpi-card{padding:16px 18px;display:flex;align-items:center;gap:14px}
@@ -65,6 +84,12 @@ button{font-family:inherit}
 .qlo-search{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;max-width:360px;height:40px;padding:0 12px;border:1px solid var(--pea-border-secondary);border-radius:8px;background:#fff;color:var(--pea-text-tertiary)}
 .qlo-search input{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:13.5px;color:var(--pea-text-primary)}
 .qlo-select{height:40px;padding:8px 34px 8px 12px;border:1px solid var(--pea-border-secondary);border-radius:8px;font-size:13.5px;color:var(--pea-text-primary);background:#fff;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+/* ตารางรายหน่วยงาน (แท็บ "หน่วยงานอื่น") — chip กรองสถานะ + แถวที่ยังไม่ส่งกดไม่ได้ */
+.qlo-unit-table{margin-top:16px}
+.qlo-unit-name{font-weight:600}
+.qlo-nowrap{white-space:nowrap}
+.qlo-row-muted td{color:var(--pea-text-tertiary)}
+.qlo-row-muted-note{font-size:12.5px;color:var(--pea-text-placeholder)}
 .qlo-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:40px 20px;color:var(--pea-text-tertiary)}
 .qlo-empty .icon{color:var(--pea-text-placeholder)}
 .qlo-empty-title{font-size:14px;font-weight:700;color:var(--pea-text-secondary)}

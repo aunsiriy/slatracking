@@ -3,23 +3,30 @@ const SLA_REPORT_L2_DEPT={name:'กองบริการลูกค้า 1 
 const SLA_REPORT_L2_RECORDER='ธีรเดช มั่นคง';
 
 // Level 2 (กอง) only reports monthly — there is no quarterly process-metric report at this level.
+// โมเดลการ์ดรอบรายงานเหมือนหน้าระดับฝ่ายทุกอย่าง (ดู sla-report-data.jsx):
+//   status 'done' = ยืนยันส่งครบแล้ว (การ์ดจึงแสดงผล SLA เขียว/แดงได้)
+//          'open' = ถึงรอบแล้วแต่ยังไม่ได้ยืนยันส่ง (แสดงความคืบหน้าการกรอก)
+//          'upcoming' = ยังไม่ถึงรอบ (ดูฟอร์มได้อย่างเดียว)
+//   overdue      = เลยกำหนดส่งแล้ว (สีส้ม) เกิดพร้อม 'open' ได้
+// ส่วนการล็อก "ยืนยันส่ง" ของเดือนที่ต้องรอเดือนก่อนหน้า คำนวณในหน้าฟอร์มตามลำดับเดือน
 const SLA_REPORT_L2_PERIODS_MONTHLY=[
-{key:'jan',label:'ม.ค.',status:'done'},
-{key:'feb',label:'ก.พ.',status:'done'},
-{key:'mar',label:'มี.ค.',status:'done'},
-{key:'apr',label:'เม.ย.',status:'done'},
-{key:'may',label:'พ.ค.',status:'done'},
-{key:'jun',label:'มิ.ย.',status:'done'},
-{key:'jul',label:'ก.ค.',status:'needs_fix',isCurrent:true,pendingCount:3},
-{key:'aug',label:'ส.ค.',status:'upcoming'},
-{key:'sep',label:'ก.ย.',status:'upcoming'},
-{key:'oct',label:'ต.ค.',status:'upcoming'},
-{key:'nov',label:'พ.ย.',status:'upcoming'},
-{key:'dec',label:'ธ.ค.',status:'upcoming'}
+{key:'jan',label:'ม.ค.',full:'มกราคม 2569',due:'20 ม.ค.',opens:'1 ม.ค.',status:'done'},
+{key:'feb',label:'ก.พ.',full:'กุมภาพันธ์ 2569',due:'20 ก.พ.',opens:'1 ก.พ.',status:'done'},
+{key:'mar',label:'มี.ค.',full:'มีนาคม 2569',due:'20 มี.ค.',opens:'1 มี.ค.',status:'done'},
+{key:'apr',label:'เม.ย.',full:'เมษายน 2569',due:'20 เม.ย.',opens:'1 เม.ย.',status:'done'},
+{key:'may',label:'พ.ค.',full:'พฤษภาคม 2569',due:'20 พ.ค.',opens:'1 พ.ค.',status:'done'},
+{key:'jun',label:'มิ.ย.',full:'มิถุนายน 2569',due:'20 มิ.ย.',opens:'1 มิ.ย.',status:'open',overdue:true},
+{key:'jul',label:'ก.ค.',full:'กรกฎาคม 2569',due:'20 ก.ค.',opens:'1 ก.ค.',status:'open',overdue:true,isCurrent:true},
+{key:'aug',label:'ส.ค.',full:'สิงหาคม 2569',due:'20 ส.ค.',opens:'1 ส.ค.',status:'upcoming'},
+{key:'sep',label:'ก.ย.',full:'กันยายน 2569',due:'20 ก.ย.',opens:'1 ก.ย.',status:'upcoming'},
+{key:'oct',label:'ต.ค.',full:'ตุลาคม 2569',due:'20 ต.ค.',opens:'1 ต.ค.',status:'upcoming'},
+{key:'nov',label:'พ.ย.',full:'พฤศจิกายน 2569',due:'20 พ.ย.',opens:'1 พ.ย.',status:'upcoming'},
+{key:'dec',label:'ธ.ค.',full:'ธันวาคม 2569',due:'20 ธ.ค.',opens:'1 ธ.ค.',status:'upcoming'}
 ];
 
 const MONTH_HISTORY_LABELS=['ม.ค. 2569','ก.พ. 2569','มี.ค. 2569','เม.ย. 2569','พ.ค. 2569','มิ.ย. 2569'];
-const HISTORY_VARIANTS=[1,2,0,3,1,2];
+// one deliberately negative slot (มี.ค.) so the "มีรายการไม่ผ่าน SLA" card has a real example
+const HISTORY_VARIANTS=[1,2,-5,3,1,2];
 
 function genHistory(target){
  return MONTH_HISTORY_LABELS.map((period,i)=>{
@@ -90,5 +97,23 @@ const SLA_REPORT_L2_ITEMS=SLA_REPORT_L2_ITEMS_RAW.map(it=>{
  return withHistory;
 });
 
+// มิ.ย. 2569 เป็นรอบที่ค้างส่ง — ยังไม่เคยยืนยันส่ง จึงต้องลบผลออกจากประวัติของทุกรายการ
+// ไม่งั้นตารางประวัติจะบอกว่ารายงานไปแล้ว ทั้งที่การ์ดรอบบอกว่ายังค้างอยู่
+SLA_REPORT_L2_ITEMS.forEach(it=>{it.history[5]={...it.history[5],reported:false,confirmedAt:null};});
+
+// ร่างที่กรอกค้างไว้ของรอบ มิ.ย. (2 จาก 6 รายการ) ทำให้การ์ดรอบแสดง "กรอกแล้ว 2/6"
+const L2_JUN_DRAFTS={
+ 4:{result:'98',detail:'ตรวจสอบสายส่งครบตามแผนทุกจุดในพื้นที่รับผิดชอบของกองในเดือนมิถุนายน'},
+ 5:{result:'96',detail:'บำรุงรักษาหม้อแปลงไฟฟ้าครบตามแผนประจำเดือนมิถุนายน'}
+};
+const SLA_REPORT_L2_ITEMS_JUN=SLA_REPORT_L2_ITEMS.map(it=>{
+ const d=L2_JUN_DRAFTS[it.id];
+ return {...it,status:'overdue',dueDate:'20 มิ.ย. 2569',preparer:'',first_confirmed_at:null,historyLog:[],
+  result:d?d.result:'',detail:d?d.detail:'',improvement:''};
+});
+
+// ชุดรายการของแต่ละรอบที่ยังเปิดให้กรอก (status:'open') — รอบที่ส่งไปแล้วดึงจาก history แทน
+const SLA_REPORT_L2_OPEN_ROUNDS={jun:SLA_REPORT_L2_ITEMS_JUN,jul:SLA_REPORT_L2_ITEMS};
+
 Object.assign(window,{SLA_REPORT_L2_PERIOD,SLA_REPORT_L2_DEPT,SLA_REPORT_L2_RECORDER,
- SLA_REPORT_L2_PERIODS_MONTHLY,SLA_REPORT_L2_ITEMS});
+ SLA_REPORT_L2_PERIODS_MONTHLY,SLA_REPORT_L2_ITEMS,SLA_REPORT_L2_OPEN_ROUNDS});

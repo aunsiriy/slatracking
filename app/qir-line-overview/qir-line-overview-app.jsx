@@ -1,4 +1,4 @@
-const {Button}=window.DesignSystem_cbd181;
+const {Button,Badge}=window.DesignSystem_cbd181;
 
 // มุมมองของสายงาน (default) — ติดตามและคัดเลือก QIR ของฝ่ายภายใต้สายงาน
 const QLO_LINE_NAME='สายงานดิจิทัลและการสื่อสาร';
@@ -137,6 +137,113 @@ function SelectionOverview({headExtra}){
   });
 }
 
+// รอบคัดเลือกประจำปีมีวันตัดรอบชัดเจน (31 ธ.ค. ของปีที่คัดเลือก) และผลที่ส่งจะไปมีผลในปีถัดไป
+// เรื่องพวกนี้เดิมไม่ได้บอกไว้ที่ไหนเลย ผู้ใช้จึงไม่รู้ว่ามีเวลาถึงเมื่อไร และยืนยันแล้วจะเกิดอะไรขึ้น
+function QloSelectionNotice({year,stored,onGo}){
+  const deadline=window.qlfDeadline?window.qlfDeadline(year):('31 ธ.ค. '+year);
+  const effective=window.qlfEffectiveYear?window.qlfEffectiveYear(year):String(Number(year)+1);
+  const submitted=!!stored&&stored.status==='submitted';
+  const isDraft=!!stored&&stored.status==='draft';
+  const chip=submitted?{cls:'is-done',text:'ส่งแล้ว '+(stored.submittedAt||'')}
+    :isDraft?{cls:'is-draft',text:'บันทึกร่างล่าสุด '+(stored.savedAt||'—')}
+    :{cls:'is-idle',text:'ยังไม่เริ่มคัดเลือก'};
+  return React.createElement('div',{className:'card qlo-notice'+(submitted?' qlo-notice--done':'')},
+    React.createElement('span',{className:'qlo-notice-icon'},React.createElement(Icon,{name:submitted?'check-circle':'calendar',size:20})),
+    React.createElement('div',{className:'qlo-notice-body'},
+      React.createElement('div',{className:'qlo-notice-head'},
+        React.createElement('strong',null,'รอบคัดเลือก QIR ประจำปี '+year),
+        React.createElement('span',{className:'qlo-notice-chip '+chip.cls},chip.text)
+      ),
+      React.createElement('p',null,'คัดเลือกวันสุดท้าย ',React.createElement('strong',null,'ตัดรอบ '+deadline),' · บันทึกร่างและแก้ไขได้ตลอดจนกว่าจะกด "ยืนยันส่งผลคัดเลือก" เมื่อยืนยันแล้วจะแก้ไขไม่ได้อีก'),
+      React.createElement('p',null,'ผลการคัดเลือกของปี '+year+' จะ',React.createElement('strong',null,'มีผลในปี '+effective),' โดยต้องรายงานผล QIR รายไตรมาสของปีนั้น ทั้งระดับสายงานและระดับเขต')
+    ),
+    !submitted&&React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:onGo},isDraft?'กรอกร่างต่อ':'เริ่มคัดเลือก')
+  );
+}
+
+// ตารางรายหน่วยงานใต้แผงภาพรวม — แผงด้านบนตอบว่า "ส่งไปกี่หน่วยงานแล้ว" ส่วนตารางนี้ตอบว่า
+// "หน่วยงานไหนบ้าง สังกัดใคร สถานะอะไร" และกดเข้าไปดูผลคัดเลือกของหน่วยงานนั้นได้เลย
+function qirSelDateValue(d){
+  const m=/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})$/.exec(d||'');
+  if(!m)return 0;
+  return Number(m[3])*100000000+Number(m[2])*1000000+Number(m[1])*10000+Number(m[4])*100+Number(m[5]);
+}
+const QIR_UNIT_SCOPES=[
+  {key:'line',label:'สายงาน',groupLabel:'สังกัดสายงาน',groupAll:'ทุกสายงาน',unitWord:'ฝ่าย'},
+  {key:'zone',label:'การไฟฟ้าเขต',groupLabel:'สังกัดเขต',groupAll:'ทุกเขต',unitWord:'หน่วยงาน'}
+];
+function QirUnitTable(){
+  const years=window.QIR_SEL_YEARS||['2569'];
+  const [scopeKey,setScopeKey]=React.useState('line');
+  const [year,setYear]=React.useState(years[0]);
+  const [group,setGroup]=React.useState('all');
+  const [search,setSearch]=React.useState('');
+  const scope=QIR_UNIT_SCOPES.find(s=>s.key===scopeKey)||QIR_UNIT_SCOPES[0];
+  const groups=qirSelBuildGroups(scopeKey,year);
+  // ตารางนี้เป็น "ประวัติการส่ง" จึงมีเฉพาะหน่วยงานที่ส่งผลคัดเลือกแล้ว เรียงจากที่ส่งล่าสุด
+  // (ส่วนภาพรวมว่าใครยังไม่ส่ง อ่านได้จากเกจและชิปในแผงด้านบน)
+  const rows=groups.reduce((acc,g)=>acc.concat(g.children.filter(c=>c.sent).map(c=>{
+    const meta=window.qirSelMeta(c.name,g.name,year);
+    return {unit:c.name,group:g.name,href:c.href,recorder:meta.recorder,date:meta.date};
+  })),[]).sort((a,b)=>qirSelDateValue(b.date)-qirSelDateValue(a.date));
+  const q=search.trim().toLowerCase();
+  const items=rows
+    .filter(r=>group==='all'||r.group===group)
+    .filter(r=>!q||(r.unit+' '+r.group+' '+r.recorder).toLowerCase().includes(q));
+  const hasFilter=group!=='all'||q!=='';
+  function clearAll(){setGroup('all');setSearch('');}
+  function changeScope(next){setScopeKey(next);setGroup('all');setSearch('');}
+  function openUnit(r){if(r.href)window.location.href=r.href;}
+  return React.createElement('div',{className:'card lsection qlo-unit-table'},
+    React.createElement('div',{className:'lsection-head'},
+      React.createElement('div',null,
+        React.createElement('h3',null,'ประวัติการคัดเลือก QIR รายหน่วยงาน'),
+        React.createElement('p',{className:'lsection-hint'},scope.unitWord+'ที่ส่งผลการคัดเลือก QIR ประจำปีแล้ว เรียงจากหน่วยงานที่ส่งล่าสุด — คลิกที่แถวเพื่อดูรายละเอียดผลการคัดเลือกของหน่วยงานนั้น')
+      ),
+      React.createElement('div',{className:'lfscope-toggle'},
+        QIR_UNIT_SCOPES.map(sc=>React.createElement('button',{key:sc.key,type:'button',className:'lfscope-toggle-opt'+(sc.key===scopeKey?' is-active':''),onClick:()=>changeScope(sc.key)},sc.label))
+      )
+    ),
+    React.createElement('div',{className:'qlo-filters'},
+      React.createElement('div',{className:'qlo-search'},
+        React.createElement(Icon,{name:'search',size:15}),
+        React.createElement('input',{placeholder:'ค้นหาหน่วยงาน / ผู้บันทึกข้อมูล...',value:search,onChange:e=>setSearch(e.target.value)})
+      ),
+      React.createElement(window.SelectMenu,{style:{width:'170px'},value:year,onChange:setYear,options:years.map(y=>({value:y,label:'ประจำปี '+y}))}),
+      React.createElement(window.SelectMenu,{style:{width:'260px'},value:group,onChange:setGroup,options:[{value:'all',label:scope.groupAll},...groups.map(g=>({value:g.name,label:g.name}))]}),
+      hasFilter&&React.createElement(Button,{variant:'secondary',size:'md',onClick:clearAll},'ล้างค่า')
+    ),
+    items.length===0
+      ?React.createElement('div',{className:'qlo-empty'},
+        React.createElement(Icon,{name:'search',size:22}),
+        React.createElement('span',{className:'qlo-empty-title'},hasFilter?'ไม่มีหน่วยงานตามเงื่อนไขที่เลือก':'ยังไม่มีหน่วยงานที่ส่งผลคัดเลือกในรอบปี '+year),
+        React.createElement('span',{className:'qlo-empty-sub'},hasFilter?'ลองปรับคำค้นหรือเลือกปีใหม่':'เมื่อมีหน่วยงานส่งผลการคัดเลือก รายการจะมาแสดงที่นี่'),
+        hasFilter&&React.createElement(Button,{variant:'secondary',size:'sm',onClick:clearAll},'ล้างตัวกรอง')
+      )
+      :React.createElement('table',{className:'ltable qlo-table'},
+        React.createElement('thead',null,React.createElement('tr',null,
+          ['หน่วยงาน',scope.groupLabel,'ประจำปี','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ',''].map((h,i)=>React.createElement('th',{key:i},h))
+        )),
+        React.createElement('tbody',null,items.map((r,i)=>
+          React.createElement('tr',{key:i,className:'qlo-row',onClick:()=>openUnit(r)},
+            React.createElement('td',{className:'qlo-unit-name'},r.unit),
+            React.createElement('td',null,r.group),
+            React.createElement('td',null,'ปี '+year),
+            React.createElement('td',null,r.recorder),
+            React.createElement('td',{className:'qlo-nowrap'},r.date),
+            React.createElement('td',null,React.createElement(Badge,{label:'ส่งผลคัดเลือกแล้ว',type:'pill-color',color:'success',size:'sm'})),
+            React.createElement('td',{className:'qlo-row-action'},
+              React.createElement(Button,{variant:'secondary',size:'sm',iconOnly:true,
+                leadingIcon:React.createElement(Icon,{name:'file-search-02',size:16}),
+                'aria-label':'ดูรายละเอียดผลคัดเลือกของ'+r.unit,title:'ดูรายละเอียด',
+                onClick:e=>{e.stopPropagation();openUnit(r);}})
+            )
+          )
+        ))
+      )
+  );
+}
+
 function SelectionKpiCards({rows,latestYear}){
   const cards=[
     {icon:'calendar',label:'รอบปีทั้งหมด',value:rows.length,color:'brand'},
@@ -202,7 +309,11 @@ function App(){
   const scopeRowsRaw=QLO_SCOPE_ROWS[scope];
   // The history table is a record of what's actually happened, so only years with a
   // real submitted selection belong in it — a year nobody has picked yet isn't "history".
-  const rows=scopeRowsRaw.map(r=>mergeRow(r,scope)).filter(r=>r.status==='submitted');
+  const mergedRows=scopeRowsRaw.map(r=>mergeRow(r,scope));
+  const rows=mergedRows.filter(r=>r.status==='submitted');
+  // รอบที่ยังเปิดให้คัดเลือกอยู่ (ยังไม่ได้ยืนยันส่ง) — อาจมีร่างค้างไว้แล้วหรือยังไม่เริ่มเลย
+  const openYearRow=mergedRows.find(r=>r.status!=='submitted')||null;
+  const openStored=(openYearRow&&window.QLF_STORE)?window.QLF_STORE.get(openYearRow.year,scope):null;
   const latestYear=rows.length?rows.map(r=>Number(r.year)).sort((a,b)=>b-a)[0]:null;
   const [yearFilter,setYearFilter]=React.useState('all');
   const [search,setSearch]=React.useState('');
@@ -238,8 +349,7 @@ function App(){
     window.location.href='/qir-line-form?year='+r.year+'&mode=view&scope='+scope;
   }
   function goSelect(){
-    const cur=scopeRowsRaw.map(r=>mergeRow(r,scope)).find(r=>r.status!=='submitted');
-    window.location.href='/qir-line-form?year='+(cur?cur.year:scopeRowsRaw[0].year)+'&scope='+scope;
+    window.location.href='/qir-line-form?year='+(openYearRow?openYearRow.year:scopeRowsRaw[0].year)+'&scope='+scope;
   }
 
   const scopeToggle=React.createElement(QloScopeToggle,{scope,setScope:changeScope});
@@ -265,16 +375,22 @@ function App(){
     tab==='sel'?React.createElement('main',{className:'lfcontent'},
       // กนอ. ดูแลทุกสายงาน/เขต จึงเห็นภาพรวมการส่งของทั้งองค์กรค้างไว้บนสุดเสมอ
       // ส่วนการ์ด KPI กับประวัติด้านล่างเป็นของหน่วยงานตัวเอง (สลับด้วย toggle)
+      // toggle อยู่บนสุดของแท็บตำแหน่งเดียวทั้งสองมุมมอง — เดิมมันย้ายที่ไปอยู่ใน header ของการ์ด
+      // คนละใบเวลาสลับมุมมอง พอเลื่อนลงมาดูตารางแล้วหาทางกลับไปมุมมองของตัวเองไม่เจอ
+      React.createElement('div',{className:'qlo-unitbar'},unitToggle),
       QLO_IS_ADMIN&&unit==='own'&&React.createElement(SelectionOverview,null),
-      unit==='other'?React.createElement(SelectionOverview,{headExtra:unitToggle}):React.createElement(React.Fragment,null,
+      unit==='other'?React.createElement(React.Fragment,null,
+        React.createElement(SelectionOverview,null),
+        React.createElement(QirUnitTable,null)
+      ):React.createElement(React.Fragment,null,
+      openYearRow&&React.createElement(QloSelectionNotice,{year:openYearRow.year,stored:openStored,onGo:goSelect}),
       React.createElement(SelectionKpiCards,{rows,latestYear}),
       React.createElement('div',{className:'card lsection'},
         React.createElement('div',{className:'lsection-head'},
           React.createElement('div',null,
             React.createElement('h3',null,'ประวัติการคัดเลือกรายปี'),
             React.createElement('p',{className:'lsection-hint'},'แต่ละปีระบุว่าได้ส่งผลการคัดเลือก QIR ของ'+scopeLabel+'เรียบร้อยแล้วหรือยัง')
-          ),
-          unitToggle
+          )
         ),
         rows.length>0&&React.createElement('div',{className:'qlo-filters'},
           React.createElement('div',{className:'qlo-search'},
@@ -313,7 +429,10 @@ function App(){
                     r.lastEditedAt&&React.createElement('div',{className:'qlo-edited'},'แก้ไขล่าสุด '+r.lastEditedAt)
                   ),
                   React.createElement('td',{className:'qlo-row-action'},
-                    React.createElement(Button,{variant:'tertiary',size:'sm',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:14}),onClick:e=>{e.stopPropagation();openRow(r);}},'ดูรายละเอียด')
+                    React.createElement(Button,{variant:'secondary',size:'sm',iconOnly:true,
+                      leadingIcon:React.createElement(Icon,{name:'file-search-02',size:16}),
+                      'aria-label':'ดูรายละเอียดผลคัดเลือกประจำปี '+r.year,title:'ดูรายละเอียด',
+                      onClick:e=>{e.stopPropagation();openRow(r);}})
                   )
                 )
               ))

@@ -42,22 +42,33 @@ button{font-family:inherit}
 .period-grid--quarterly{grid-template-columns:repeat(4,1fr)}
 .period-box{position:relative;border:1px solid var(--pea-border-secondary);border-radius:10px;background:#fff;padding:10px 8px;display:flex;flex-direction:column;gap:4px;min-height:74px;width:100%;font-family:inherit;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
 .period-box:hover:not(.is-current){border-color:var(--pea-border-brand)}
-/* A box never gets one whole-card verdict color — ตรงเวลา/ผ่าน show as two separate lines
-   below instead, so one bad item never reads as "the whole month failed". Only a genuinely
-   untouched future period keeps the old muted single-line look. */
-.period-box--neutral{background:var(--pea-utility-gray-50,var(--pea-bg-secondary));border-color:var(--pea-border-secondary)}
-.period-box--neutral .period-box-status{color:var(--pea-text-quaternary)}
+/* สีของการ์ดบอกได้เรื่องเดียวเท่านั้น:
+   เขียว/แดง = ผล SLA ของเดือนที่ "ส่งครบแล้ว"  ·  ส้ม = เลยกำหนดส่ง
+   ขอบแบรนด์ = กำลังรายงานและยังอยู่ในกำหนด    ·  เทา/เส้นประ = ล็อกหรือยังไม่ถึงรอบ
+   ส่วนจะกรอก/ส่งได้ไหม อ่านจากไอคอนบนบรรทัดกลาง ไม่ใช่จากสี */
 .period-box--pass{background:var(--pea-utility-success-50);border-color:var(--pea-utility-success-200)}
 .period-box--pass .period-box-metric{color:var(--pea-fg-success-primary)}
 .period-box--fail{background:var(--pea-utility-error-50);border-color:var(--pea-utility-error-200)}
 .period-box--fail .period-box-metric{color:var(--pea-fg-error-primary)}
+.period-box--ongoing{background:#fff;border-color:var(--pea-border-brand)}
+.period-box--ongoing .period-box-metric{color:var(--pea-text-brand-secondary)}
+.period-box--overdue{background:var(--pea-utility-orange-50,#fef6ee);border-color:var(--pea-utility-orange-300,#f7b27a)}
+.period-box--overdue .period-box-metric,.period-box--overdue .period-box-sub{color:var(--pea-utility-orange-700,#b93815)}
+.period-box--locked{background:var(--pea-utility-gray-50,var(--pea-bg-secondary));border-color:var(--pea-border-secondary)}
+.period-box--locked .period-box-metric{color:var(--pea-text-tertiary)}
+.period-box--upcoming{background:#fff;border-style:dashed;border-color:var(--pea-border-primary)}
+.period-box--upcoming .period-box-metric{color:var(--pea-text-quaternary);font-weight:600}
 .period-box.is-current{border-color:var(--pea-border-brand);border-width:2px;box-shadow:0 0 0 3px var(--pea-bg-brand-primary)}
 .period-box.is-selected{border-color:var(--pea-text-brand-secondary);box-shadow:0 0 0 2px var(--pea-bg-brand-primary)}
 .period-box-badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--pea-bg-brand-solid);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+/* "เริ่มที่นี่" ต่างจาก "รอบปัจจุบัน" — พอมีเดือนค้าง เดือนตามปฏิทินกับเดือนที่ต้องลงมือทำคนละเดือนกัน */
+.period-box-badge--start{background:var(--pea-utility-orange-600,#e04f16)}
 .period-box-label{font-size:13px;font-weight:700;color:var(--pea-text-primary);text-align:center}
 .period-box-range{font-size:10px;color:var(--pea-text-quaternary);text-align:center}
 .period-box-status{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;color:var(--pea-text-tertiary);text-align:center;margin-top:auto}
-.period-box-metric{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;color:var(--pea-text-secondary);text-align:center;margin-top:auto}
+.period-box-metric{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700;color:var(--pea-text-secondary);text-align:center;margin-top:auto}
+/* บรรทัดล่างบอกวันที่เสมอ (ส่งภายใน / เลยกำหนด / เปิดวันไหน) จะได้รู้ว่าต้องทำเมื่อไรโดยไม่ต้องกดเข้าไปดู */
+.period-box-sub{font-size:9.5px;font-weight:500;color:var(--pea-text-quaternary);text-align:center;line-height:1.3}
 
 /* ผ่าน/ไม่ผ่าน chips — error (red) uses a different icon shape too, not color alone, so it
    stays distinguishable for colorblind users. */
@@ -66,9 +77,24 @@ button{font-family:inherit}
 .result-chip--error{background:var(--pea-utility-error-50);border-color:var(--pea-utility-error-200);color:var(--pea-utility-error-700)}
 .result-chip--muted{background:var(--pea-utility-gray-50);border-color:var(--pea-utility-gray-200);color:var(--pea-utility-gray-700)}
 
+/* แบนเนอร์เหนือแถบเดือน — สรุปว่าติดอะไรอยู่ พร้อมปุ่มพาไปเดือนที่ต้องทำ */
+.rperiod-alert{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 12px 10px 14px;border:1px solid var(--pea-utility-orange-300,#f7b27a);background:var(--pea-utility-orange-50,#fef6ee);border-radius:12px}
+.rperiod-alert .icon{background-color:var(--pea-utility-orange-600,#e04f16);flex-shrink:0}
+.rperiod-alert-text{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--pea-utility-orange-800,#932f19);line-height:1.5}
+.report-submit-lock-note{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--pea-text-tertiary)}
+.report-submit-lock-note .icon{background-color:var(--pea-text-quaternary)}
+
 /* two column layout */
 .report-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
-.report-layout--upcoming{grid-template-columns:1fr}
+
+/* รอบที่ยังไม่เปิดให้กรอก: แบนเนอร์บอกเหตุผลเหนือฟอร์ม แล้วปล่อยฟอร์มอ่านอย่างเดียวไว้ข้างล่าง */
+.rlocked-note{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:14px 16px;border:1px solid var(--pea-border-secondary);border-left:4px solid var(--pea-fg-quaternary,#98a2b3);border-radius:12px;background:var(--pea-bg-primary,#fff)}
+.rlocked-note .icon{background-color:var(--pea-fg-quaternary,#98a2b3);flex-shrink:0}
+.rlocked-note-body{flex:1;min-width:0}
+.rlocked-note-body strong{display:block;font-size:14.5px;font-weight:700;color:var(--pea-text-primary)}
+.rlocked-note-body p{margin:2px 0 0;font-size:13px;color:var(--pea-text-tertiary);line-height:1.5}
+/* ฟอร์มที่ถูกล็อกจางลงเล็กน้อย ให้เห็นชัดว่าเป็นตัวอย่างที่ยังแก้ไม่ได้ */
+.report-layout--locked .panel-card,.report-layout--locked .sidebar-card{opacity:.92}
 .sidebar-col{display:flex;flex-direction:column;gap:16px;position:sticky;top:84px}
 .sidebar-card{padding:16px}
 .sidebar-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}

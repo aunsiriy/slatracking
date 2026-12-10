@@ -21,12 +21,6 @@ function genHistory(target,labels,monthNums){
  });
 }
 
-// A reported period's dot/label is an aggregate of every item's outcome that round:
-// any single failed item makes the whole period "ไม่ผ่าน SLA".
-function periodOutcome(itemsWithHistory,roundIndex){
- return itemsWithHistory.every(it=>it.history[roundIndex].outcome==='pass')?'pass':'fail';
-}
-
 // Seed a single "ยืนยันครั้งแรก" audit-log entry for items that start out already submitted,
 // so the "ประวัติการแก้ไข" panel has something real to show immediately.
 function genSeedLog(item,confirmedAt){
@@ -94,25 +88,45 @@ const SLA_REPORT_ITEMS=SLA_REPORT_ITEMS_RAW.map(it=>{
  if(s13)s13.history[2]={...s13.history[2],reported:false,confirmedAt:null};
 }
 
-// Period-bar status model: a reported round is either "pass" (ผ่าน SLA, green) or
-// "fail" (ไม่ผ่าน SLA, red) based on the aggregate outcome above. The current round
-// shows "overdue" (เลยกำหนด, red) once its deadline has passed while items are still
-// pending. Every round, including ones still ahead, stays open to click into —
-// "upcoming" just means no data has been filed for it yet.
+// มิ.ย. 2569 เป็นรอบที่ "ค้างส่ง" — ยังไม่เคยกดยืนยันส่ง จึงต้องลบผลออกจากประวัติของทุกรายการ
+// ไม่งั้นตารางประวัติจะบอกว่ารายงานไปแล้วทั้งที่การ์ดรอบบอกว่ายังค้าง
+SLA_REPORT_ITEMS.forEach(it=>{it.history[5]={...it.history[5],reported:false,confirmedAt:null};});
+
+// ร่างที่กรอกค้างไว้ของรอบ มิ.ย. (2 จาก 6 รายการ) ทำให้การ์ดรอบแสดง "กรอกแล้ว 2/6"
+const JUN_DRAFTS={
+ 2:{result:'93',detail:'ตรวจสอบระยะเวลาเฉลี่ยจาก Log งานซ่อมของเดือนมิถุนายน อยู่ในเกณฑ์ที่กำหนด'},
+ 6:{result:'96',detail:'คำขอผ่านแอปพลิเคชันในเดือนมิถุนายนดำเนินการแล้วเสร็จตามกำหนดเวลาเกือบทั้งหมด'}
+};
+const SLA_REPORT_ITEMS_JUN=SLA_REPORT_ITEMS.map(it=>{
+ const d=JUN_DRAFTS[it.id];
+ return {...it,status:'overdue',dueDate:'20 มิ.ย. 2569',preparer:'',first_confirmed_at:null,historyLog:[],
+  result:d?d.result:'',detail:d?d.detail:'',improvement:''};
+});
+
+// Period-bar model — two independent axes, never mixed into one color:
+//   status  'done'     = ยืนยันส่งครบแล้ว → การ์ดจึงแสดงผล SLA (เขียว=ผ่านครบ / แดง=มีไม่ผ่าน)
+//           'open'     = ถึงรอบแล้วแต่ยังไม่ได้ยืนยันส่ง → การ์ดแสดงความคืบหน้าการกรอก (กรอกแล้ว x/y)
+//           'upcoming' = ยังไม่ถึงรอบ → ดูฟอร์มได้อย่างเดียว
+//   overdue           = เลยกำหนดส่งของรอบนั้นแล้ว (สีส้ม) — เกิดพร้อมกับ 'open' ได้
+// ส่วน "ล็อก" (ยืนยันส่งไม่ได้เพราะเดือนก่อนหน้ายังค้าง) คำนวณจากลำดับเดือนในหน้าฟอร์ม
+// ไม่ได้ fix ไว้ที่นี่ เพราะพอส่งเดือนที่ค้างแล้วเดือนถัดไปต้องปลดล็อกเองทันที
 const SLA_REPORT_PERIODS_MONTHLY=[
-{key:'jan',label:'ม.ค.',status:periodOutcome(SLA_REPORT_ITEMS,0)},
-{key:'feb',label:'ก.พ.',status:periodOutcome(SLA_REPORT_ITEMS,1)},
-{key:'mar',label:'มี.ค.',status:periodOutcome(SLA_REPORT_ITEMS,2)},
-{key:'apr',label:'เม.ย.',status:periodOutcome(SLA_REPORT_ITEMS,3)},
-{key:'may',label:'พ.ค.',status:periodOutcome(SLA_REPORT_ITEMS,4)},
-{key:'jun',label:'มิ.ย.',status:periodOutcome(SLA_REPORT_ITEMS,5)},
-{key:'jul',label:'ก.ค.',status:'overdue',isCurrent:true,pendingCount:3},
-{key:'aug',label:'ส.ค.',status:'upcoming'},
-{key:'sep',label:'ก.ย.',status:'upcoming'},
-{key:'oct',label:'ต.ค.',status:'upcoming'},
-{key:'nov',label:'พ.ย.',status:'upcoming'},
-{key:'dec',label:'ธ.ค.',status:'upcoming'}
+{key:'jan',label:'ม.ค.',full:'มกราคม 2569',due:'20 ม.ค.',opens:'1 ม.ค.',status:'done'},
+{key:'feb',label:'ก.พ.',full:'กุมภาพันธ์ 2569',due:'20 ก.พ.',opens:'1 ก.พ.',status:'done'},
+{key:'mar',label:'มี.ค.',full:'มีนาคม 2569',due:'20 มี.ค.',opens:'1 มี.ค.',status:'done'},
+{key:'apr',label:'เม.ย.',full:'เมษายน 2569',due:'20 เม.ย.',opens:'1 เม.ย.',status:'done'},
+{key:'may',label:'พ.ค.',full:'พฤษภาคม 2569',due:'20 พ.ค.',opens:'1 พ.ค.',status:'done'},
+{key:'jun',label:'มิ.ย.',full:'มิถุนายน 2569',due:'20 มิ.ย.',opens:'1 มิ.ย.',status:'open',overdue:true},
+{key:'jul',label:'ก.ค.',full:'กรกฎาคม 2569',due:'20 ก.ค.',opens:'1 ก.ค.',status:'open',overdue:true,isCurrent:true},
+{key:'aug',label:'ส.ค.',full:'สิงหาคม 2569',due:'20 ส.ค.',opens:'1 ส.ค.',status:'upcoming'},
+{key:'sep',label:'ก.ย.',full:'กันยายน 2569',due:'20 ก.ย.',opens:'1 ก.ย.',status:'upcoming'},
+{key:'oct',label:'ต.ค.',full:'ตุลาคม 2569',due:'20 ต.ค.',opens:'1 ต.ค.',status:'upcoming'},
+{key:'nov',label:'พ.ย.',full:'พฤศจิกายน 2569',due:'20 พ.ย.',opens:'1 พ.ย.',status:'upcoming'},
+{key:'dec',label:'ธ.ค.',full:'ธันวาคม 2569',due:'20 ธ.ค.',opens:'1 ธ.ค.',status:'upcoming'}
 ];
 
+// ชุดรายการของแต่ละรอบที่ยังเปิดให้กรอก (status:'open') — รอบที่ส่งไปแล้วดึงจาก history แทน
+const SLA_REPORT_OPEN_ROUNDS={jun:SLA_REPORT_ITEMS_JUN,jul:SLA_REPORT_ITEMS};
+
 Object.assign(window,{SLA_REPORT_PERIOD,SLA_REPORT_DEPT,SLA_REPORT_RECORDER,
- SLA_REPORT_PERIODS_MONTHLY,SLA_REPORT_ITEMS});
+ SLA_REPORT_PERIODS_MONTHLY,SLA_REPORT_ITEMS,SLA_REPORT_OPEN_ROUNDS});

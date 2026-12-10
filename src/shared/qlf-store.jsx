@@ -120,18 +120,29 @@ function qlfActor(scope){
   }catch(e){return {by:'-',role:'-'};}
 }
 
-// isEdit=false -> first submission; isEdit=true -> a later edit of a submission.
-function qlfSave(year,payload,isEdit,scope){
+// รอบคัดเลือกประจำปี: บันทึกร่างได้ตลอดจนถึงวันตัดรอบ 31 ธ.ค. ของปีที่คัดเลือก
+// พอกด "ยืนยันส่งผลคัดเลือก" แล้วถือเป็นที่สุด แก้ไขไม่ได้อีก และผลจะไปมีผลในปีถัดไป
+// (ต้องรายงานผล QIR รายไตรมาสของปีนั้นทั้งระดับสายงานและระดับเขต)
+const QLF_OPEN_YEAR='2569';
+function qlfDeadline(year){return '31 ธ.ค. '+year;}
+function qlfEffectiveYear(year){return String(Number(year)+1);}
+
+// status='draft' -> บันทึกร่าง (กลับมาแก้ได้) ; status='submitted' -> ยืนยันส่ง (แก้ไม่ได้แล้ว)
+function qlfSave(year,payload,status,scope){
   const existing=qlfGet(year,scope)||{};
   const at=qlfNow();
   const actor=qlfActor(scope);
-  const history=(existing.history||[]).concat([{action:isEdit?'แก้ไขข้อมูล':'ส่งคัดเลือก',at,by:actor.by,role:actor.role}]);
+  const isDraft=status==='draft';
+  // ร่างถูกบันทึกซ้ำได้หลายรอบ จึงเก็บไว้บรรทัดเดียว (อัปเดตเวลาล่าสุด) ไม่ให้ประวัติรก
+  const base=isDraft?(existing.history||[]).filter(h=>h.action!=='บันทึกร่าง'):(existing.history||[]);
+  const history=base.concat([{action:isDraft?'บันทึกร่าง':'ยืนยันส่งผลคัดเลือก',at,by:actor.by,role:actor.role}]);
   const rec={
-    status:'submitted',
+    status:isDraft?'draft':'submitted',
     selectedIds:(payload&&payload.selectedIds)||[],
     ownGroups:(payload&&payload.ownGroups)||[],
-    submittedAt:existing.submittedAt||at,
-    lastEditedAt:isEdit?at:(existing.lastEditedAt||null),
+    savedAt:at,
+    submittedAt:isDraft?(existing.submittedAt||null):(existing.submittedAt||at),
+    lastEditedAt:existing.lastEditedAt||null,
     history
   };
   try{localStorage.setItem(qlfKey(year,scope),JSON.stringify(rec));}catch(e){}
@@ -193,5 +204,6 @@ function qlfSeed(){
 if(typeof window!=='undefined'){
   qlfSeed();
   window.QLF_STORE={get:qlfGet,save:qlfSave,now:qlfNow};
-  Object.assign(window,{QLF_LINE_NAME,QLF_DEPT_SUBMISSIONS,QLF_ZONE_NAME,QLF_ZONE_UNIT_SUBMISSIONS,QLF_SCOPES,qlfProcessLabel});
+  Object.assign(window,{QLF_LINE_NAME,QLF_DEPT_SUBMISSIONS,QLF_ZONE_NAME,QLF_ZONE_UNIT_SUBMISSIONS,QLF_SCOPES,qlfProcessLabel,
+    QLF_OPEN_YEAR,qlfDeadline,qlfEffectiveYear});
 }

@@ -19,7 +19,8 @@ const SLA_FORM_GUIDE=[
 {part:'ขั้นที่ 1',title:'เลือกรายการทางซ้าย',desc:'กล่อง "ต้องกรอก" ทางซ้ายมือจะเรียงรายการให้อัตโนมัติ โดยเริ่มจากรายการที่เลยกำหนดส่งก่อน ตามด้วยรายการที่ยังไม่ถึงกำหนด คลิกรายการใดก็ได้เพื่อเปิดกรอกทางขวามือ'},
 {part:'ขั้นที่ 2',title:'กรอกข้อมูลทางขวาแล้วกด "ถัดไป"',desc:'กรอกผลการดำเนินงาน (%) ระบบจะแจ้งผ่าน/ไม่ผ่านทันที ตามด้วยรายละเอียดการดำเนินงาน และแนวทางแก้ไข (กรณีผลไม่ผ่านเกณฑ์) แล้วกด "ถัดไป" เพื่อไปยังรายการถัดไปที่ยังไม่ครบ หากกดตอนกรอกไม่ครบ ช่องที่ขาดจะขึ้นกรอบสีแดงให้แก้ไข'},
 {part:'ขั้นที่ 3',title:'กด "ยืนยันส่งทั้งหมด"',desc:'เมื่อกรอกครบทุกรายการ ตัวเลขในกล่อง "ต้องกรอก" จะเปลี่ยนเป็นเครื่องหมายถูกสีเขียว และปุ่ม "ถัดไป" ทางขวาจะกดไม่ได้เพราะไม่มีรายการให้ไปต่อแล้ว ให้กดปุ่ม "ยืนยันส่งทั้งหมด" ที่แถบด้านล่างสุดของหน้าเพื่อส่งรายงานทั้งหมดให้ กนอ. ในครั้งเดียว'},
-{part:'สัญลักษณ์',title:'สีสถานะในแถบรอบรายงาน',desc:'เขียว = ผ่าน SLA, แดง = ไม่ผ่าน SLA หรือเลยกำหนดส่งของรอบปัจจุบัน, เทา = ยังไม่ถึงรอบ รอบที่ยังไม่ถึงกำหนด (สีเทา) ยังไม่สามารถกรอกข้อมูลได้ ระบบจะเปิดให้กรอกเมื่อถึงรอบนั้นจริง'},
+{part:'สัญลักษณ์',title:'สีของการ์ดรอบรายงาน = เรื่องเวลาและผลลัพธ์',desc:'เขียว/แดง ใช้กับผล SLA ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น (เขียว = ผ่านครบทุกรายการ, แดง = มีรายการไม่ผ่าน) ส่วนเดือนที่ยังไม่ได้ยืนยันส่งจะแสดงความคืบหน้าการกรอกเป็น "กรอกแล้ว x/y" โดยขอบสีชมพูคือยังอยู่ในกำหนด สีส้มคือเลยกำหนดส่งแล้ว (ยังกรอกและส่งต่อได้ ระบบจะบันทึกว่าส่งล่าช้า) และเส้นประคือยังไม่ถึงรอบ บรรทัดล่างสุดของทุกการ์ดบอกวันที่เสมอ เช่น "ส่งภายใน 20 ก.ค." หรือ "เปิด 1 ก.ย."'},
+{part:'สัญลักษณ์',title:'ไอคอนแม่กุญแจ = ยังยืนยันส่งไม่ได้',desc:'ระบบให้ส่งรายงานไล่ตามลำดับเดือน เดือนที่ขึ้นแม่กุญแจ ("ส่งหลัง มิ.ย.") คือเดือนที่ยังยืนยันส่งไม่ได้จนกว่าเดือนที่ค้างอยู่ก่อนหน้าจะส่งครบ แต่ยังเปิดเข้าไปกรอกและกดบันทึกร่างได้ตามปกติ พอส่งเดือนที่ค้างเสร็จ เดือนถัดไปจะปลดล็อกให้ยืนยันส่งได้ทันที ป้าย "เริ่มที่นี่" บนแถบเดือนคือเดือนแรกที่ต้องลงมือทำ ซึ่งอาจไม่ใช่เดือนปัจจุบันตามปฏิทินถ้ามีรายงานค้างส่ง'},
 {part:'หมายเหตุ',title:'แก้ไขรายการที่ยืนยันแล้วได้',desc:'รายการที่ "รายงานแล้ว" สามารถกด "แก้ไขข้อมูล" เพื่อปรับผลการดำเนินงาน รายละเอียด หรือแนวทางแก้ไขได้ภายหลัง แต่จะแก้ไขได้เฉพาะผู้ที่มีรายชื่อเป็นผู้มีสิทธิ์กรอกของรายการนั้นเท่านั้น ทุกครั้งที่แก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข" ของรายการนั้น'}
 ];
 
@@ -49,32 +50,40 @@ function FormGuideModal({onClose}){
 // color can represent it without conflating two different facts — green once every reported
 // item that round passed, red the moment any one of them didn't. A box with nothing reported
 // yet just shows "ยังไม่ถึงรอบ" in neutral gray instead of an alarming 0/6.
-function PeriodBox({period,isSelected,onSelect,summary}){
-  const untouched=period.status==='upcoming'&&summary.reported===0;
-  const variant=summary.reported===0?'neutral':(summary.pass===summary.reported?'pass':'fail');
+// การ์ดรอบรายงานแยกสองเรื่องออกจากกัน ไม่ยุบรวมเป็นสีเดียว:
+//   สี   = เรื่องเวลา/ผลลัพธ์ — เขียว/แดงใช้กับ "ผล SLA" ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น
+//          ส้มคือเลยกำหนดส่ง, ขาวขอบแบรนด์คือกำลังรายงานอยู่ในกำหนด, เส้นประคือยังไม่ถึงรอบ
+//   ไอคอน= กรอก/ส่งได้ไหม — แม่กุญแจแปลว่า "ยืนยันส่งไม่ได้จนกว่าเดือนก่อนหน้าจะส่งครบ"
+//          (ยังเปิดเข้าไปกรอกและบันทึกร่างได้ตามปกติ)
+// ตัวเลขของเดือนที่ยังไม่ส่งคือ "กรอกแล้ว x/y" ไม่ใช่ "ผ่าน x/y" เพราะปุ่มยืนยันส่งทั้งหมด
+// ส่งทุกรายการของเดือนพร้อมกัน เดือนหนึ่งจึงมีแค่ส่งแล้ว/ยังไม่ส่ง ไม่มีส่งครึ่งเดียว
+const PERIOD_CARD_ICON={pass:'check',fail:'x',ongoing:'edit',overdue:'clock',locked:'lock-01'};
+
+function PeriodBox({period,isSelected,onSelect,card,isStart}){
   return React.createElement('button',{type:'button',onClick:()=>onSelect(period.key),
-    className:'period-box period-box--'+variant+(period.isCurrent?' is-current':'')+(isSelected&&!period.isCurrent?' is-selected':'')},
+    className:'period-box period-box--'+card.kind+(period.isCurrent?' is-current':'')+(isSelected&&!period.isCurrent?' is-selected':'')},
     period.isCurrent&&React.createElement('span',{className:'period-box-badge'},'รอบปัจจุบัน'),
+    isStart&&!period.isCurrent&&React.createElement('span',{className:'period-box-badge period-box-badge--start'},'เริ่มที่นี่'),
     React.createElement('div',{className:'period-box-label'},period.label),
-    period.range&&React.createElement('div',{className:'period-box-range'},period.range),
-    untouched?
-      React.createElement('div',{className:'period-box-status'},'ยังไม่ถึงรอบ'):
-      React.createElement('div',{className:'period-box-metric'},
-        React.createElement('i',{className:'dot '+(summary.pass===summary.reported?'dot-success':'dot-error')}),
-        'ผ่าน '+summary.pass+'/'+summary.reported
-      )
+    React.createElement('div',{className:'period-box-metric'},
+      PERIOD_CARD_ICON[card.kind]&&React.createElement(Icon,{name:PERIOD_CARD_ICON[card.kind],size:11}),
+      card.main
+    ),
+    React.createElement('div',{className:'period-box-sub'},card.sub)
   );
 }
 
-function PeriodBar({selectedKey,onSelect,itemsForPeriodKey,activeItem,onOpenHistory}){
+function PeriodBar({selectedKey,onSelect,periodCard,startKey,activeItem,onOpenHistory}){
   const periods=window.SLA_REPORT_PERIODS_MONTHLY;
   return React.createElement('div',{className:'period-bar'},
     React.createElement('div',{className:'period-bar-head'},
       React.createElement('span',{className:'period-bar-title'},'รอบรายงาน · ปี 2569'),
       React.createElement('div',{className:'period-bar-head-right'},
         React.createElement('div',{className:'period-legend'},
-          React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-success'}),'ผ่าน SLA ครบทุกรายการ'),
-          React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-error'}),'มีรายการไม่ผ่าน SLA'),
+          React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-success'}),'ส่งครบแล้ว · ผ่าน SLA'),
+          React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-error'}),'ส่งครบแล้ว · มีรายการไม่ผ่าน'),
+          React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-warning'}),'เลยกำหนดส่ง'),
+          React.createElement('span',{className:'period-legend-item'},React.createElement(Icon,{name:'lock-01',size:11}),'รอเดือนก่อนหน้าส่งก่อน'),
           React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-gray'}),'ยังไม่ถึงรอบ')
         ),
         activeItem&&React.createElement('button',{type:'button',className:'period-history-btn',onClick:onOpenHistory},
@@ -83,8 +92,17 @@ function PeriodBar({selectedKey,onSelect,itemsForPeriodKey,activeItem,onOpenHist
       )
     ),
     React.createElement('div',{className:'period-grid period-grid--monthly'},
-      periods.map(p=>React.createElement(PeriodBox,{key:p.key,period:p,isSelected:p.key===selectedKey,onSelect,summary:periodSummary(itemsForPeriodKey(p.key))}))
+      periods.map(p=>React.createElement(PeriodBox,{key:p.key,period:p,isSelected:p.key===selectedKey,onSelect,card:periodCard(p),isStart:p.key===startKey}))
     )
+  );
+}
+
+// แบนเนอร์เหนือแถบเดือน — บอกว่าตอนนี้ติดอะไรอยู่ และพาไปเดือนที่ต้องทำได้ในคลิกเดียว
+function PeriodAlert({text,actionLabel,onAction}){
+  return React.createElement('div',{className:'rperiod-alert'},
+    React.createElement(Icon,{name:'alert-circle',size:18}),
+    React.createElement('span',{className:'rperiod-alert-text'},text),
+    React.createElement(Button,{variant:'secondary',size:'sm',onClick:onAction},actionLabel)
   );
 }
 
@@ -182,18 +200,23 @@ function sortPending(items){
 
 function itemLabel(item){return item.slaName||item.metricName;}
 
-// Only the current period keeps a live, editable item set. Periods still ahead of it
-// ("upcoming") are not reachable for filling in advance — selecting one shows a
-// "ยังไม่ถึงรอบ" notice instead (see isUpcomingPeriod in App). Already-reported past
-// periods stay read-only too, driven off each item's `history` instead (see itemsForPeriodKey).
+// ทุกรอบที่ถึงกำหนดแล้วแต่ยังไม่ได้ยืนยันส่ง (status:'open') มีชุดรายการที่แก้ไขได้ของตัวเอง
+// ไม่ใช่เฉพาะเดือนปัจจุบัน เพราะเดือนที่ค้างส่งก็ยังต้องกรอก/บันทึกร่างต่อได้
+// รอบที่ส่งไปแล้วอ่านจาก history แทน ส่วนรอบที่ยังไม่ถึงกำหนดเปิดดูฟอร์มได้อย่างเดียว
 function buildInitialEditable(periods,baseItems){
+  const rounds=window.SLA_REPORT_OPEN_ROUNDS||{};
   const map={};
-  const current=periods.find(p=>p.isCurrent);
-  if(current)map[current.key]=baseItems;
+  periods.filter(pr=>pr.status==='open').forEach(pr=>{map[pr.key]=rounds[pr.key]||baseItems;});
   return map;
 }
+// เดือนแรกที่ยังไม่ได้ยืนยันส่ง = เดือนที่ผู้ใช้ต้องลงมือทำก่อน ใช้เป็นเดือนที่เปิดมาเจอตอนแรก
+// (ไม่ใช่เดือนตามปฏิทิน เพราะถ้ามีเดือนค้าง สองอย่างนี้ไม่ใช่เดือนเดียวกัน)
+function initialStartKey(periods,editable){
+  const start=periods.find(pr=>pr.status==='open'&&!(editable[pr.key]||[]).every(i=>i.status==='submitted'));
+  return start?start.key:(periods.find(pr=>pr.isCurrent)||periods[0]).key;
+}
 
-function PendingList({items,activeId,onSelect}){
+function PendingList({items,activeId,onSelect,isLocked}){
   const completeCount=items.filter(itemIsComplete).length;
   if(items.length===0)return React.createElement('div',{className:'card sidebar-card'},
     React.createElement('div',{className:'sidebar-card-head'},
@@ -212,7 +235,7 @@ function PendingList({items,activeId,onSelect}){
     React.createElement('div',{className:'sidebar-list'},
       items.map((item,i)=>{
         const complete=itemIsComplete(item);
-        const reason=pendingReason(item);
+        const reason=isLocked?{type:'normal',text:'เปิดให้กรอกเมื่อถึงรอบ'}:pendingReason(item);
         const isActive=item.id===activeId;
         return React.createElement('button',{key:item.id,type:'button',className:'sidebar-item'+(isActive?' is-active':'')+(complete?' is-complete':''),onClick:()=>onSelect(item.id)},
           React.createElement('span',{className:'sidebar-item-num'+(complete?' is-done':'')},complete?React.createElement(Icon,{name:'check',size:13}):i+1),
@@ -261,10 +284,10 @@ const REPORT_STATUS_META={
   submitted:{label:'รายงานแล้ว',color:'success'}
 };
 
-function StatusMetaRow({item}){
+function StatusMetaRow({item,isLocked}){
   const isSubmitted=item.status==='submitted';
   const meta=REPORT_STATUS_META[item.status]||REPORT_STATUS_META.not_reported;
-  const dueLabel=isSubmitted?null:('กำหนดส่ง '+item.dueDate);
+  const dueLabel=isSubmitted?null:(isLocked?'กำหนดส่งจะแจ้งเมื่อถึงรอบ':('กำหนดส่ง '+item.dueDate));
   const result=resultChipInfo(item);
   return React.createElement('div',{className:'panel-status-row'},
     React.createElement('span',{className:'panel-status-pair'},
@@ -379,7 +402,7 @@ function HistoryLogModal({item,onClose}){
   );
 }
 
-function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPendingComplete,onPrev,onNext,isHistorical}){
+function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPendingComplete,onPrev,onNext,isHistorical,isLocked}){
   const isSubmitted=item.status==='submitted';
   const status=computeStatus(item.result,item.target);
   const [showMissing,setShowMissing]=React.useState(false);
@@ -395,7 +418,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
   }
 
   const missing=f=>showMissing&&!String(item[f]||'').trim()?'จำเป็นต้องกรอก':undefined;
-  const editable=!isHistorical&&canEdit(item);
+  const editable=!isHistorical&&!isLocked&&canEdit(item);
   // Before submission this is just a preview of who's filing (the logged-in user); once
   // submitted it becomes the actual recorded preparer — either way it's never something the
   // user types in themselves, so it belongs with the other read-only reference fields.
@@ -414,7 +437,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
       React.createElement('span',{className:'panel-title-kicker'},'ข้อตกลงการให้บริการ (SLA)'),
       React.createElement('h2',{className:'panel-title'},itemLabel(item))
     ),
-    React.createElement(StatusMetaRow,{item}),
+    React.createElement(StatusMetaRow,{item,isLocked}),
     React.createElement('div',{className:'panel-ref-grid'},
       React.createElement('div',{className:'report-field'},
         React.createElement('span',{className:'report-field-label'},'ค่าเป้าหมาย (กำหนดโดย กนอ.)'),
@@ -476,18 +499,21 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
     );
   }
 
+  // รอบที่ยังไม่เปิดให้กรอก: โชว์ฟอร์มชุดเดียวกับตอนกรอกจริง แต่ช่องทุกช่องถูกปิดไว้
+  // เพื่อให้เห็นล่วงหน้าว่าถึงรอบแล้วต้องรายงานอะไรบ้าง (รวมช่องแนวทางแก้ไขที่ปกติจะขึ้น
+  // เฉพาะตอนผลไม่ผ่านเกณฑ์) และไม่มีปุ่มเดินหน้า/ถอยหลังที่จะพาไปตรวจความครบถ้วน
   return React.createElement('div',{className:'card panel-card'},
     headerBlock,
     React.createElement('div',{className:'panel-fill-heading'},
-      React.createElement(Icon,{name:'edit',size:16}),
-      'กรอกข้อมูลผลการดำเนินงาน'
+      React.createElement(Icon,{name:isLocked?'lock-01':'edit',size:16}),
+      isLocked?'ข้อมูลที่ต้องรายงานเมื่อถึงรอบ':'กรอกข้อมูลผลการดำเนินงาน'
     ),
     React.createElement('div',{className:'result-input-col'},
-      React.createElement(InputField,{fieldType:'default',label:stepLabel(1,'กรอกผลการดำเนินงาน (%)'),size:'md',type:'text',value:String(item.result),placeholder:'กรอกตัวเลขร้อยละ',isRequired:true,onChange:v=>set('result',v.replace(/[^0-9.]/g,'')),error:missing('result')})
+      React.createElement(InputField,{fieldType:'default',label:stepLabel(1,'กรอกผลการดำเนินงาน (%)'),size:'md',type:'text',value:String(item.result),placeholder:'กรอกตัวเลขร้อยละ',isRequired:true,isDisabled:isLocked,onChange:v=>set('result',v.replace(/[^0-9.]/g,'')),error:missing('result')})
     ),
-    React.createElement(Textarea,{label:stepLabel(2,'รายละเอียดการดำเนินงาน'),placeholder:'อธิบายรายละเอียดการดำเนินงาน...',isRequired:true,value:item.detail,onChange:v=>set('detail',v),error:missing('detail')}),
-    status==='fail'&&React.createElement(Textarea,{label:stepLabel(3,'แนวทางการแก้ไขปรับปรุง'),placeholder:'ระบุสาเหตุ แนวทางแก้ไข และกำหนดเวลาที่แล้วเสร็จ',isRequired:true,value:item.improvement,onChange:v=>set('improvement',v),error:missing('improvement')}),
-    React.createElement('div',{className:'panel-footer-nav'},
+    React.createElement(Textarea,{label:stepLabel(2,'รายละเอียดการดำเนินงาน'),placeholder:'อธิบายรายละเอียดการดำเนินงาน...',isRequired:true,isDisabled:isLocked,value:item.detail,onChange:v=>set('detail',v),error:missing('detail')}),
+    (status==='fail'||isLocked)&&React.createElement(Textarea,{label:stepLabel(3,'แนวทางการแก้ไขปรับปรุง'),placeholder:'ระบุสาเหตุ แนวทางแก้ไข และกำหนดเวลาที่แล้วเสร็จ',hint:isLocked?'กรอกเฉพาะกรณีผลไม่ผ่านเกณฑ์':undefined,isRequired:!isLocked,isDisabled:isLocked,value:item.improvement,onChange:v=>set('improvement',v),error:missing('improvement')}),
+    !isLocked&&React.createElement('div',{className:'panel-footer-nav'},
       React.createElement('span',{className:'panel-footer-count'},'รายการที่ '+(pendingIndex+1)+' จาก '+pendingTotal),
       React.createElement('div',{className:'panel-footer-btns'},
         React.createElement(Button,{variant:'secondary',size:'md',isDisabled:pendingIndex===0,leadingIcon:React.createElement(Icon,{name:'chevron-left',size:16}),onClick:onPrev},'ก่อนหน้า'),
@@ -505,12 +531,16 @@ function PanelEmpty(){
   );
 }
 
-function UpcomingPeriodNotice({periodLabel,onBack}){
-  return React.createElement('div',{className:'card panel-card panel-empty'},
-    React.createElement(Icon,{name:'clock',size:28}),
-    React.createElement('div',{className:'panel-empty-title'},'ยังไม่ถึงรอบ '+periodLabel),
-    React.createElement('div',{className:'panel-empty-desc'},'รอบรายงานนี้ยังไม่เปิดให้กรอกข้อมูล ระบบจะเปิดให้กรอกเมื่อถึงรอบ'),
-    React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:onBack},'กลับไปรอบปัจจุบัน')
+// รอบที่ยังไม่ถึงไม่ได้ซ่อนฟอร์มทิ้งแล้ว — ฟอร์มยังแสดงแบบอ่านอย่างเดียวอยู่ข้างล่าง
+// แบนเนอร์นี้จึงทำหน้าที่บอกว่าทำไมถึงกรอกไม่ได้ และกรอกได้เมื่อไร
+function LockedPeriodNotice({onBack,backLabel}){
+  return React.createElement('div',{className:'rlocked-note'},
+    React.createElement(Icon,{name:'lock-01',size:20}),
+    React.createElement('div',{className:'rlocked-note-body'},
+      React.createElement('strong',null,'ยังกรอกรายงานเดือนนี้ไม่ได้'),
+      React.createElement('p',null,'เปิดให้กรอกเมื่อถึงรอบรายงาน และส่งรายงานเดือนก่อนหน้าครบแล้ว')
+    ),
+    React.createElement(Button,{variant:'secondary',size:'sm',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:onBack},backLabel)
   );
 }
 
@@ -518,7 +548,6 @@ function App(){
   // Every department is assigned exactly one report type by the admin — never both.
   const [guideOpen,setGuideOpen]=React.useState(false);
   const [historyOpen,setHistoryOpen]=React.useState(false);
-  const p=window.SLA_REPORT_PERIOD;
   const periods=window.SLA_REPORT_PERIODS_MONTHLY;
   const currentPeriodKey=(periods.find(pr=>pr.isCurrent)||periods[0]).key;
   const baseItems=window.SLA_REPORT_ITEMS;
@@ -528,7 +557,8 @@ function App(){
   // stay read-only, driven off each item's history instead (see itemsForPeriodKey below).
   const [editableByPeriod,setEditableByPeriod]=React.useState(()=>buildInitialEditable(window.SLA_REPORT_PERIODS_MONTHLY,window.SLA_REPORT_ITEMS));
 
-  const [rawSelectedPeriodKey,setSelectedPeriodKey]=React.useState(null);
+  // เปิดมาเจอเดือนแรกที่ต้องลงมือทำ (คำนวณครั้งเดียวตอน mount จะได้ไม่เด้งเปลี่ยนเดือนเองหลังกดส่ง)
+  const [rawSelectedPeriodKey,setSelectedPeriodKey]=React.useState(()=>initialStartKey(window.SLA_REPORT_PERIODS_MONTHLY,buildInitialEditable(window.SLA_REPORT_PERIODS_MONTHLY,window.SLA_REPORT_ITEMS)));
   const selectedPeriodKey=rawSelectedPeriodKey||currentPeriodKey;
   const selectedPeriod=periods.find(pr=>pr.key===selectedPeriodKey);
   const isEditablePeriod=!!editableByPeriod[selectedPeriodKey];
@@ -542,6 +572,10 @@ function App(){
     if(editableByPeriod[key])return editableByPeriod[key];
     const idx=periods.findIndex(pr=>pr.key===key);
     if(idx===-1)return [];
+    // รอบที่ยังไม่ถึง ยังไม่มีข้อมูลอะไรให้ดึง จึงคืนรายการที่ต้องรายงานแบบค่าว่าง
+    // เพื่อให้หน้าฟอร์มแสดงให้เห็นล่วงหน้าว่าถึงรอบแล้วต้องกรอกอะไรบ้าง (อ่านอย่างเดียว)
+    if(periods[idx].status==='upcoming')
+      return baseItems.map(it=>({...it,status:'pending',result:'',detail:'',improvement:'',first_confirmed_at:null,historyLog:[]}));
     return baseItems.map(it=>{
       const h=(it.history||[])[idx];
       if(!h)return null;
@@ -550,17 +584,42 @@ function App(){
     }).filter(Boolean);
   }
 
+  // รอบจะ "ส่งครบแล้ว" ก็ต่อเมื่อทุกรายการถูกยืนยันส่ง — ปุ่มยืนยันส่งทั้งหมดส่งทีเดียวทั้งเดือน
+  // จึงไม่มีสถานะส่งครึ่งเดียว และผล SLA (เขียว/แดง) จะโชว์ได้ก็ต่อเมื่อถึงจุดนี้เท่านั้น
+  function periodIsSubmitted(key){
+    const items=itemsForPeriodKey(key);
+    return items.length>0&&items.every(i=>i.status==='submitted');
+  }
+  // เดือนที่ถึงรอบแล้วแต่ยังไม่ได้ยืนยันส่ง เรียงตามปฏิทิน — ต้องส่งไล่จากเดือนแรกของลิสต์นี้
+  const backlog=periods.filter(pr=>pr.status==='open'&&!periodIsSubmitted(pr.key));
+  const startPeriod=backlog[0]||null;
+  // ล็อก = ค้างส่งอยู่แต่ไม่ใช่คิวแรก จึงยังยืนยันส่งไม่ได้ (แต่กรอกและบันทึกร่างได้)
+  function isLockedPeriodKey(key){return !!startPeriod&&key!==startPeriod.key&&backlog.some(pr=>pr.key===key);}
+
+  function periodCard(pr){
+    const items=itemsForPeriodKey(pr.key);
+    if(pr.status==='upcoming')return {kind:'upcoming',main:'ยังไม่ถึงรอบ',sub:'เปิด '+pr.opens};
+    const sum=periodSummary(items);
+    if(periodIsSubmitted(pr.key))
+      return {kind:sum.pass===sum.reported?'pass':'fail',main:'ผ่าน '+sum.pass+'/'+sum.reported,sub:'ส่งครบแล้ว'};
+    const timeSub=pr.overdue?('เลยกำหนด '+pr.due):('ส่งภายใน '+pr.due);
+    if(isLockedPeriodKey(pr.key))return {kind:'locked',main:'ส่งหลัง '+startPeriod.label,sub:timeSub};
+    return {kind:pr.overdue?'overdue':'ongoing',main:'กรอกแล้ว '+items.filter(itemIsComplete).length+'/'+items.length,sub:timeSub};
+  }
+
+  const isLockedForSubmit=isLockedPeriodKey(selectedPeriodKey);
   const activeItems=itemsForPeriodKey(selectedPeriodKey);
   const livePendingItems=isReadOnlyHistoricalView?[]:sortPending(activeItems.filter(i=>i.status!=='submitted'));
   const liveSubmittedItems=isReadOnlyHistoricalView?[]:activeItems.filter(i=>i.status==='submitted');
   const pendingItems=livePendingItems;
   const submittedItems=isReadOnlyHistoricalView?activeItems:liveSubmittedItems;
   const incompleteCount=livePendingItems.filter(i=>!itemIsComplete(i)).length;
-  const canSubmitAll=livePendingItems.length>0&&incompleteCount===0;
+  const canSubmitAll=livePendingItems.length>0&&incompleteCount===0&&!isLockedForSubmit;
 
   const [activeId,setActiveId]=React.useState(()=>{
-    const pend=sortPending(baseItems.filter(i=>i.status!=='submitted'));
-    return pend[0]?pend[0].id:(baseItems[0]?baseItems[0].id:null);
+    const startItems=(buildInitialEditable(window.SLA_REPORT_PERIODS_MONTHLY,window.SLA_REPORT_ITEMS)[rawSelectedPeriodKey])||baseItems;
+    const pend=sortPending(startItems.filter(i=>i.status!=='submitted'));
+    return pend[0]?pend[0].id:(startItems[0]?startItems[0].id:null);
   });
 
   function selectPeriod(key){
@@ -632,6 +691,25 @@ function App(){
     if(anyIncomplete)setActiveId(anyIncomplete.id);
   }
 
+  // ปุ่ม "กลับ" ทุกจุดพาไปเดือนที่ต้องลงมือทำ ซึ่งไม่จำเป็นต้องเป็นเดือนปัจจุบันตามปฏิทิน
+  const backKey=startPeriod?startPeriod.key:currentPeriodKey;
+  const backLabel=(startPeriod&&startPeriod.key!==currentPeriodKey)?('ไปที่ '+startPeriod.label+' 2569'):'กลับไปรอบปัจจุบัน';
+  function goBackToWork(){selectPeriod(backKey);}
+
+  // ลำดับความสำคัญของแบนเนอร์: ติดล็อกที่เดือนที่กำลังดูอยู่ > มีหลายเดือนค้าง > เดือนเดียวที่เลยกำหนด
+  const periodAlert=(()=>{
+    if(isLockedForSubmit)return {
+      text:'ต้องยืนยันส่งรายงาน '+startPeriod.full+' ก่อน จึงจะยืนยันส่ง '+selectedPeriod.label+' ได้ (บันทึกร่าง '+selectedPeriod.label+' ได้ตามปกติ)',
+      actionLabel:'ไปที่ '+startPeriod.full,onAction:()=>selectPeriod(startPeriod.key)};
+    if(backlog.length>1)return {
+      text:'มีรายงานค้างส่ง '+backlog.length+' เดือน ('+backlog[0].label+' – '+backlog[backlog.length-1].label+' 2569) ต้องส่งตามลำดับ เริ่มจาก '+startPeriod.label,
+      actionLabel:'ไปที่ '+startPeriod.full,onAction:()=>selectPeriod(startPeriod.key)};
+    if(backlog.length===1&&backlog[0].overdue)return {
+      text:'รอบ '+backlog[0].full+' เลยกำหนดส่งแล้ว ('+backlog[0].due+') ยังกรอกต่อได้ ระบบจะบันทึกว่าส่งล่าช้า',
+      actionLabel:'กรอกต่อ',onAction:()=>selectPeriod(backlog[0].key)};
+    return null;
+  })();
+
   return React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
       backHref:'/',
@@ -642,8 +720,10 @@ function App(){
         isReadOnlyHistoricalView?
           React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ย้อนหลัง',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
         isUpcomingPeriod?
-          React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ยังไม่ถึงรอบ',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
-          React.createElement(Badge,{label:'รอบ '+p.name,type:'pill-color',color:'brand',icon:'dot',size:'md'}),
+          React.createElement(Badge,{label:'รอบ '+selectedPeriod.full+' · ยังไม่ถึงรอบ',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
+        selectedPeriod.overdue?
+          React.createElement(Badge,{label:'รอบ '+selectedPeriod.full+' · เลยกำหนด',type:'pill-color',color:'warning',icon:'dot',size:'md'}):
+          React.createElement(Badge,{label:'รอบ '+selectedPeriod.full,type:'pill-color',color:'brand',icon:'dot',size:'md'}),
         React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'help-circle',size:16}),onClick:()=>setGuideOpen(true)},'คำอธิบายรายละเอียด'),
         React.createElement(ReportLevelSelect)
       ),
@@ -652,29 +732,28 @@ function App(){
         React.createElement('div',{className:'rpage-head-meta'},
           React.createElement('span',{className:'rpage-head-subtitle'},window.SLA_REPORT_DEPT.name),
           !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-meta-divider'}),
-          !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-deadline'},React.createElement(Icon,{name:'clock',size:14}),'กำหนดส่ง '+p.deadline)
+          !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-deadline'},React.createElement(Icon,{name:'clock',size:14}),'กำหนดส่ง '+selectedPeriod.due+' 2569')
         )
       )
     }),
     React.createElement('main',{className:'rcontent'},
-      React.createElement(PeriodBar,{selectedKey:selectedPeriodKey,onSelect:selectPeriod,itemsForPeriodKey,activeItem,onOpenHistory:()=>setHistoryOpen(true)}),
-      isUpcomingPeriod?
-        React.createElement('div',{className:'report-layout report-layout--upcoming'},
-          React.createElement(UpcomingPeriodNotice,{periodLabel:selectedPeriod.label+' 2569',onBack:()=>selectPeriod(currentPeriodKey)})
-        ):
-        React.createElement('div',{className:'report-layout'},
-          React.createElement('div',{className:'sidebar-col'},
-            React.createElement(PendingList,{items:pendingItems,activeId,onSelect:setActiveId}),
-            React.createElement(SubmittedList,{items:submittedItems,activeId,onSelect:setActiveId})
-          ),
-          React.createElement('div',{className:'panel-col'},
-            activeItem?React.createElement(ReportPanel,{
-              item:activeItem,onChange:updateItem,onSaveEdit:saveSubmittedEdit,
-              pendingIndex:activePendingIndex,pendingTotal:livePendingItems.length,
-              allPendingComplete,onPrev:goPrev,onNext:goNext,isHistorical:isReadOnlyHistoricalView
-            }):React.createElement(PanelEmpty)
-          )
+      periodAlert&&React.createElement(PeriodAlert,periodAlert),
+      React.createElement(PeriodBar,{selectedKey:selectedPeriodKey,onSelect:selectPeriod,periodCard,startKey:startPeriod?startPeriod.key:null,activeItem,onOpenHistory:()=>setHistoryOpen(true)}),
+      isUpcomingPeriod&&React.createElement(LockedPeriodNotice,{onBack:goBackToWork,backLabel}),
+      React.createElement('div',{className:'report-layout'+(isUpcomingPeriod?' report-layout--locked':'')},
+        React.createElement('div',{className:'sidebar-col'},
+          React.createElement(PendingList,{items:pendingItems,activeId,onSelect:setActiveId,isLocked:isUpcomingPeriod}),
+          React.createElement(SubmittedList,{items:submittedItems,activeId,onSelect:setActiveId})
         ),
+        React.createElement('div',{className:'panel-col'},
+          activeItem?React.createElement(ReportPanel,{
+            item:activeItem,onChange:updateItem,onSaveEdit:saveSubmittedEdit,
+            pendingIndex:activePendingIndex,pendingTotal:livePendingItems.length,
+            allPendingComplete,onPrev:goPrev,onNext:goNext,
+            isHistorical:isReadOnlyHistoricalView,isLocked:isUpcomingPeriod
+          }):React.createElement(PanelEmpty)
+        )
+      ),
       React.createElement('div',{className:'report-submit-spacer'})
     ),
     isReadOnlyHistoricalView?
@@ -686,7 +765,7 @@ function App(){
           )
         ),
         React.createElement('div',{className:'report-submit-right'},
-          React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:()=>selectPeriod(currentPeriodKey)},'กลับไปรอบปัจจุบัน')
+          React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:goBackToWork},backLabel)
         )
       ):
     isUpcomingPeriod?
@@ -698,11 +777,16 @@ function App(){
           )
         ),
         React.createElement('div',{className:'report-submit-right'},
-          React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:()=>selectPeriod(currentPeriodKey)},'กลับไปรอบปัจจุบัน')
+          React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:goBackToWork},backLabel)
         )
       ):
       React.createElement('div',{className:'report-submit-bar'},
         React.createElement('div',{className:'report-submit-left'},
+          isLockedForSubmit?
+            React.createElement('span',{className:'report-submit-lock-note'},
+              React.createElement(Icon,{name:'lock-01',size:15}),
+              'ยืนยันส่งได้หลังส่งรายงาน '+startPeriod.full+' แล้ว — ระหว่างนี้กรอกและบันทึกร่าง '+selectedPeriod.label+' ได้ตามปกติ'
+            ):
           livePendingItems.length===0?
             React.createElement('span',{className:'submitted-note'},React.createElement(Icon,{name:'check',size:16}),'ส่งรายงานครบทุกรายการแล้ว'):
             incompleteCount>0&&React.createElement('span',{className:'report-submit-hint'},

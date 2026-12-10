@@ -36,4 +36,29 @@ const QIR_SEL_SENT_ZONE_UNITS={
 'การไฟฟ้าส่วนภูมิภาค เขต 2 (ภาคใต้) จังหวัดนครศรีธรรมราช':[0,1],
 'การไฟฟ้าส่วนภูมิภาค เขต 3 (ภาคใต้) จังหวัดยะลา':[]
 };
-Object.assign(window,{QIR_SEL_OPEN_YEAR,QIR_SEL_YEARS,QIR_SEL_SENT_DEPTS,QIR_SEL_SENT_ZONE_UNITS});
+// ผู้บันทึกข้อมูลและวันที่ดำเนินการรายหน่วยงาน — ระบบจริงจะมาจากฐานข้อมูล ในต้นแบบสุ่มแบบคงที่
+// จากชื่อหน่วยงาน+ปี เพื่อให้ค่าเดิมทุกครั้งที่เปิดหน้า (ไม่ใช่สุ่มใหม่ทุก render)
+const QIR_SEL_RECORDERS=[
+'สวิชญา พฤกษหิรัญ','ธงชัย มีนวล','ญาณิศา อุ่นศิริ','ดำรงค์ ศักดิ์สิทธิ์','ปิยวัฒน์ อนุกูลสวัสดิ์',
+'นภัสวรรณ ชื่นบาน','กิตติพงษ์ เรืองรอง','อารยา วงศ์สุวรรณ'
+];
+function qirSelHash(text){
+  let h=0;
+  for(let i=0;i<text.length;i++){h=(h*31+text.charCodeAt(i))>>>0;}
+  return h;
+}
+// รอบคัดเลือกเปิดช่วง ก.ย.-ธ.ค. และตัดรอบ 31 ธ.ค. วันที่จึงต้องตกอยู่ในช่วงนั้นเสมอ
+function qirSelMeta(unit,group,year){
+  const h=qirSelHash(unit+'|'+group+'|'+year);
+  const pad=n=>String(n).padStart(2,'0');
+  const month=9+(h%4);
+  const day=1+((h>>>3)%28);
+  const hour=8+((h>>>7)%10);
+  const minute=(h>>>11)%60;
+  return {
+    recorder:QIR_SEL_RECORDERS[h%QIR_SEL_RECORDERS.length],
+    date:pad(day)+'/'+pad(month)+'/'+year+' '+pad(hour)+':'+pad(minute)
+  };
+}
+
+Object.assign(window,{QIR_SEL_OPEN_YEAR,QIR_SEL_YEARS,QIR_SEL_SENT_DEPTS,QIR_SEL_SENT_ZONE_UNITS,qirSelMeta});

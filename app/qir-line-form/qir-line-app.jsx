@@ -179,7 +179,7 @@ function QirGroupList({qirGroups,setGroupProposal,setGroupProcess,toggleGroupCri
   });
 }
 
-function SelectStep({scopeName,scopeLabel,submissions,selectedIds,setSelectedIds,onNext,onCancel}){
+function SelectStep({scopeName,scopeLabel,submissions,selectedIds,setSelectedIds,onNext,onCancel,onSaveDraft}){
   function toggle(id){setSelectedIds(selectedIds.includes(id)?selectedIds.filter(x=>x!==id):[...selectedIds,id]);}
   return React.createElement(React.Fragment,null,
     React.createElement(SectionCard,{
@@ -192,12 +192,13 @@ function SelectStep({scopeName,scopeLabel,submissions,selectedIds,setSelectedIds
     React.createElement('div',{className:'qlf-actions'},
       React.createElement('span',{className:'qlf-count'},'เลือกแล้ว '+selectedIds.length+' ข้อเสนอ'),
       React.createElement(Button,{variant:'secondary',size:'md',onClick:onCancel},'ยกเลิก'),
+      React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'save-01',size:16}),onClick:onSaveDraft},'บันทึกร่าง'),
       React.createElement(Button,{variant:'primary',size:'md',isDisabled:selectedIds.length===0,trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:onNext},'ถัดไป')
     )
   );
 }
 
-function ConfirmStep({scopeLabel,selectedGroups,selectedCount,qirGroups,groupHandlers,addGroup,onBack,onSave,saveDisabled,saveLabel}){
+function ConfirmStep({scopeLabel,selectedGroups,selectedCount,qirGroups,groupHandlers,addGroup,onBack,onSave,onSaveDraft,saveDisabled}){
   return React.createElement(React.Fragment,null,
     React.createElement('div',{className:'qlf-confirm-sections'},
       React.createElement(SectionCard,{
@@ -218,22 +219,32 @@ function ConfirmStep({scopeLabel,selectedGroups,selectedCount,qirGroups,groupHan
           :React.createElement('div',{className:'qlf-empty'},'ยังไม่ได้เลือกข้อเสนอ QIR ของฝ่ายใด')
       )
     ),
+    // บันทึกร่างได้ตลอด ส่วน "ยืนยันส่งผลคัดเลือก" เป็นขั้นสุดท้าย กดแล้วแก้ไม่ได้อีก
     React.createElement('div',{className:'qlf-actions'},
       React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'chevron-left',size:16}),onClick:onBack},'ย้อนกลับ'),
-      React.createElement(Button,{variant:'primary',size:'md',isDisabled:saveDisabled,leadingIcon:React.createElement(Icon,{name:'check',size:16}),onClick:onSave},saveLabel||'บันทึกผล')
+      React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'save-01',size:16}),onClick:onSaveDraft},'บันทึกร่าง'),
+      React.createElement(Button,{variant:'primary',size:'md',isDisabled:saveDisabled,leadingIcon:React.createElement(Icon,{name:'check',size:16}),onClick:onSave},'ยืนยันส่งผลคัดเลือก')
     )
   );
 }
 
-function ConfirmSaveModal({onCancel,onConfirm,title,text}){
+// การยืนยันส่งเป็นขั้นที่ย้อนกลับไม่ได้ modal จึงต้องบอกให้ครบว่าหลังกดแล้วเกิดอะไรขึ้น
+// ทั้งเรื่องแก้ไขไม่ได้ และเรื่องที่ผลจะไปมีผลในปีถัดไป (ต้องรายงานรายไตรมาสของปีนั้น)
+function ConfirmSubmitModal({onCancel,onConfirm,scopeLabel,year,effectiveYear,selectedCount,ownCount}){
   return React.createElement('div',{className:'qlf-modal-overlay',onClick:onCancel},
     React.createElement('div',{className:'qlf-modal',onClick:e=>e.stopPropagation()},
-      React.createElement('span',{className:'qlf-modal-icon'},React.createElement(Icon,{name:'check-circle',size:26})),
-      React.createElement('h3',{className:'qlf-modal-title'},title||'ยืนยันบันทึกผลการคัดเลือก'),
-      React.createElement('p',{className:'qlf-modal-text'},text||'คุณได้ทำการคัดเลือก QIR ของสายงานประจำปีนี้เรียบร้อยแล้ว ระบบจะบันทึกผลและส่งเข้าสู่การพิจารณาระดับสายงาน — สามารถกลับมาแก้ไขได้ภายหลัง'),
+      React.createElement('span',{className:'qlf-modal-icon qlf-modal-icon--warn'},React.createElement(Icon,{name:'alert-triangle',size:26})),
+      React.createElement('h3',{className:'qlf-modal-title'},'ยืนยันส่งผลคัดเลือก QIR ประจำปี '+year+'?'),
+      React.createElement('p',{className:'qlf-modal-text'},
+        'กำลังส่งข้อเสนอที่คัดเลือกไว้ '+selectedCount+' ข้อเสนอ และ QIR ของ'+scopeLabel+'ที่เพิ่มเอง '+ownCount+' กลุ่ม'
+      ),
+      React.createElement('ul',{className:'qlf-modal-list'},
+        React.createElement('li',null,React.createElement('strong',null,'ยืนยันแล้วจะแก้ไขไม่ได้อีก'),' — หากยังไม่แน่ใจ ให้กด "บันทึกร่าง" ไว้ก่อน แก้ไขได้จนถึงวันตัดรอบ '+window.qlfDeadline(year)),
+        React.createElement('li',null,'ผลการคัดเลือกของปี '+year+' จะ',React.createElement('strong',null,'มีผลในปี '+effectiveYear),' โดยต้องรายงานผล QIR รายไตรมาสของปีนั้น ทั้งระดับสายงานและระดับเขต')
+      ),
       React.createElement('div',{className:'qlf-modal-foot'},
         React.createElement(Button,{variant:'secondary',size:'md',onClick:onCancel},'ยกเลิก'),
-        React.createElement(Button,{variant:'primary',size:'md',onClick:onConfirm},'ยืนยัน')
+        React.createElement(Button,{variant:'primary',size:'md',onClick:onConfirm},'ยืนยันส่งผลคัดเลือก')
       )
     )
   );
@@ -305,7 +316,7 @@ function ViewMode({tab,stored,selectedGroups}){
       ?React.createElement('div',{className:'qlf-confirm-sections'},
           React.createElement(SectionCard,{
             title:'QIR ของสายงาน (เพิ่มโดยผู้คัดเลือก)',
-            hint:'ข้อมูลนี้อยู่ในสถานะส่งคัดเลือกแล้ว — กด "แก้ไข" เพื่อปรับปรุง'},
+            hint:'ข้อมูลนี้ยืนยันส่งคัดเลือกแล้ว จึงแก้ไขไม่ได้'},
             (stored.ownGroups&&stored.ownGroups.length>0)
               ?React.createElement(OwnQirReadOnly,{qirGroups:stored.ownGroups})
               :React.createElement('div',{className:'qlf-empty'},'ไม่มี QIR ของสายงานที่เพิ่มเอง')
@@ -330,14 +341,18 @@ const QLF_SCOPE=QLF_PARAMS.get('scope')==='zone'?'zone':'line';
 const QLF_SCOPE_DEF=(typeof window!=='undefined'&&window.QLF_SCOPES)?window.QLF_SCOPES[QLF_SCOPE]:{label:'สายงาน',name:'',submissions:[]};
 const QLF_OVERVIEW_HREF='/qir-line-overview?scope='+QLF_SCOPE;
 const QLF_STORED=(typeof window!=='undefined'&&window.QLF_STORE)?window.QLF_STORE.get(QLF_YEAR,QLF_SCOPE):null;
-const QLF_WANT_VIEW=QLF_PARAMS.get('mode')==='view'&&!!QLF_STORED;
+// ส่งยืนยันไปแล้ว = ดูได้อย่างเดียวตลอด (ไม่มีปุ่มแก้ไข) ส่วนร่างยังเปิดกรอกต่อได้เสมอ
+// mode=view มาจากการกดดูผลคัดเลือกของหน่วยงานอื่น จึงต้องอ่านอย่างเดียวเสมอ ไม่ว่าจะมีข้อมูลหรือไม่
+const QLF_WANT_VIEW=QLF_PARAMS.get('mode')==='view';
+const QLF_SUBMITTED=QLF_WANT_VIEW||(!!QLF_STORED&&QLF_STORED.status==='submitted');
+const QLF_IS_DRAFT=!!QLF_STORED&&QLF_STORED.status==='draft';
+const QLF_DEADLINE=(typeof window!=='undefined'&&window.qlfDeadline)?window.qlfDeadline(QLF_YEAR):('31 ธ.ค. '+QLF_YEAR);
+const QLF_EFFECTIVE_YEAR=String(Number(QLF_YEAR)+1);
 
 function App(){
-  const [editing,setEditing]=React.useState(false);
-  const viewMode=QLF_WANT_VIEW&&!editing;
-  const isEdit=QLF_WANT_VIEW&&editing;
+  const viewMode=QLF_SUBMITTED;
   const [step,setStep]=React.useState(0);
-  React.useEffect(()=>{window.scrollTo({top:0,behavior:'auto'});},[step,editing]);
+  React.useEffect(()=>{window.scrollTo({top:0,behavior:'auto'});},[step]);
   const [selectedIds,setSelectedIds]=React.useState(()=>QLF_STORED?(QLF_STORED.selectedIds||[]).slice():[]);
   const [qirGroups,setQirGroups]=React.useState(()=>QLF_STORED?JSON.parse(JSON.stringify(QLF_STORED.ownGroups||[])):[]);
   const [confirmOpen,setConfirmOpen]=React.useState(false);
@@ -369,61 +384,78 @@ function App(){
   function handleSave(){setConfirmOpen(true);}
   function confirmSave(){
     setConfirmOpen(false);
-    if(window.QLF_STORE)window.QLF_STORE.save(QLF_YEAR,{selectedIds,ownGroups:qirGroups},isEdit,QLF_SCOPE);
-    setSaveToast(true);
+    if(window.QLF_STORE)window.QLF_STORE.save(QLF_YEAR,{selectedIds,ownGroups:qirGroups},'submitted',QLF_SCOPE);
+    setSaveToast('submitted');
     setTimeout(()=>{window.location.href=QLF_OVERVIEW_HREF;},1500);
   }
-  function cancelWizard(){
-    if(isEdit){setEditing(false);setStep(0);}
-    else window.location.href=QLF_OVERVIEW_HREF;
+  // บันทึกร่างไม่ต้องถามยืนยันและไม่พาออกจากหน้า เพราะยังกลับมาแก้ได้จนถึงวันตัดรอบ
+  function saveDraft(){
+    if(window.QLF_STORE)window.QLF_STORE.save(QLF_YEAR,{selectedIds,ownGroups:qirGroups},'draft',QLF_SCOPE);
+    setSaveToast('draft');
+    setTimeout(()=>setSaveToast(false),2500);
   }
+  function cancelWizard(){window.location.href=QLF_OVERVIEW_HREF;}
   const headText=viewMode
-    ?'รายละเอียดผลการคัดเลือก QIR ของ'+scopeLabel+'ประจำปี '+QLF_YEAR
-    :(isEdit?'แก้ไขผลการคัดเลือก QIR ของ'+scopeLabel+'ประจำปี '+QLF_YEAR:'คัดเลือก QIR ของฝ่ายภายใต้'+scopeLabel+' แล้วสรุปยืนยันผลการคัดเลือก');
+    ?(QLF_STORED?('รายละเอียดผลการคัดเลือก QIR ของ'+scopeLabel+'ประจำปี '+QLF_YEAR+' — ส่งยืนยันแล้ว แก้ไขไม่ได้')
+                :('รายละเอียดผลการคัดเลือก QIR ประจำปี '+QLF_YEAR))
+    :'คัดเลือก QIR ของฝ่ายภายใต้'+scopeLabel+' แล้วสรุปยืนยันผลการคัดเลือก';
   const headerTitle=React.createElement(React.Fragment,null,
     'คัดเลือก QIR '+scopeLabel+' ประจำปี '+qlfCriteriaYear(QLF_YEAR),
-    (viewMode||isEdit)&&React.createElement('span',{style:{marginLeft:'16px'}},React.createElement(Badge,{label:'ส่งคัดเลือกแล้ว',type:'pill-color',color:'success',size:'sm'}))
+    React.createElement('span',{style:{marginLeft:'16px'}},
+      viewMode
+        ?(QLF_STORED?React.createElement(Badge,{label:'ส่งคัดเลือกแล้ว',type:'pill-color',color:'success',size:'sm'})
+                    :React.createElement(Badge,{label:'ดูอย่างเดียว',type:'pill-color',color:'gray',size:'sm'}))
+        :React.createElement(Badge,{label:QLF_IS_DRAFT?'บันทึกร่างไว้':'ยังไม่ส่ง',type:'pill-color',color:QLF_IS_DRAFT?'warning':'gray',size:'sm'})
+    )
   );
   const headerSubtitle=React.createElement(React.Fragment,null,
     React.createElement('p',{style:{margin:0}},headText),
     QLF_STORED&&React.createElement('p',{className:'qlf-head-meta'},
-      'ส่งเมื่อ '+QLF_STORED.submittedAt+(QLF_STORED.lastEditedAt?' · แก้ไขล่าสุด '+QLF_STORED.lastEditedAt:'')
-    )
+      viewMode
+        ?('ส่งเมื่อ '+QLF_STORED.submittedAt)
+        :('บันทึกร่างล่าสุด '+(QLF_STORED.savedAt||'—')+' · ตัดรอบคัดเลือก '+QLF_DEADLINE)
+    ),
+    !QLF_STORED&&!viewMode&&React.createElement('p',{className:'qlf-head-meta'},'ตัดรอบคัดเลือก '+QLF_DEADLINE+' · บันทึกร่างได้ตลอดจนกว่าจะยืนยันส่ง')
   );
-  const headerActions=viewMode&&React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'edit',size:16}),onClick:()=>{setEditing(true);setStep(1);}},'แก้ไข');
+  const headerActions=null;
   return React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
       backHref:QLF_OVERVIEW_HREF,
       avatarText:'สด',
-      breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวม QIR '+scopeLabel,href:QLF_OVERVIEW_HREF},{label:viewMode?'รายละเอียด QIR '+scopeLabel:(isEdit?'แก้ไข QIR '+scopeLabel:'คัดเลือก QIR '+scopeLabel)}],
+      breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวม QIR '+scopeLabel,href:QLF_OVERVIEW_HREF},{label:viewMode?'รายละเอียด QIR '+scopeLabel:'คัดเลือก QIR '+scopeLabel}],
       title:headerTitle,
       actions:headerActions,
       subtitle:headerSubtitle,
       tabs:viewMode?React.createElement(ViewTabs,{active:viewTab,setActive:setViewTab}):null
     }),
     React.createElement('main',{className:'lfcontent'},
-      isEdit&&React.createElement('div',{className:'qlf-edit-banner'},
+      !viewMode&&React.createElement('div',{className:'qlf-edit-banner'},
         React.createElement(Icon,{name:'alert-triangle',size:16}),
-        React.createElement('span',null,'กำลังแก้ไขผลการคัดเลือกที่ส่งแล้ว — เมื่อบันทึก ระบบจะบันทึกวันที่แก้ไขไว้ในประวัติ'),
-        React.createElement(Button,{variant:'tertiary',size:'sm',onClick:()=>{setEditing(false);setStep(0);}},'ยกเลิกการแก้ไข')
+        React.createElement('span',null,'ตัดรอบคัดเลือกวันที่ '+QLF_DEADLINE+' — บันทึกร่างได้ตลอดจนถึงวันนั้น แต่เมื่อกด "ยืนยันส่งผลคัดเลือก" แล้วจะแก้ไขไม่ได้อีก · ผลที่ส่งจะมีผลในปี '+QLF_EFFECTIVE_YEAR+' โดยต้องรายงานผลรายไตรมาสทั้งระดับสายงานและระดับเขต')
       ),
       viewMode
-        ?React.createElement(ViewMode,{tab:viewTab,stored:QLF_STORED,selectedGroups})
+        ?(QLF_STORED
+            ?React.createElement(ViewMode,{tab:viewTab,stored:QLF_STORED,selectedGroups})
+            // ต้นแบบยังไม่ได้ต่อฐานข้อมูลจริง จึงมีผลคัดเลือกเฉพาะหน่วยงานที่ demo ไว้
+            :React.createElement('div',{className:'card qlf-noview'},
+              React.createElement(Icon,{name:'file-search-02',size:26}),
+              React.createElement('h3',null,'ยังไม่มีข้อมูลผลคัดเลือกของรอบปี '+QLF_YEAR+' ในต้นแบบนี้'),
+              React.createElement('p',null,'หน้านี้ให้ทีมพัฒนาเชื่อมข้อมูลผลการคัดเลือก QIR ของหน่วยงานที่เลือกจากฐานข้อมูลจริง — ในต้นแบบมีข้อมูลตัวอย่างเฉพาะรอบปีที่ปิดไปแล้ว (2568 / 2567)'),
+              React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'chevron-left',size:16}),onClick:()=>{window.location.href=QLF_OVERVIEW_HREF;}},'กลับไปหน้าภาพรวม')
+            ))
         :React.createElement('div',{className:'qlf-layout'},
             React.createElement(Stepper,{step,setStep}),
             React.createElement('div',{className:'qlf-main'},
               step===0
-                ?React.createElement(SelectStep,{scopeName:QLF_SCOPE_DEF.name,scopeLabel,submissions:QLF_SCOPE_DEF.submissions,selectedIds,setSelectedIds,onNext:()=>setStep(1),onCancel:cancelWizard})
-                :React.createElement(ConfirmStep,{scopeLabel,selectedGroups,selectedCount:selectedIds.length,qirGroups,groupHandlers,addGroup,onBack:()=>setStep(0),onSave:handleSave,saveDisabled:ownIncomplete,saveLabel:isEdit?'บันทึกการแก้ไข':'บันทึกผล'})
+                ?React.createElement(SelectStep,{scopeName:QLF_SCOPE_DEF.name,scopeLabel,submissions:QLF_SCOPE_DEF.submissions,selectedIds,setSelectedIds,onNext:()=>setStep(1),onCancel:cancelWizard,onSaveDraft:saveDraft})
+                :React.createElement(ConfirmStep,{scopeLabel,selectedGroups,selectedCount:selectedIds.length,qirGroups,groupHandlers,addGroup,onBack:()=>setStep(0),onSave:handleSave,onSaveDraft:saveDraft,saveDisabled:ownIncomplete})
             )
           )
     ),
-    confirmOpen&&React.createElement(ConfirmSaveModal,{onCancel:()=>setConfirmOpen(false),onConfirm:confirmSave,
-      title:isEdit?'ยืนยันบันทึกการแก้ไข':'ยืนยันบันทึกผลการคัดเลือก',
-      text:isEdit
-        ?'ระบบจะบันทึกการแก้ไขผลการคัดเลือก QIR ของ'+scopeLabel+'ประจำปี '+QLF_YEAR+' และบันทึกวันที่แก้ไขไว้ในประวัติการดำเนินการ'
-        :'คุณได้ทำการคัดเลือก QIR ของ'+scopeLabel+'ประจำปีนี้เรียบร้อยแล้ว ระบบจะบันทึกผลและส่งเข้าสู่การพิจารณาระดับ'+scopeLabel+' — สามารถกลับมาแก้ไขได้ภายหลัง'}),
-    saveToast&&React.createElement('div',{className:'ltoast'},React.createElement(Icon,{name:'check-circle',size:16}),isEdit?'บันทึกการแก้ไขเรียบร้อยแล้ว':'บันทึกผลการคัดเลือก QIR เรียบร้อยแล้ว')
+    confirmOpen&&React.createElement(ConfirmSubmitModal,{onCancel:()=>setConfirmOpen(false),onConfirm:confirmSave,
+      scopeLabel,year:QLF_YEAR,effectiveYear:QLF_EFFECTIVE_YEAR,selectedCount:selectedIds.length,ownCount:qirGroups.length}),
+    saveToast&&React.createElement('div',{className:'ltoast'},React.createElement(Icon,{name:'check-circle',size:16}),
+      saveToast==='draft'?'บันทึกร่างเรียบร้อยแล้ว':'ส่งผลการคัดเลือก QIR เรียบร้อยแล้ว')
   );
 }
 
