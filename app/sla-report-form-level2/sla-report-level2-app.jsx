@@ -513,7 +513,13 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
       React.createElement('span',{className:'panel-footer-count'},'รายการที่ '+(pendingIndex+1)+' จาก '+pendingTotal),
       React.createElement('div',{className:'panel-footer-btns'},
         React.createElement(Button,{variant:'secondary',size:'md',isDisabled:pendingIndex===0,leadingIcon:React.createElement(Icon,{name:'chevron-left',size:16}),onClick:onPrev},'ก่อนหน้า'),
-        React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:handleNext},allPendingComplete?'ตรวจทานและส่ง':'ถัดไป')
+        // กรอกครบแล้วไม่มีรายการให้ไปต่อ ปุ่มนี้จึงไม่มีงานให้ทำ — การส่งจริงอยู่ที่แถบล่างสุดของหน้า
+        // เปลี่ยนเป็นข้อความชี้ทางแทนปุ่มตาย จะได้ไม่มีปุ่มที่กดแล้วเงียบ
+        allPendingComplete?
+          React.createElement('span',{className:'panel-footer-done'},
+            React.createElement(Icon,{name:'check-circle',size:15}),
+            'กรอกครบทุกรายการแล้ว — ไปต่อที่แถบด้านล่างของหน้า'):
+          React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:handleNext},'ถัดไป')
       )
     )
   );

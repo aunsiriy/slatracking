@@ -18,11 +18,6 @@ button{font-family:inherit}
 .okpi-value{font-family:var(--pea-font-family-display);font-size:26px;font-weight:700;color:var(--pea-text-primary)}
 .okpi-label{font-size:13px;color:var(--pea-text-tertiary)}
 
-.ofeature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
-.ofeature-card{padding:22px 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.ofeature-icon{width:40px;height:40px;border-radius:10px;background:var(--pea-bg-brand-primary);color:var(--pea-fg-brand-primary);display:flex;align-items:center;justify-content:center}
-.ofeature-title{font-size:16px;font-weight:700}
-.ofeature-desc{font-size:13px;color:var(--pea-text-tertiary);line-height:1.5;flex:1}
 
 .olist-card{padding:20px 22px}
 .olist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
@@ -41,7 +36,7 @@ button{font-family:inherit}
 .olist-row-sla{font-size:14px;font-weight:600;color:var(--pea-text-primary)}
 .olist-row-dept{font-size:12.5px;color:var(--pea-text-tertiary);margin-top:2px}
 
-@media (max-width:900px){.okpi-grid,.ofeature-grid{grid-template-columns:1fr}.olist-row{grid-template-columns:1fr;gap:8px}}
+@media (max-width:900px){.okpi-grid{grid-template-columns:1fr}.olist-row{grid-template-columns:1fr;gap:8px}}
 
 /* หัวตาราง: รอบรายงาน + ตัวกรองรอบเดือน */
 .oslacycle{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--pea-border-tertiary)}
@@ -61,6 +56,8 @@ button{font-family:inherit}
 .oslatable-date{white-space:nowrap}
 .oslatable-action{text-align:right;white-space:nowrap}
 .oslatable-row{cursor:pointer}
+/* แถวที่เปิดรายละเอียดไม่ได้ (role อื่นดูตารางหน่วยงานอื่น) ต้องไม่ทำท่าว่ากดได้ */
+.oslatable-row--static{cursor:default}
 .oslatable-view{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--pea-border-secondary);border-radius:8px;background:#fff;color:var(--pea-text-tertiary);cursor:pointer}
 .oslatable-row:hover .oslatable-view{border-color:var(--pea-border-brand);color:var(--pea-text-brand-secondary)}
 .oslatable-view:hover{background:var(--pea-bg-secondary-hover)}

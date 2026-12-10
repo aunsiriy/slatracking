@@ -1,7 +1,10 @@
 const {Button,Badge}=window.DesignSystem_cbd181;
 
-// กนอ. มีทางเข้า SLA Tracking และแบบฟอร์มรายงานจากหน้าหลักอยู่แล้ว หน้านี้จึงไม่ต้องมีการ์ดทางลัดซ้ำ
-// เหลือแค่ Export Excel ที่ย้ายขึ้นไปอยู่กับปุ่มรายงานผลบนหัวข้อหน้า
+// ทุก role เห็นหน้านี้หน้าตาเดียวกัน — ทางเข้า SLA Tracking และแบบฟอร์มรายงานมีอยู่บน top bar
+// และหน้าหลักของทุก role อยู่แล้ว หน้านี้จึงไม่ต้องมีการ์ดทางลัดซ้ำ เหลือแค่ Export Excel
+// ที่อยู่กับปุ่มรายงานผลบนหัวข้อหน้า
+// ต่างกันจุดเดียว: เฉพาะ กนอ. (admin) เท่านั้นที่กดเข้าไปดูรายละเอียดของหน่วยงานอื่นได้
+// role สายงาน/ฝ่าย/เขต ดูตารางภาพรวมของหน่วยงานอื่นได้อย่างเดียว
 const SO_IS_ADMIN=(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('role')==='admin');
 
 const STATUS_MAP={
@@ -28,24 +31,9 @@ function KpiCards({data,showAll}){
   );
 }
 
-function FeatureCards(){
-  const cards=[
-    {icon:'trending-up',title:'SLA Tracking',desc:'ติดตามสถานะ SLA ระดับหน้างานแบบ Workflow',cta:'ไปที่ SLA Tracking',href:'/sla-status-tracking'},
-    {icon:'file-text',title:'รายงานผล SLA ระดับฝ่าย/เขต/สนง.ใหญ่',desc:'กรอกและส่งผลการดำเนินงาน SLA ประจำรอบ',cta:'ไปที่แบบฟอร์มรายงาน',href:'/sla-report-form'},
-    {icon:'download',title:'ออกรายงาน',desc:'สรุปผล SLA ทุกหน่วยงาน พร้อม Export เป็น Excel',cta:'Export Excel',href:null}
-  ];
-  return React.createElement('div',{className:'ofeature-grid'},
-    cards.map((c,i)=>React.createElement('div',{key:i,className:'card ofeature-card'},
-      React.createElement('span',{className:'ofeature-icon'},React.createElement(Icon,{name:c.icon,size:20})),
-      React.createElement('h3',{className:'ofeature-title'},c.title),
-      React.createElement('p',{className:'ofeature-desc'},c.desc),
-      React.createElement(Button,{variant:'secondary',size:'md',trailingIcon:React.createElement(Icon,{name:c.href?'arrow-right':'download',size:16}),
-        onClick:()=>{if(c.href)window.location.href=c.href;}},c.cta)
-    ))
-  );
-}
-
 function ListSection({data,year,setYear,showAll,setShowAll}){
+  // ดูรายละเอียดรายรายการได้เฉพาะหน่วยงานของตัวเอง — มุมมอง "ดูหน่วยงานอื่น" เปิดรายละเอียดได้เฉพาะ กนอ.
+  const canOpenDetail=SO_IS_ADMIN||!showAll;
   const months=data.months||[];
   const [month,setMonth]=React.useState(months[0]||'all');
   // แต่ละปีมีรอบเดือนของตัวเอง — เปลี่ยนปีแล้วต้องกลับไปที่รอบล่าสุดของปีนั้น
@@ -57,7 +45,8 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
     React.createElement('div',{className:'olist-head'},
       React.createElement('div',{className:'olist-head-title'},
         React.createElement('h3',null,showAll?'รายการ SLA ทุกหน่วยงาน':'รายการ SLA ของหน่วยงานฉัน'),
-        React.createElement('span',{className:'olist-scope-note'},showAll?'แสดงทุกหน่วยงานในองค์กร':window.SLA_OWN_UNIT)
+        React.createElement('span',{className:'olist-scope-note'},
+          showAll?('แสดงทุกหน่วยงานในองค์กร'+(canOpenDetail?'':' · ดูได้อย่างเดียว ไม่สามารถเปิดรายละเอียดของหน่วยงานอื่นได้')):window.SLA_OWN_UNIT)
       ),
       React.createElement('div',{className:'olist-head-actions'},
         React.createElement(Button,{variant:showAll?'secondary':'tertiary',size:'sm',leadingIcon:React.createElement(Icon,{name:showAll?'corner-up-left':'building',size:15}),onClick:()=>setShowAll(v=>!v)},showAll?'กลับไปหน่วยงานของฉัน':'ดูหน่วยงานอื่น')
@@ -79,14 +68,16 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
     React.createElement('div',{className:'oslatable-scroll'},
       React.createElement('table',{className:'oslatable'},
         React.createElement('thead',null,React.createElement('tr',null,
-          ['รหัส','กระบวนการ','ข้อตกลงการให้บริการ (SLA)','หน่วยงานที่รับผิดชอบ','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ',''].map((h,i)=>React.createElement('th',{key:i},h))
+          ['รหัส','กระบวนการ','ข้อตกลงการให้บริการ (SLA)','หน่วยงานที่รับผิดชอบ','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ']
+            .concat(canOpenDetail?['']:[]).map((h,i)=>React.createElement('th',{key:i},h))
         )),
         React.createElement('tbody',null,
           items.map((it,i)=>{
             const st=STATUS_MAP[it.status];
             // ทั้งแถวกดได้ ปุ่มท้ายแถวเป็นแค่ตัวบอกว่ากดดูรายละเอียดได้
             const openDetail=()=>{window.location.href='/sla-report-form';};
-            return React.createElement('tr',{key:i,className:'oslatable-row',onClick:openDetail},
+            return React.createElement('tr',{key:i,className:canOpenDetail?'oslatable-row':'oslatable-row oslatable-row--static',
+              onClick:canOpenDetail?openDetail:undefined},
               React.createElement('td',null,React.createElement('span',{className:'ba-tag'},it.code)),
               React.createElement('td',{className:'oslatable-process'},it.process),
               React.createElement('td',{className:'oslatable-sla'},it.sla),
@@ -94,7 +85,7 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
               React.createElement('td',null,it.recorder),
               React.createElement('td',{className:'oslatable-date'},it.date||'-'),
               React.createElement('td',null,React.createElement(Badge,{label:st.label,type:'pill-color',color:st.color,size:'sm'})),
-              React.createElement('td',{className:'oslatable-action'},
+              canOpenDetail&&React.createElement('td',{className:'oslatable-action'},
                 React.createElement('button',{type:'button',className:'oslatable-view',title:'ดูรายละเอียด','aria-label':'ดูรายละเอียด',
                   onClick:e=>{e.stopPropagation();openDetail();}},
                   React.createElement(Icon,{name:'file-search-02',size:16})
@@ -120,13 +111,12 @@ function App(){
       title:'ภาพรวมการรายงานผล SLA',
       subtitle:'สรุปผลการดำเนินงาน SLA ของหน่วยงานคุณ กดดูหน่วยงานอื่นเพื่อดูภาพรวมทั้งองค์กร',
       actions:React.createElement(React.Fragment,null,
-        SO_IS_ADMIN&&React.createElement(Button,{variant:'secondary',size:'md',trailingIcon:React.createElement(Icon,{name:'download',size:16})},'Export Excel'),
+        React.createElement(Button,{variant:'secondary',size:'md',trailingIcon:React.createElement(Icon,{name:'download',size:16})},'Export Excel'),
         React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'file-text',size:16}),onClick:()=>{window.location.href='/sla-report-form';}},'รายงานผล SLA')
       )
     }),
     React.createElement('main',{className:'ocontent'},
       React.createElement(KpiCards,{data,showAll}),
-      !SO_IS_ADMIN&&React.createElement(FeatureCards),
       React.createElement(ListSection,{data,year,setYear,showAll,setShowAll})
     )
   );

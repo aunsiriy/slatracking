@@ -151,6 +151,8 @@ button{font-family:inherit}
 .panel-footer-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--pea-border-tertiary)}
 .panel-footer-count{font-size:12.5px;color:var(--pea-text-tertiary);font-weight:600}
 .panel-footer-btns{display:flex;align-items:center;gap:10px}
+/* ข้อความแทนปุ่ม "ถัดไป" เมื่อกรอกครบแล้ว — ชี้ไปที่แถบยืนยันส่งด้านล่าง */
+.panel-footer-done{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--pea-fg-success-primary)}
 
 .history-table-wrap{overflow-x:auto;padding:4px 22px 22px}
 .history-table{width:100%;border-collapse:collapse;font-size:12.5px}
