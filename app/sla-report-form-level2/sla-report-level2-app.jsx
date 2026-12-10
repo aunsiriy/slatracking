@@ -22,7 +22,7 @@ const SLA_FORM_GUIDE=[
 {part:'สัญลักษณ์',title:'สีของการ์ดรอบรายงาน = เรื่องเวลาและผลลัพธ์',desc:'เขียว/แดง ใช้กับผล SLA ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น (เขียว = ผ่านครบทุกรายการ, แดง = มีรายการไม่ผ่าน) ส่วนเดือนที่ยังไม่ได้ยืนยันส่งจะแสดงความคืบหน้าการกรอกเป็น "กรอกแล้ว x/y" โดยขอบสีชมพูคือยังอยู่ในกำหนด สีส้มคือเลยกำหนดส่งแล้ว (ยังกรอกและส่งต่อได้ ระบบจะบันทึกว่าส่งล่าช้า) และเส้นประคือยังไม่ถึงรอบ บรรทัดล่างสุดของทุกการ์ดบอกวันที่เสมอ เช่น "ส่งภายใน 20 ก.ค." หรือ "เปิด 1 ก.ย."'},
 {part:'สัญลักษณ์',title:'ไอคอนแม่กุญแจ = ยังยืนยันส่งไม่ได้',desc:'ระบบให้ส่งรายงานไล่ตามลำดับเดือน เดือนที่ขึ้นแม่กุญแจ ("ส่งหลัง มิ.ย.") คือเดือนที่ยังยืนยันส่งไม่ได้จนกว่าเดือนที่ค้างอยู่ก่อนหน้าจะส่งครบ แต่ยังเปิดเข้าไปกรอกและกดบันทึกร่างได้ตามปกติ พอส่งเดือนที่ค้างเสร็จ เดือนถัดไปจะปลดล็อกให้ยืนยันส่งได้ทันที ป้าย "เริ่มที่นี่" บนแถบเดือนคือเดือนแรกที่ต้องลงมือทำ ซึ่งอาจไม่ใช่เดือนปัจจุบันตามปฏิทินถ้ามีรายงานค้างส่ง'},
 {part:'หมายเหตุ',title:'รายการที่รายงานในระดับกอง',desc:'หน้านี้รายงานผล SLA รายเดือนลงถึงระดับงานย่อย (Level 2 Jobs) เช่น S1.3.1, S1.3.2 ซึ่งเป็นงานภายใต้กระบวนการ (Level 1) ของฝ่าย — ระดับกองไม่มีรายงานผลตัวชี้วัดกระบวนการรายไตรมาส'},
-{part:'หมายเหตุ',title:'แก้ไขรายการที่ยืนยันแล้วได้',desc:'รายการที่ "รายงานแล้ว" สามารถกด "แก้ไขข้อมูล" เพื่อปรับผลการดำเนินงาน รายละเอียด หรือแนวทางแก้ไขได้ภายหลัง แต่จะแก้ไขได้เฉพาะผู้ที่มีรายชื่อเป็นผู้มีสิทธิ์กรอกของรายการนั้นเท่านั้น ทุกครั้งที่แก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข" ของรายการนั้น'}
+{part:'หมายเหตุ',title:'แก้ไขรายการที่ยืนยันแล้วได้',desc:'รายการที่ "รายงานแล้ว" สามารถกด "แก้ไขข้อมูล" เพื่อปรับผลการดำเนินงาน รายละเอียด หรือแนวทางแก้ไขได้ภายหลัง แต่จะแก้ไขได้เฉพาะผู้ที่มีรายชื่อเป็นผู้มีสิทธิ์กรอกของรายการนั้น และผู้ที่กดยืนยันส่งรายการนั้นด้วยตัวเอง ทุกครั้งที่แก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข" ของรายการนั้น'}
 ];
 
 function FormGuideModal({onClose}){
@@ -363,6 +363,57 @@ function HistoryLogModal({item,onClose}){
   );
 }
 
+const SLA_OVERVIEW_HREF='/sla-overview?role=admin';
+
+// กันพลาด: การยืนยันส่งเป็นการปิดรอบทั้งเดือนในครั้งเดียว จึงต้องถามก่อนเสมอ และบอกให้ชัดว่า
+// ถ้ายังไม่พร้อมส่งก็ยัง "บันทึกร่าง" ได้จนถึงกำหนดส่ง
+function SubmitConfirmModal({period,count,onCancel,onConfirm}){
+  return React.createElement('div',{className:'rsm-overlay',onClick:onCancel},
+    React.createElement('div',{className:'rsm-card',onClick:e=>e.stopPropagation()},
+      React.createElement('span',{className:'rsm-icon rsm-icon--warn'},React.createElement(Icon,{name:'alert-triangle',size:26})),
+      React.createElement('h3',{className:'rsm-title'},'ยืนยันส่งรายงาน '+period.full+'?'),
+      React.createElement('p',{className:'rsm-text'},'กำลังส่งผลการดำเนินงาน '+count+' รายการของรอบ '+period.full+' ให้ฝ่ายต้นสังกัดในครั้งเดียว'),
+      React.createElement('ul',{className:'rsm-list'},
+        React.createElement('li',null,React.createElement('strong',null,'ยืนยันแล้วจะกลับมาแก้ไขเองไม่ได้'),' — รอบนี้จะถูกปิดรับการกรอกทันที เหลือเพียงคุณซึ่งเป็นผู้ยืนยันส่ง และผู้มีสิทธิ์กรอกคนอื่นของรายการนั้น ที่ยังแก้ไขได้ โดยทุกการแก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข"'),
+        React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อน กรอกและบันทึกร่างได้ตลอดจนถึงกำหนดส่ง '+period.due+' 2569')
+      ),
+      React.createElement('div',{className:'rsm-foot'},
+        React.createElement(Button,{variant:'secondary',size:'md',onClick:onCancel},'ยกเลิก'),
+        React.createElement(Button,{variant:'primary',size:'md',onClick:onConfirm},'ยืนยันส่งทั้งหมด')
+      )
+    )
+  );
+}
+
+// หลังส่งสำเร็จต้องมีคำยืนยันให้เห็นก่อนเสมอ แล้วค่อยพากลับไปหน้าภาพรวม
+// ถ้ายังมีเดือนค้างส่งอยู่ จะไม่พาออกจากหน้าเอง เพราะงานยังไม่จบ ให้เลือกเองว่าจะไปต่อหรือออก
+function SubmitDoneModal({period,count,next,countdown,onGoNext,onGoOverview,onStay}){
+  // คลิกนอกกล่องเพื่อปิดได้ (และยกเลิกการนับถอยหลัง) เผื่ออยากอยู่ดูผลรอบนี้ต่อ
+  return React.createElement('div',{className:'rsm-overlay',onClick:onStay},
+    React.createElement('div',{className:'rsm-card',onClick:e=>e.stopPropagation()},
+      React.createElement('span',{className:'rsm-icon rsm-icon--ok'},React.createElement(Icon,{name:'check-circle',size:26})),
+      React.createElement('h3',{className:'rsm-title'},'ส่งรายงาน '+period.full+' เรียบร้อยแล้ว'),
+      React.createElement('p',{className:'rsm-text'},'บันทึกผลการดำเนินงาน '+count+' รายการ พร้อมผู้ยืนยันและวันเวลาที่ส่งเรียบร้อยแล้ว'),
+      next?
+        React.createElement(React.Fragment,null,
+          React.createElement('p',{className:'rsm-note'},React.createElement(Icon,{name:'alert-circle',size:15}),
+            'ยังมีรายงานค้างส่งรอบ '+next.full+' อยู่ — ตอนนี้ปลดล็อกให้ยืนยันส่งได้แล้ว'),
+          React.createElement('div',{className:'rsm-foot'},
+            React.createElement(Button,{variant:'secondary',size:'md',onClick:onGoOverview},'ไปที่ภาพรวม SLA'),
+            React.createElement(Button,{variant:'primary',size:'md',onClick:onGoNext},'ไปที่ '+next.label+' 2569')
+          )
+        ):
+        React.createElement(React.Fragment,null,
+          React.createElement('div',{className:'rsm-foot'},
+            React.createElement(Button,{variant:'secondary',size:'md',onClick:onStay},'อยู่หน้านี้ต่อ'),
+            React.createElement(Button,{variant:'primary',size:'md',onClick:onGoOverview},'ไปที่ภาพรวม SLA')
+          ),
+          React.createElement('p',{className:'rsm-redirect'},'กำลังพากลับไปหน้าภาพรวมรายงาน SLA ใน '+countdown+' วินาที')
+        )
+    )
+  );
+}
+
 function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPendingComplete,onPrev,onNext,isHistorical,isLocked}){
   const isSubmitted=item.status==='submitted';
   const status=computeStatus(item.result,item.target);
@@ -580,17 +631,36 @@ function App(){
   function updateItem(next){
     setEditableByPeriod(prev=>({...prev,[selectedPeriodKey]:(prev[selectedPeriodKey]||[]).map(i=>i.id===next.id?next:i)}));
   }
-  function submitAll(){
+  const [confirmOpen,setConfirmOpen]=React.useState(false);
+  const [doneInfo,setDoneInfo]=React.useState(null);
+  const [redirectIn,setRedirectIn]=React.useState(5);
+  function confirmSubmitAll(){
     const editorId=window.CURRENT_USER&&window.CURRENT_USER.employeeId;
     const now=new Date().toISOString();
+    // คิดเดือนค้างที่เหลือจากสถานะก่อนเขียน เพราะ state ยังไม่อัปเดตในจังหวะนี้
+    const remaining=backlog.filter(pr=>pr.key!==selectedPeriodKey);
+    const count=livePendingItems.length;
     setEditableByPeriod(prev=>({...prev,[selectedPeriodKey]:(prev[selectedPeriodKey]||[]).map(i=>{
       if(i.status==='submitted')return i;
       const entries=buildLogEntries({result:'',detail:'',improvement:''},{result:i.result,detail:i.detail,improvement:i.improvement},editorId,now);
-      return {...i,status:'submitted',preparer:editorId,
+      // คนที่กดยืนยันส่งต้องได้สิทธิ์แก้รายการนั้นเสมอ ไม่งั้นจะกรอกเองแต่กลับมาแก้ของตัวเองไม่ได้
+      const authorized=(i.authorizedPreparers||[]).includes(editorId)?
+        (i.authorizedPreparers||[]):[...(i.authorizedPreparers||[]),editorId];
+      return {...i,status:'submitted',preparer:editorId,authorizedPreparers:authorized,
         first_confirmed_at:i.first_confirmed_at||now,
         historyLog:[...(i.historyLog||[]),...entries]};
     })}));
+    setConfirmOpen(false);
+    setRedirectIn(5);
+    setDoneInfo({period:selectedPeriod,count,next:remaining[0]||null});
   }
+  // นับถอยหลังพากลับไปหน้าภาพรวมเฉพาะตอนไม่มีเดือนค้างแล้ว กดปุ่มไปเองหรือกด "อยู่หน้านี้ต่อ" ได้ตลอด
+  React.useEffect(()=>{
+    if(!doneInfo||doneInfo.next)return undefined;
+    if(redirectIn<=0){window.location.href=SLA_OVERVIEW_HREF;return undefined;}
+    const t=setTimeout(()=>setRedirectIn(n=>n-1),1000);
+    return ()=>clearTimeout(t);
+  },[doneInfo,redirectIn]);
   // Re-checked here, not just by hiding the "แก้ไขข้อมูล" button — this is the function
   // every edit actually goes through, so an unauthorized employee id can never get a write
   // applied even if something else on the page tried to call it directly.
@@ -738,11 +808,18 @@ function App(){
         ),
         React.createElement('div',{className:'report-submit-right'},
           React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'save-01',size:16}),onClick:saveDraft},'บันทึกร่าง'),
-          React.createElement(Button,{variant:'primary',size:'md',isDisabled:!canSubmitAll,trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:submitAll},'ยืนยันส่งทั้งหมด')
+          React.createElement(Button,{variant:'primary',size:'md',isDisabled:!canSubmitAll,trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:()=>setConfirmOpen(true)},'ยืนยันส่งทั้งหมด')
         )
       ),
     guideOpen&&React.createElement(FormGuideModal,{onClose:()=>setGuideOpen(false)}),
-    historyOpen&&activeItem&&React.createElement(HistoryModal,{item:activeItem,onClose:()=>setHistoryOpen(false)})
+    historyOpen&&activeItem&&React.createElement(HistoryModal,{item:activeItem,onClose:()=>setHistoryOpen(false)}),
+    confirmOpen&&React.createElement(SubmitConfirmModal,{period:selectedPeriod,count:livePendingItems.length,
+      onCancel:()=>setConfirmOpen(false),onConfirm:confirmSubmitAll}),
+    doneInfo&&React.createElement(SubmitDoneModal,{period:doneInfo.period,count:doneInfo.count,next:doneInfo.next,
+      countdown:redirectIn,
+      onGoNext:()=>{const k=doneInfo.next.key;setDoneInfo(null);selectPeriod(k);},
+      onGoOverview:()=>{window.location.href=SLA_OVERVIEW_HREF;},
+      onStay:()=>setDoneInfo(null)})
   );
 }
 
