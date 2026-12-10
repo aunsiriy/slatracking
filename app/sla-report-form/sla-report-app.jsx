@@ -580,7 +580,10 @@ function App(){
       const h=(it.history||[])[idx];
       if(!h)return null;
       return {...it,status:'submitted',result:h.reported?String(h.result):'',target:h.target,
-        detail:h.reported?h.detail:'',improvement:'',first_confirmed_at:h.reported?h.confirmedAt:null};
+        detail:h.reported?h.detail:'',improvement:h.reported?(h.improvement||''):'',
+        preparer:h.reported?(window.SLA_REPORT_RECORDER_ID||it.preparer):'',
+        historyLog:h.reported?(h.editLog||[]):[],
+        first_confirmed_at:h.reported?h.confirmedAt:null};
     }).filter(Boolean);
   }
 

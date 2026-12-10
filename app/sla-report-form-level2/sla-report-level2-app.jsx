@@ -438,7 +438,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
             isHistorical?null:(editable?
               React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'edit',size:16}),onClick:()=>setIsEditing(true)},'แก้ไขข้อมูล'):
               React.createElement('span',{className:'panel-no-edit-note'},React.createElement(Icon,{name:'lock-01',size:13}),'คุณไม่มีสิทธิ์แก้ไขรายการนี้')),
-            React.createElement('button',{type:'button',className:'panel-log-link',onClick:()=>setLogOpen(true)},React.createElement(Icon,{name:'clock',size:14}),'ประวัติการแก้ไข')
+            React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'clock',size:16}),onClick:()=>setLogOpen(true)},'ประวัติการแก้ไข')
           )
         ),
       logOpen&&React.createElement(HistoryLogModal,{item,onClose:()=>setLogOpen(false)})
@@ -519,7 +519,10 @@ function App(){
       const h=(it.history||[])[idx];
       if(!h)return null;
       return {...it,status:'submitted',result:h.reported?String(h.result):'',target:h.target,
-        detail:h.reported?h.detail:'',improvement:''};
+        detail:h.reported?h.detail:'',improvement:h.reported?(h.improvement||''):'',
+        preparer:h.reported?(window.SLA_REPORT_L2_RECORDER_ID||it.preparer):'',
+        historyLog:h.reported?(h.editLog||[]):[],
+        first_confirmed_at:h.reported?h.confirmedAt:null};
     }).filter(Boolean);
   }
 
