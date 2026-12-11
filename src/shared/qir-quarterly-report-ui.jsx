@@ -38,10 +38,10 @@ function QqOverview({processes,quarters,onOpenCell}){
       React.createElement('span',{className:'qq-ov-head-name'},'กระบวนการ / ข้อเสนอ QIR'),
       quarters.map(q=>React.createElement('span',{key:q.key,className:'qq-ov-head-q'},q.label,q.isCurrent&&React.createElement('span',{className:'qq-ov-head-current'},'ปัจจุบัน')))
     ),
-    processes.length===0?React.createElement('div',{className:'qq-empty'},'สายงานยังไม่มี QIR ที่คัดเลือกไว้สำหรับปีนี้'):
+    processes.length===0?React.createElement('div',{className:'qq-empty'},'ยังไม่มี QIR ที่คัดเลือกไว้สำหรับปีนี้'):
     processes.map(p=>React.createElement('div',{key:p.key,className:'qq-ov-row'},
       React.createElement('div',{className:'qq-ov-info'},
-        React.createElement('span',{className:'qq-ov-group'},p.isOwn?window.QLF_LINE_NAME:p.group),
+        React.createElement('span',{className:'qq-ov-group'},p.group),
         React.createElement('div',{className:'qq-ov-title'},p.title),
         React.createElement('div',{className:'qq-ov-process'},window.qlfProcessLabel(p.processKey))
       ),
@@ -57,20 +57,105 @@ function QqFieldStatic({label,value,boxed}){
   );
 }
 
+// ช่อง "ไตรมาสนี้ (%)" กรอกเองได้ทุกไตรมาส — เดิมไตรมาสที่ไตรมาสก่อนถึง 100% แล้วจะถูกล็อก
+// ค่าไว้ที่ 100% แก้ไม่ได้ ซึ่งทำให้กรอกความคืบหน้าจริงของไตรมาสนั้นไม่ได้
 function QqActivityRow({activity,draftValue,onChange,error,quarterIndex,readOnly}){
-  const locked=window.qqIsLocked(activity,quarterIndex);
   const prev=quarterIndex>0?window.qqValueAt(activity,quarterIndex-1):null;
-  const displayValue=locked?100:(Number(draftValue)||0);
+  const displayValue=Number(draftValue)||0;
   return React.createElement('tr',null,
     React.createElement('td',null,activity.name),
     React.createElement('td',{className:'qq-weight-cell'},activity.weight),
     React.createElement('td',{className:'qq-weight-cell'},prev===null?'-':prev+'%'),
     React.createElement('td',{className:'qq-value-cell'},
-      locked?React.createElement('span',{className:'qq-locked'},React.createElement(Icon,{name:'lock-01',size:13}),'100%'):
       readOnly?React.createElement('span',{className:'qq-readonly-value'},(draftValue===null||draftValue===undefined||draftValue==='')?'-':draftValue+'%'):
         React.createElement(InputField,{fieldType:'default',size:'sm',type:'text',value:draftValue===null||draftValue===undefined?'':String(draftValue),placeholder:'0-100',onChange:v=>onChange(v.replace(/[^0-9]/g,'')),error})
     ),
     React.createElement('td',{className:'qq-weight-cell'},(activity.weight*displayValue/100).toFixed(2))
+  );
+}
+
+// --- ประวัติการแก้ไขของแต่ละ (กระบวนการ, ไตรมาส) ---
+// เก็บเป็นรายการต่อการกดบันทึกหนึ่งครั้ง: ใคร ทำอะไร เมื่อไหร่ และเปลี่ยนค่าอะไรจากอะไรเป็นอะไร
+// เทียบค่าเก่ากับค่าใหม่ตอนกดบันทึก จึงได้เฉพาะช่องที่เปลี่ยนจริง ไม่ใช่ทุกช่องในฟอร์ม
+function qqTrim(v){return String(v===null||v===undefined?'':v).trim();}
+function qqShort(v){const t=qqTrim(v);return t.length>70?t.slice(0,70)+'…':t;}
+function qqDiffChanges(process,prev,next,isQ4){
+  const changes=[];
+  const prevValues=(prev&&prev.values)||{};
+  process.activities.forEach(a=>{
+    const from=qqTrim(prevValues[a.id]),to=qqTrim(next.values[a.id]);
+    if(from!==to)changes.push({label:a.name,from:from===''?'':from+'%',to:to===''?'':to+'%'});
+  });
+  if(qqTrim(prev&&prev.narrative)!==qqTrim(next.narrative))
+    changes.push({label:'รายละเอียดผลการดำเนินงาน',from:qqShort(prev&&prev.narrative),to:qqShort(next.narrative)});
+  if(isQ4){
+    const pe=(prev&&prev.effectiveness)||{},ne=next.effectiveness||{};
+    [['before','ก่อนปรับปรุง'],['after','หลังปรับปรุง'],['gain','เพิ่มผลผลิต (ร้อยละ)']].forEach(([k,label])=>{
+      if(qqTrim(pe[k])!==qqTrim(ne[k]))changes.push({label,from:qqShort(pe[k]),to:qqShort(ne[k])});
+    });
+  }
+  return changes;
+}
+
+function QqHistoryList({entries}){
+  const rows=[...(entries||[])].reverse();
+  if(rows.length===0)return React.createElement('div',{className:'card qq-hist-card'},
+    React.createElement('div',{className:'qq-hist-empty'},
+      React.createElement(Icon,{name:'clock',size:22}),
+      React.createElement('span',{className:'qq-hist-empty-title'},'ยังไม่มีประวัติการแก้ไขของไตรมาสนี้'),
+      React.createElement('span',{className:'qq-hist-empty-sub'},'ทุกครั้งที่กดบันทึกร่างหรือยืนยันการรายงาน ระบบจะบันทึกไว้ที่นี่ว่าใครแก้อะไรเมื่อไหร่')
+    ));
+  return React.createElement('div',{className:'card qq-hist-card'},
+    React.createElement('div',{className:'qq-hist-list'},
+      rows.map((h,i)=>React.createElement('div',{key:i,className:'qq-hist-item'},
+        React.createElement('div',{className:'qq-hist-item-head'},
+          React.createElement('span',{className:'qq-hist-action'},h.action),
+          React.createElement('span',{className:'qq-hist-time'},h.at||'-')
+        ),
+        React.createElement('div',{className:'qq-hist-by'},'โดย '+(h.by||'-')),
+        (h.changes||[]).length>0&&React.createElement('div',{className:'qq-hist-changes'},
+          h.changes.map((c,j)=>React.createElement('div',{key:j,className:'qq-hist-change'},
+            React.createElement('span',{className:'qq-hist-field'},c.label),
+            React.createElement('span',{className:'qq-hist-old'},c.from||'(ว่าง)'),
+            React.createElement(Icon,{name:'arrow-right',size:12}),
+            React.createElement('span',{className:'qq-hist-new'},c.to||'(ว่าง)')
+          ))
+        )
+      ))
+    )
+  );
+}
+
+// แท็บบนสุดของโมดัล — แยก "กรอก/ดูผลรายงาน" ออกจาก "ประวัติการแก้ไข" ของไตรมาสนั้น
+function QqModalTabs({view,setView,historyCount}){
+  return React.createElement('div',{className:'qq-modal-tabs'},
+    React.createElement('button',{type:'button',className:'qq-modal-tab'+(view==='form'?' is-active':''),onClick:()=>setView('form')},
+      React.createElement(Icon,{name:'file-text',size:15}),'รายงานผลไตรมาสนี้'),
+    React.createElement('button',{type:'button',className:'qq-modal-tab'+(view==='hist'?' is-active':''),onClick:()=>setView('hist')},
+      React.createElement(Icon,{name:'clock',size:15}),'ประวัติการแก้ไข',
+      React.createElement('span',{className:'qq-modal-tab-count'},historyCount))
+  );
+}
+
+// ถามยืนยันก่อน เพราะการกดยืนยันคือการปิดรายงานของไตรมาสนั้นและนับเป็น "ส่งรายงานแล้ว" ทันที
+// (ยังแก้ไขภายหลังได้ แต่ทุกการแก้จะถูกบันทึกไว้ในแท็บประวัติการแก้ไข จึงบอกไว้ให้ชัด)
+function QqConfirmModal({process,quarter,total,onCancel,onConfirm}){
+  return React.createElement('div',{className:'qqc-overlay',onClick:onCancel},
+    React.createElement('div',{className:'qqc-card',onClick:e=>e.stopPropagation()},
+      React.createElement('span',{className:'qqc-icon'},React.createElement(Icon,{name:'check-circle',size:26})),
+      React.createElement('h3',{className:'qqc-title'},'ยืนยันการรายงาน QIR ไตรมาสนี้?'),
+      React.createElement('p',{className:'qqc-text'},
+        quarter.label+' ('+quarter.range+') · '+process.title+' · ความคืบหน้ารวม '+total+'%'),
+      React.createElement('ul',{className:'qqc-list'},
+        React.createElement('li',null,'ยืนยันแล้วไตรมาสนี้จะขึ้นเป็น ',React.createElement('strong',null,'"ส่งรายงานแล้ว"'),' ทันที และส่งต่อให้ '+window.QIR_QUARTERLY_APPROVER.name+' รับรอง'),
+        React.createElement('li',null,'ยังกลับมาแก้ไขได้ภายหลัง โดยทุกการแก้ไขจะถูกบันทึกไว้ในแท็บ ',React.createElement('strong',null,'"ประวัติการแก้ไข"'),' ว่าใครแก้อะไรเมื่อไหร่'),
+        React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อนได้')
+      ),
+      React.createElement('div',{className:'qqc-foot'},
+        React.createElement(Button,{variant:'secondary',size:'md',onClick:onCancel},'ยกเลิก'),
+        React.createElement(Button,{variant:'primary',size:'md',onClick:onConfirm},'ยืนยันการรายงาน')
+      )
+    )
   );
 }
 
@@ -81,28 +166,25 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
   const [values,setValues]=React.useState(()=>{
     const init={};
     process.activities.forEach(a=>{
-      const locked=window.qqIsLocked(a,quarter.index);
-      init[a.id]=existing?existing.values[a.id]:(locked?100:'');
+      // ยังไม่เคยกรอกไตรมาสนี้ → ตั้งต้นด้วยค่าสะสมของไตรมาสก่อน แล้วแก้เป็นค่าจริงได้
+      const prev=quarter.index>0?window.qqValueAt(a,quarter.index-1):null;
+      init[a.id]=existing?existing.values[a.id]:(prev===null?'':prev);
     });
     return init;
   });
   const [narrative,setNarrative]=React.useState(existing?existing.narrative:'');
   const [eff,setEff]=React.useState(existing&&existing.effectiveness?existing.effectiveness:{before:'',after:'',gain:''});
   const [errors,setErrors]=React.useState({});
+  const [view,setView]=React.useState('form');
+  const [confirmOpen,setConfirmOpen]=React.useState(false);
   const isQ4=quarter.key==='q4';
   const submitted=existing&&existing.status==='submitted';
 
   function setVal(id,v){setValues(s=>({...s,[id]:v}));}
-  function total(){return Math.round(process.activities.reduce((s,a)=>{
-    const locked=window.qqIsLocked(a,quarter.index);
-    const v=locked?100:Number(values[a.id]||0);
-    return s+a.weight*v/100;
-  },0));}
+  function total(){return Math.round(process.activities.reduce((s,a)=>s+a.weight*Number(values[a.id]||0)/100,0));}
   function validate(){
     const errs={};
     process.activities.forEach(a=>{
-      const locked=window.qqIsLocked(a,quarter.index);
-      if(locked)return;
       const v=values[a.id];
       const prev=window.qqValueAt(a,quarter.index-1);
       if(v===''||v===null||v===undefined||isNaN(Number(v)))errs[a.id]='กรอกตัวเลข 0-100';
@@ -113,14 +195,27 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
     if(isQ4&&(!eff.before.trim()||!eff.after.trim()||eff.gain===''))errs.eff='กรุณากรอกข้อมูลประสิทธิผลให้ครบ (เฉพาะไตรมาส 4)';
     return errs;
   }
+  function askSubmit(){
+    const errs=validate();
+    if(Object.keys(errs).length>0){setErrors(errs);return;}
+    setErrors({});
+    setConfirmOpen(true);
+  }
   function save(status){
     const errs=status==='submitted'?validate():{};
     if(Object.keys(errs).length>0){setErrors(errs);return;}
     setErrors({});
+    const by=window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-';
+    const at=window.qqNow();
+    const next={values,narrative,effectiveness:isQ4?eff:null};
+    const changes=qqDiffChanges(process,existing,next,isQ4);
+    const entry={action:status==='submitted'?'ยืนยันการรายงาน':'บันทึกร่าง',by,at,changes};
+    // บันทึกร่างซ้ำ ๆ โดยไม่ได้แก้อะไรเลย ไม่ต้องเพิ่มบรรทัดใหม่ให้ประวัติรก
+    const keep=(existing&&existing.history)||[];
+    const history=(changes.length===0&&status!=='submitted')?keep:keep.concat([entry]);
     const record={
       status,values,narrative,effectiveness:isQ4?eff:null,
-      reportedBy:window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-',
-      reportedAt:window.qqNow(),
+      reportedBy:by,reportedAt:at,history,
       // ไม่มีขั้นตอนรับรอง — เก็บชื่อผู้อนุมัติของหน่วยงานไว้แสดงและส่งออกเท่านั้น
       approvedBy:window.QIR_QUARTERLY_APPROVER.name,approvedAt:existing?existing.approvedAt:null
     };
@@ -128,11 +223,19 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
     onSaved(status);
   }
 
+  const history=(existing&&existing.history)||[];
   return React.createElement(React.Fragment,null,
+    React.createElement(QqModalTabs,{view,setView,historyCount:history.length}),
+    view==='hist'?React.createElement(React.Fragment,null,
+      React.createElement(QqHistoryList,{entries:history}),
+      React.createElement('div',{className:'qq-form-actions'},
+        React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:()=>setView('form')},'กลับไปหน้ารายงานผล')
+      )
+    ):React.createElement(React.Fragment,null,
     React.createElement('div',{className:'card qq-form-card'},
       React.createElement('div',{className:'qq-form-head'},
         React.createElement('div',null,
-          React.createElement('span',{className:'ba-tag'},process.isOwn?window.QLF_LINE_NAME:process.group),
+          React.createElement('span',{className:'ba-tag'},process.group),
           React.createElement('h2',{className:'qq-form-title'},process.title)
         ),
         submitted&&React.createElement(Badge,{label:'ส่งรายงานแล้ว',type:'pill-color',color:'success',size:'sm'})
@@ -164,17 +267,21 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
           React.createElement(QqFieldStatic,{label:'หลังปรับปรุง',value:eff.after}),
           React.createElement(QqFieldStatic,{label:'เพิ่มผลผลิต (ร้อยละ)',value:eff.gain&&eff.gain+'%'})
         ):React.createElement('div',{className:'qq-eff-grid'},
-          React.createElement(InputField,{fieldType:'default',label:'ก่อนปรับปรุง',size:'sm',value:eff.before,onChange:v=>setEff(s=>({...s,before:v}))}),
-          React.createElement(InputField,{fieldType:'default',label:'หลังปรับปรุง',size:'sm',value:eff.after,onChange:v=>setEff(s=>({...s,after:v}))}),
-          React.createElement(InputField,{fieldType:'default',label:'เพิ่มผลผลิต (ร้อยละ)',size:'sm',type:'text',value:eff.gain,onChange:v=>setEff(s=>({...s,gain:v.replace(/[^0-9.]/g,'')}))})
+          React.createElement(InputField,{fieldType:'default',label:'ก่อนปรับปรุง',size:'sm',placeholder:'เช่น ใช้เวลา 5 วันทำการ',value:eff.before,onChange:v=>setEff(s=>({...s,before:v}))}),
+          React.createElement(InputField,{fieldType:'default',label:'หลังปรับปรุง',size:'sm',placeholder:'เช่น เหลือ 2 วันทำการ',value:eff.after,onChange:v=>setEff(s=>({...s,after:v}))}),
+          React.createElement(InputField,{fieldType:'default',label:'เพิ่มผลผลิต (ร้อยละ)',size:'sm',type:'text',placeholder:'กรอกตัวเลขร้อยละ เช่น 60',value:eff.gain,onChange:v=>setEff(s=>({...s,gain:v.replace(/[^0-9.]/g,'')}))})
         ),
         !readOnly&&errors.eff&&React.createElement('div',{className:'qq-eff-error'},errors.eff)
       ),
       React.createElement('div',{className:'qq-people-grid'},
         React.createElement('div',{className:'qq-people-card'},
           React.createElement('span',{className:'report-field-label'},React.createElement(Icon,{name:'edit',size:13}),'ผู้สรุป/รายงานผล'),
-          React.createElement('div',{className:'qq-people-name'},existing?existing.reportedBy:(window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-')),
-          React.createElement('div',{className:'qq-people-note'},readOnly?'รายงานเมื่อ '+existing.reportedAt:'ระบบบันทึกเวลาเมื่อกดยืนยัน')
+          // ตอนกรอกให้ขึ้นชื่อคนที่เข้ามากรอกตอนนี้ (ซึ่งคือชื่อที่จะถูกบันทึกลงไปจริง)
+          // ไม่ใช่ชื่อผู้รายงานคนก่อน เพราะไม่ได้ล็อกว่าต้องเป็นคนเดิมเท่านั้น
+          React.createElement('div',{className:'qq-people-name'},
+            readOnly?((existing&&existing.reportedBy)||'-'):(window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-')),
+          React.createElement('div',{className:'qq-people-note'},
+            readOnly?'รายงานเมื่อ '+existing.reportedAt:'บันทึกชื่อผู้ที่กดยืนยันและเวลาให้อัตโนมัติ')
         ),
         React.createElement('div',{className:'qq-people-card'},
           React.createElement('span',{className:'report-field-label'},React.createElement(Icon,{name:'check-circle',size:13}),window.QIR_QUARTERLY_APPROVER.position),
@@ -187,9 +294,13 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
       readOnly?React.createElement(Button,{variant:'secondary',size:'md',onClick:onClose},'ปิด'):
         React.createElement(React.Fragment,null,
           React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'save-01',size:16}),onClick:()=>save('draft')},'บันทึกร่าง'),
-          React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:()=>save('submitted')},'ยืนยันการรายงาน')
+          React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:askSubmit},'ยืนยันการรายงาน')
         )
     )
+    ),
+    confirmOpen&&React.createElement(QqConfirmModal,{process,quarter,total:total(),
+      onCancel:()=>setConfirmOpen(false),
+      onConfirm:()=>{setConfirmOpen(false);save('submitted');}})
   );
 }
 

@@ -146,7 +146,6 @@ button.qq-cell:focus-visible{outline:2px solid var(--pea-border-brand);outline-o
 .qq-weight-cell{text-align:center;color:var(--pea-text-secondary)}
 .qq-value-cell{width:120px}
 .qq-value-cell input{text-align:center}
-.qq-locked{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:var(--pea-text-tertiary)}
 .qq-readonly-value{font-size:13.5px;font-weight:600;color:var(--pea-text-primary)}
 .qq-table-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--pea-bg-secondary-subtle,#fafafa);border-top:1px solid var(--pea-border-tertiary);font-size:13px;color:var(--pea-text-secondary)}
 .qq-table-total{font-weight:700;color:var(--pea-text-primary)}
@@ -175,3 +174,43 @@ button.qq-cell:focus-visible{outline:2px solid var(--pea-border-brand);outline-o
   .qq-eff-grid{grid-template-columns:1fr}
   .qq-people-grid{grid-template-columns:1fr}
 }
+
+/* แท็บบนสุดของโมดัลรายงานผลรายไตรมาส */
+.qq-modal-tabs{display:flex;gap:2px;border-bottom:1px solid var(--pea-border-tertiary);margin:-20px -20px 0;padding:0 14px;background:#fff;border-radius:0}
+.qq-modal-tab{display:flex;align-items:center;gap:7px;border:none;background:none;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--pea-text-tertiary);padding:12px 14px;border-bottom:2px solid transparent;white-space:nowrap;transition:color .12s,border-color .12s}
+.qq-modal-tab .icon{background-color:currentColor}
+.qq-modal-tab:hover:not(.is-active){color:var(--pea-text-primary)}
+.qq-modal-tab.is-active{color:var(--pea-fg-brand-primary);border-bottom-color:var(--pea-fg-brand-primary)}
+.qq-modal-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 6px;border-radius:999px;background:var(--pea-bg-secondary);color:var(--pea-text-tertiary);font-size:11.5px;font-weight:700}
+.qq-modal-tab.is-active .qq-modal-tab-count{background:var(--pea-bg-brand-primary);color:var(--pea-fg-brand-primary)}
+
+/* ประวัติการแก้ไขของแต่ละไตรมาส (แท็บ "ประวัติการแก้ไข") */
+.qq-hist-card{padding:6px 22px}
+.qq-hist-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 10px}
+.qq-hist-empty .icon{background-color:var(--pea-text-quaternary)}
+.qq-hist-empty-title{font-size:14px;font-weight:700;color:var(--pea-text-primary)}
+.qq-hist-empty-sub{font-size:12.5px;color:var(--pea-text-tertiary);max-width:380px;line-height:1.6}
+.qq-hist-list{display:flex;flex-direction:column}
+.qq-hist-item{padding:14px 0;border-bottom:1px solid var(--pea-border-tertiary)}
+.qq-hist-item:last-child{border-bottom:none}
+.qq-hist-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qq-hist-action{font-size:13px;font-weight:700;color:var(--pea-text-primary)}
+.qq-hist-time{font-size:12px;color:var(--pea-text-quaternary);white-space:nowrap}
+.qq-hist-by{font-size:12px;color:var(--pea-text-tertiary);margin-top:2px}
+.qq-hist-changes{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.qq-hist-change{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--pea-text-secondary)}
+.qq-hist-field{font-weight:600;color:var(--pea-text-primary)}
+.qq-hist-old{color:var(--pea-fg-error-primary);text-decoration:line-through;text-decoration-color:var(--pea-utility-error-300)}
+.qq-hist-new{color:var(--pea-fg-success-primary);font-weight:600}
+
+/* โมดัลยืนยันก่อนส่งรายงานรายไตรมาส (ซ้อนบนโมดัลรายงานผล) */
+.qqc-overlay{position:fixed;inset:0;background:rgba(10,13,18,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:400}
+.qqc-card{background:#fff;border-radius:16px;max-width:470px;width:100%;padding:26px 24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;box-shadow:0 20px 48px rgba(0,0,0,.2)}
+.qqc-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--pea-bg-success-primary);color:var(--pea-fg-success-primary)}
+.qqc-title{font-size:17px;font-weight:700;color:var(--pea-text-primary)}
+.qqc-text{font-size:13.5px;color:var(--pea-text-tertiary);line-height:1.6;margin:0}
+.qqc-list{margin:4px 0 0;padding:12px 14px 12px 30px;width:100%;text-align:left;list-style:disc;border-radius:10px;background:var(--pea-bg-secondary);display:flex;flex-direction:column;gap:7px}
+.qqc-list li{font-size:13px;color:var(--pea-text-secondary);line-height:1.6}
+.qqc-list strong{color:var(--pea-text-primary);font-weight:700}
+.qqc-foot{display:flex;gap:10px;margin-top:14px;width:100%}
+.qqc-foot>*{flex:1}

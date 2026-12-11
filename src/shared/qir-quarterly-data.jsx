@@ -32,19 +32,26 @@ const QQ_CURVES=[
 ];
 function qqCurveFor(seed){return QQ_CURVES[seed%QQ_CURVES.length];}
 
-function qqBuildProcesses(){
-  const stored=window.QLF_STORE.get(QIR_QUARTERLY_YEAR);
+// scope 'line' = สายงาน ติดตามทั้ง QIR ของตัวเองและข้อเสนอที่คัดเลือกมาจากฝ่ายในสังกัด
+// scope 'zone' = เขต ติดตามเฉพาะ QIR ของเขตเอง (ข้อเสนอของฝ่าย/กองในเขตไม่เข้ามาที่ตารางนี้)
+// key ของ scope line คงรูปเดิมไว้ ('own-'/'dept-') เพื่อไม่ให้ข้อมูลที่ seed ไว้แล้วหลุด
+function qqScopeName(scope){return scope==='zone'?window.QLF_ZONE_NAME:window.QLF_LINE_NAME;}
+function qqBuildProcesses(scope){
+  const sc=scope==='zone'?'zone':'line';
+  const stored=window.QLF_STORE.get(QIR_QUARTERLY_YEAR,sc);
+  const prefix=sc==='zone'?'zone-':'';
   const list=[];
   (stored&&stored.ownGroups||[]).forEach((g,gi)=>{
     list.push({
-      key:'own-'+g.id,
-      group:window.QLF_LINE_NAME,
+      key:prefix+'own-'+g.id,
+      group:qqScopeName(sc),
       isOwn:true,
       title:g.proposal,
       processKey:g.processKey,
       activities:g.rows.map((r,ri)=>({id:r.id,name:r.activity,weight:r.weight,curve:qqCurveFor(gi*7+ri*3)}))
     });
   });
+  if(sc==='zone')return list;
   const selectedIds=(stored&&stored.selectedIds)||[];
   let di=0;
   (window.QLF_DEPT_SUBMISSIONS||[]).forEach(sub=>{
@@ -63,10 +70,9 @@ function qqBuildProcesses(){
   return list;
 }
 
-// A quarter is "locked done" for an activity once its curve already reached 100% in an
-// earlier quarter — same rule as the reference mockup (prev value === 100).
+// ความคืบหน้าสะสมของกิจกรรมที่ปลายไตรมาสนั้น ใช้เป็นค่าตั้งต้นและเกณฑ์ว่าห้ามถอยหลัง
+// (เดิมมี qqIsLocked ไว้ล็อกไตรมาสที่ไตรมาสก่อนถึง 100% แล้ว — เอาออกเพราะต้องกรอกเองได้ทุกไตรมาส)
 function qqValueAt(activity,qIndex){return activity.curve[qIndex];}
-function qqIsLocked(activity,qIndex){return qIndex>0&&activity.curve[qIndex-1]===100;}
 function qqWeightedTotal(activity,qIndex){return activity.weight*qqValueAt(activity,qIndex)/100;}
 function qqProcessTotal(process,qIndex){
   return Math.round(process.activities.reduce((s,a)=>s+qqWeightedTotal(a,qIndex),0));
@@ -102,7 +108,7 @@ function qqSave(year,processKey,quarterKey,record){
 // the same year already had data when this last ran.
 function qqSeedHistory(){
   try{
-    const processes=qqBuildProcesses();
+    const processes=qqBuildProcesses('line').concat(qqBuildProcesses('zone'));
     const all=qqGetAll(QIR_QUARTERLY_YEAR);
     processes.forEach((p,pi)=>{
       if(all[p.key])return;
@@ -110,11 +116,16 @@ function qqSeedHistory(){
         const q=QIR_QUARTERLY_QUARTERS[qIndex];
         const values={};
         p.activities.forEach(a=>{values[a.id]=qqValueAt(a,qIndex);});
+        const narrative='ดำเนินการตามแผนงาน'+q.label+'ตามที่กำหนดไว้ ไม่มีประเด็นติดขัด';
+        const by=window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-';
         qqSave(QIR_QUARTERLY_YEAR,p.key,q.key,{
-          status:'submitted',values,
-          narrative:'ดำเนินการตามแผนงาน'+q.label+'ตามที่กำหนดไว้ ไม่มีประเด็นติดขัด',
+          status:'submitted',values,narrative,
           effectiveness:null,
-          reportedBy:window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-',reportedAt:q.range,
+          reportedBy:by,reportedAt:q.range,
+          // ประวัติตั้งต้นของรอบที่ปิดไปแล้ว: บรรทัดเดียวคือตอนยืนยันรายงานครั้งแรก
+          history:[{action:'ยืนยันการรายงาน',by,at:q.range,
+            changes:p.activities.map(a=>({label:a.name,from:'',to:values[a.id]+'%'}))
+              .concat([{label:'รายละเอียดผลการดำเนินงาน',from:'',to:narrative}])}],
           approvedBy:QIR_QUARTERLY_APPROVER.name,approvedAt:q.range
         });
       });
@@ -131,7 +142,7 @@ function qqExportExcel(processes,quarters){
       const rec=qqGet(QIR_QUARTERLY_YEAR,p.key,q.key);
       const total=rec?qqProcessTotal(p,q.index):null;
       rows.push({
-        'หน่วยงาน/สายงาน':p.isOwn?window.QLF_LINE_NAME:p.group,
+        'หน่วยงาน/สายงาน':p.group,
         'กระบวนการ / ข้อเสนอ QIR':p.title,
         'ไตรมาส':q.label,
         'ช่วงเวลา':q.range,
@@ -153,7 +164,34 @@ function qqExportExcel(processes,quarters){
 
 Object.assign(window,{
   QIR_QUARTERLY_YEAR,QIR_QUARTERLY_QUARTERS,QIR_QUARTERLY_APPROVER,
-  qqBuildProcesses,qqValueAt,qqIsLocked,qqWeightedTotal,qqProcessTotal,qqNow,qqExportExcel,
+  qqBuildProcesses,qqScopeName,qqValueAt,qqWeightedTotal,qqProcessTotal,qqNow,qqExportExcel,
   QQ_STORE:{get:qqGet,save:qqSave}
 });
 qqSeedHistory();
+
+// เรกคอร์ดที่บันทึกไว้ก่อนจะมีฟีเจอร์ประวัติการแก้ไข ยังไม่มี history ติดมา
+// เติมบรรทัดตั้งต้นให้จากค่าที่บันทึกไว้ เพื่อไม่ให้ไตรมาสเก่าขึ้นว่า "ยังไม่มีประวัติ" ทั้งที่รายงานไปแล้ว
+function qqBackfillHistory(){
+  try{
+    const processes=qqBuildProcesses('line').concat(qqBuildProcesses('zone'));
+    const all=qqGetAll(QIR_QUARTERLY_YEAR);
+    let touched=false;
+    processes.forEach(p=>{
+      const byQuarter=all[p.key];
+      if(!byQuarter)return;
+      QIR_QUARTERLY_QUARTERS.forEach(q=>{
+        const rec=byQuarter[q.key];
+        if(!rec||rec.history)return;
+        const changes=p.activities
+          .filter(a=>rec.values&&rec.values[a.id]!==''&&rec.values[a.id]!==undefined&&rec.values[a.id]!==null)
+          .map(a=>({label:a.name,from:'',to:rec.values[a.id]+'%'}));
+        if(rec.narrative)changes.push({label:'รายละเอียดผลการดำเนินงาน',from:'',to:rec.narrative});
+        rec.history=[{action:rec.status==='submitted'?'ยืนยันการรายงาน':'บันทึกร่าง',
+          by:rec.reportedBy||'-',at:rec.reportedAt||'-',changes}];
+        touched=true;
+      });
+    });
+    if(touched)localStorage.setItem(qqKey(QIR_QUARTERLY_YEAR),JSON.stringify(all));
+  }catch(e){}
+}
+qqBackfillHistory();

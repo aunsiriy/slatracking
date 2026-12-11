@@ -37,8 +37,8 @@ function QloUnitToggle({unit,setUnit}){
 // Tabs for the two distinct jobs this page covers: picking the year's QIR proposals
 // (an annual, occasional task) vs. reporting progress on them every quarter (the
 // recurring one). A small badge surfaces how many processes still need this quarter's
-// report, mirroring the nav/tab badges in the reference mockup. The quarterly-reporting
-// tab only applies to the line scope for now, so zone view only ever shows "sel".
+// report, mirroring the nav/tab badges in the reference mockup. Both scopes report
+// quarterly — the line on everything it picked, the zone on its own QIR only.
 function QloTabs({active,setActive,pendingCount,showReporting}){
   const tabs=[{key:'sel',label:'คัดเลือกประจำปี',icon:'calendar'}].concat(
     showReporting?[{key:'rep',label:'รายงานรายไตรมาส',icon:'trending-up'}]:[]
@@ -70,8 +70,25 @@ const QLO_QUARTERLY_LOG=[
   ]}
 ];
 
-function QloQuarterlyLogSection({year}){
+// ชุดเดียวกันของมุมมองเขต — เขตติดตามเฉพาะ QIR ของเขตเอง บันทึกจึงเป็นคนละเรื่องกับของสายงาน
+const QLO_ZONE_QUARTERLY_LOG=[
+  {quarter:'Q1',lines:[
+    'สำรวจสถิติอุบัติเหตุและเหตุเกือบเกิดของหน่วยปฏิบัติการทั้งเขตย้อนหลัง 2 ปี และตั้งคณะทำงานยกระดับมาตรฐานความปลอดภัยระดับเขต (Q1)'
+  ]},
+  {quarter:'Q2',lines:[
+    '1. ประชุมคณะทำงานเพื่อทบทวนมาตรฐานความปลอดภัยในการทำงานกับระบบไฟฟ้าที่ใช้อยู่เดิม',
+    '2. จัดทำร่างแนวปฏิบัติความปลอดภัยฉบับปรับปรุงสำหรับหน่วยปฏิบัติการในเขต',
+    '3. แจ้งเวียนร่างแนวปฏิบัติให้ทุกฝ่ายและกองในเขตพิจารณาให้ความเห็น (Q2)'
+  ]},
+  {quarter:'Q3',lines:[
+    'สรุปความเห็นจากหน่วยงานในเขต ปรับปรุงแนวปฏิบัติเป็นฉบับสมบูรณ์ และเริ่มจัดอบรมให้หน่วยปฏิบัติการกลุ่มแรก โดยอยู่ระหว่างติดตามผลการนำไปใช้จริงในพื้นที่ (Q3)'
+  ]}
+];
+const QLO_SCOPE_QUARTERLY_LOG={line:QLO_QUARTERLY_LOG,zone:QLO_ZONE_QUARTERLY_LOG};
+
+function QloQuarterlyLogSection({year,scope}){
   const [open,setOpen]=React.useState(true);
+  const entries=QLO_SCOPE_QUARTERLY_LOG[scope]||QLO_QUARTERLY_LOG;
   return React.createElement('div',{className:'card qlo-log'},
     React.createElement('button',{type:'button',className:'qlo-log-head',onClick:()=>setOpen(!open)},
       React.createElement('span',{className:'qlo-log-head-left'},
@@ -82,7 +99,7 @@ function QloQuarterlyLogSection({year}){
     ),
     open&&React.createElement('div',{className:'qlo-log-body'},
       React.createElement('ul',{className:'qlo-log-list'},
-        QLO_QUARTERLY_LOG.map((entry,i)=>React.createElement('li',{key:i,className:'qlo-log-item'},
+        entries.map((entry,i)=>React.createElement('li',{key:i,className:'qlo-log-item'},
           React.createElement('span',null,entry.lines[0]),
           entry.lines.length>1&&React.createElement('ul',{className:'qlo-log-sublist'},
             entry.lines.slice(1).map((ln,j)=>React.createElement('li',{key:j,className:'qlo-log-subitem'},ln))
@@ -302,7 +319,6 @@ const QLO_IS_ADMIN=typeof window!=='undefined'&&new URLSearchParams(window.locat
 
 function App(){
   const [scope,setScope]=React.useState(QLO_INITIAL_SCOPE);
-  const isZone=scope==='zone';
   const scopeDef=(window.QLF_SCOPES||{})[scope]||{label:'สายงาน',name:QLO_LINE_NAME};
   const scopeLabel=scopeDef.label;
   const scopeName=scopeDef.name;
@@ -318,22 +334,21 @@ function App(){
   const [yearFilter,setYearFilter]=React.useState('all');
   const [search,setSearch]=React.useState('');
 
-  // The quarterly-reporting engine only tracks the line scope for now, so the zone
-  // view never shows that tab and always stays on the annual-selection one.
-  const processes=isZone?[]:window.qqBuildProcesses();
+  // มุมมองสายงานติดตามทั้ง QIR ของสายงานและข้อเสนอที่คัดเลือกมาจากฝ่ายในสังกัด
+  // ส่วนมุมมองเขตติดตามเฉพาะ QIR ของเขตเอง (ดู qqBuildProcesses)
+  const processes=window.qqBuildProcesses(scope);
   const quarters=window.QIR_QUARTERLY_QUARTERS;
   const currentQuarter=quarters.find(q=>q.isCurrent)||quarters[quarters.length-1];
-  const pendingCount=isZone?0:processes.filter(p=>{
+  const pendingCount=processes.filter(p=>{
     const rec=window.QQ_STORE.get(window.QIR_QUARTERLY_YEAR,p.key,currentQuarter.key);
     return !rec||rec.status!=='submitted';
   }).length;
 
   // Default tab follows whether there's a report due, not whatever tab was open last —
   // someone who just finished picking proposals in October shouldn't land back on the
-  // selection tab in January when reports are waiting, and vice versa. Zone view has
-  // no reporting tab at all, so it always starts (and stays) on "sel".
-  const [tab,setTab]=React.useState(()=>(!QLO_IS_ADMIN&&!isZone&&pendingCount>0)?'rep':'sel');
-  function changeScope(next){setScope(next);if(next==='zone')setTab('sel');}
+  // selection tab in January when reports are waiting, and vice versa.
+  const [tab,setTab]=React.useState(()=>(!QLO_IS_ADMIN&&pendingCount>0)?'rep':'sel');
+  function changeScope(next){setScope(next);}
   const [unit,setUnit]=React.useState('own');
   const [modal,setModal]=React.useState(null);
   const [toast,setToast]=React.useState(null);
@@ -370,7 +385,7 @@ function App(){
         :tab==='sel'
           ?'ติดตามสถานะการคัดเลือก QIR ระดับ'+scopeLabel+'ของ '+scopeName+' ในแต่ละรอบปี'
           :'ติดตามความคืบหน้ารายไตรมาสของ QIR ที่ '+scopeName+' คัดเลือกไว้ · คลิกที่การ์ดไตรมาสเพื่อดูรายละเอียดหรือรายงานผล',
-      tabs:React.createElement(QloTabs,{active:tab,setActive:setTab,pendingCount,showReporting:!isZone})
+      tabs:React.createElement(QloTabs,{active:tab,setActive:setTab,pendingCount,showReporting:true})
     }),
     tab==='sel'?React.createElement('main',{className:'lfcontent'},
       // กนอ. ดูแลทุกสายงาน/เขต จึงเห็นภาพรวมการส่งของทั้งองค์กรค้างไว้บนสุดเสมอ
@@ -440,7 +455,7 @@ function App(){
       )
       )
     ):React.createElement('main',{className:'lfcontent'},
-      React.createElement(QloQuarterlyLogSection,{year:Number(window.QIR_QUARTERLY_YEAR)+1}),
+      React.createElement(QloQuarterlyLogSection,{year:Number(window.QIR_QUARTERLY_YEAR)+1,scope}),
       React.createElement(ReportingKpiCards,{processes,currentQuarter,pendingCount}),
       React.createElement(window.QqOverview,{processes,quarters,onOpenCell:(process,quarter,mode)=>setModal({process,quarter,mode})})
     ),
