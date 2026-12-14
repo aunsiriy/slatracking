@@ -123,12 +123,78 @@ function collectByLevel(nodes,levelName,acc){
   nodes.forEach(n=>{if(n.level===levelName)acc.push(n);if(n.children&&n.children.length)collectByLevel(n.children,levelName,acc);});
   return acc;
 }
-function getDivisionOptions(){
+
+// ตัวเลือกหน่วยงานรับผิดชอบแบบลำดับชั้น สายงาน → ฝ่าย → กอง
+// เดิมเป็นรายการแบน ๆ ระดับเดียว (สายงานล้วน / ฝ่ายล้วน / กองล้วน) ทำให้มองไม่ออกว่า
+// ฝ่ายหรือกองที่เลือกอยู่ใต้สายงานไหน และเลือกข้ามระดับไม่ได้
+let ORG_SCOPE_TREE=null;
+function buildOrgScopeTree(){
+  if(ORG_SCOPE_TREE)return ORG_SCOPE_TREE;
   const root=ORG_TREE[0];
-  return root&&root.children?Array.from(new Set(root.children.map(n=>n.name))):[];
+  const active=n=>n.status==='active';
+  // ข้ามชั้น "ผู้ช่วยผู้ว่าการ" ไป เพราะลำดับที่ใช้งานจริงคือ สายงาน → ฝ่าย → กอง
+  ORG_SCOPE_TREE=((root&&root.children)||[]).filter(active).map(div=>({
+    name:div.name,level:'สายงาน',
+    children:collectByLevel(div.children||[],'ฝ่าย/สำนัก',[]).filter(active).map(fai=>({
+      name:fai.name,level:'ฝ่าย',
+      children:collectByLevel(fai.children||[],'กอง/ร.ร.ช่าง กฟภ./สนง.',[]).filter(active)
+        .map(kong=>({name:kong.name,level:'กอง',children:[]}))
+    }))
+  }));
+  return ORG_SCOPE_TREE;
 }
-function getFlorOptions(){
-  return Array.from(new Set(collectByLevel(ORG_TREE,'ฝ่าย/สำนัก',[]).map(n=>n.name)));
+function filterOrgScope(nodes,q){
+  const t=q.trim().toLowerCase();
+  if(!t)return nodes;
+  return (nodes||[]).map(n=>{
+    if(n.name.toLowerCase().includes(t))return n;
+    const kids=filterOrgScope(n.children,q);
+    return kids.length?{...n,children:kids}:null;
+  }).filter(Boolean);
+}
+function countPickedInside(nodes,selected){
+  return (nodes||[]).reduce((sum,n)=>sum+(selected.includes(n.name)?1:0)+countPickedInside(n.children,selected),0);
+}
+
+function OrgScopeNode({node,depth,selected,onToggle,forceOpen}){
+  const [open,setOpen]=React.useState(false);
+  const isOpen=forceOpen||open;
+  const kids=node.children||[];
+  const inside=countPickedInside(kids,selected);
+  return React.createElement('div',{className:'org-scope-node'},
+    React.createElement('div',{className:'org-scope-row','data-depth':depth},
+      kids.length
+        ?React.createElement('button',{type:'button',className:'org-scope-caret',onClick:()=>setOpen(!isOpen),
+            'aria-label':isOpen?'ย่อ':'ขยาย'},React.createElement(Icon,{name:isOpen?'chevron-down':'chevron-right',size:14}))
+        :React.createElement('span',{className:'org-scope-caret-space'}),
+      React.createElement('label',{className:'org-scope-label'},
+        React.createElement('input',{type:'checkbox',checked:selected.includes(node.name),onChange:()=>onToggle(node.name)}),
+        React.createElement('span',{className:'org-scope-level org-scope-level--'+(node.level==='สายงาน'?'div':node.level==='ฝ่าย'?'fai':'kong')},node.level),
+        React.createElement('span',{className:'org-scope-name'},node.name),
+        !isOpen&&inside>0&&React.createElement('span',{className:'org-scope-inside'},'เลือกข้างใน '+inside)
+      )
+    ),
+    isOpen&&kids.length>0&&React.createElement('div',{className:'org-scope-children'},
+      kids.map(k=>React.createElement(OrgScopeNode,{key:k.name,node:k,depth:depth+1,selected,onToggle,forceOpen}))
+    )
+  );
+}
+
+function OrgScopePicker({selected,onToggle}){
+  const tree=React.useMemo(buildOrgScopeTree,[]);
+  const [q,setQ]=React.useState('');
+  const shown=React.useMemo(()=>filterOrgScope(tree,q),[tree,q]);
+  return React.createElement('div',{className:'org-scope'},
+    React.createElement('div',{className:'org-scope-search'},
+      React.createElement(Icon,{name:'search',size:15}),
+      React.createElement('input',{placeholder:'ค้นหาสายงาน / ฝ่าย / กอง...',value:q,onChange:e=>setQ(e.target.value)})
+    ),
+    React.createElement('div',{className:'org-scope-list'},
+      shown.length===0
+        ?React.createElement('div',{className:'org-scope-empty'},'ไม่พบหน่วยงานตามที่ค้นหา')
+        :shown.map(n=>React.createElement(OrgScopeNode,{key:n.name,node:n,depth:0,selected,onToggle,forceOpen:q.trim()!==''}))
+    )
+  );
 }
 
 function Toast({message,onDone}){
@@ -257,8 +323,6 @@ function ArchNodeModal({title,groupLabel,levelLabel,initial,onClose,onSubmit,cod
   const [unitList,setUnitList]=React.useState(initial&&initial.unit?initial.unit.split(',').map(s=>s.trim()).filter(Boolean):[]);
   const [status,setStatus]=React.useState(initial?initial.status:'active');
   const [owners,setOwners]=React.useState(initial?(initial.owners||[]):[]);
-  const divisionOptions=React.useMemo(getDivisionOptions,[]);
-  const unitOptions=React.useMemo(()=>levelLabel==='LEVEL 1 (Work Process)'?getFlorOptions():Array.from(new Set(collectByLevel(ORG_TREE,'กอง/ร.ร.ช่าง กฟภ./สนง.',[]).map(n=>n.name))),[levelLabel]);
   function toggleOwner(name){setOwners(o=>o.includes(name)?o.filter(x=>x!==name):[...o,name]);}
   function toggleUnit(name){setUnitList(o=>o.includes(name)?o.filter(x=>x!==name):[...o,name]);}
   const isValid=code.trim()!==''&&name.trim()!==''&&(levelLabel==='LEVEL 0'?owners.length>0:unitList.length>0);
@@ -287,26 +351,20 @@ function ArchNodeModal({title,groupLabel,levelLabel,initial,onClose,onSubmit,cod
         React.createElement(InputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'รหัส (Code) ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:codeExample||'เช่น S1, S2',size:'md',value:code,onChange:setCode}),
         React.createElement(InputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'ชื่อ (Name) ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'ระบุชื่อกระบวนการ/งาน',size:'md',value:name,onChange:setName}),
         levelLabel!=='LEVEL 0'&&React.createElement('div',{className:'modal-field'},
-          React.createElement('label',{className:'modal-label'},'หน่วยงานรับผิดชอบ (เลือกได้หลาย'+(levelLabel==='LEVEL 1 (Work Process)'?'ฝ่าย':'กอง')+')',React.createElement('span',{className:'modal-label-required'},' *')),
+          React.createElement('label',{className:'modal-label'},'หน่วยงานรับผิดชอบ (เลือกได้หลายรายการ)',React.createElement('span',{className:'modal-label-required'},' *')),
+          React.createElement('div',{className:'modal-help'},'เลือกได้ทั้งระดับสายงาน ฝ่าย และกอง กดลูกศรเพื่อขยายดูหน่วยงานย่อย'),
           unitList.length>0&&React.createElement('div',{className:'modal-selected-chips'},
             unitList.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},o,React.createElement('button',{onClick:()=>toggleUnit(o)},React.createElement(Icon,{name:'x',size:12}))))
           ),
-          React.createElement('div',{className:'modal-owner-list'},
-            unitOptions.map(o=>React.createElement('label',{key:o,className:'modal-owner-row'},
-              React.createElement('input',{type:'checkbox',checked:unitList.includes(o),onChange:()=>toggleUnit(o)}),o
-            ))
-          )
+          React.createElement(OrgScopePicker,{selected:unitList,onToggle:toggleUnit})
         ),
         levelLabel==='LEVEL 0'&&React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'สายงานที่รับผิดชอบ (เลือกได้หลายรายการ)',React.createElement('span',{className:'modal-label-required'},' *')),
+          React.createElement('div',{className:'modal-help'},'เลือกได้ทั้งระดับสายงาน ฝ่าย และกอง กดลูกศรเพื่อขยายดูหน่วยงานย่อย'),
           owners.length>0&&React.createElement('div',{className:'modal-selected-chips'},
             owners.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},o,React.createElement('button',{onClick:()=>toggleOwner(o)},React.createElement(Icon,{name:'x',size:12}))))
           ),
-          React.createElement('div',{className:'modal-owner-list'},
-            divisionOptions.map(o=>React.createElement('label',{key:o,className:'modal-owner-row'},
-              React.createElement('input',{type:'checkbox',checked:owners.includes(o),onChange:()=>toggleOwner(o)}),o
-            ))
-          )
+          React.createElement(OrgScopePicker,{selected:owners,onToggle:toggleOwner})
         ),
         React.createElement('div',{className:'modal-field'},
           React.createElement(Toggle,{size:'md',label:'สถานะใช้งาน',isChecked:status==='active',onChange:checked=>setStatus(checked?'active':'inactive')})
@@ -582,6 +640,15 @@ function ArchPanel(){
         React.createElement(window.SelectMenu,{style:{width:'120px'},value:archYear,onChange:setArchYear,options:['2569','2568','2567'].map(y=>({value:y,label:'ปี '+y}))}),
         React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'upload-cloud-01',size:16})},'Import Excel'),
         React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'download',size:16})},'Export โครงสร้าง')
+      )
+    ),
+    // รอบจัดทำโครงสร้างเป็นรายปี และเปิดให้เริ่มทำของปีถัดไปได้ตั้งแต่ ก.ย. ของทุกปี
+    // บอกไว้ตรงนี้เพราะคนมักเข้ามาหาว่าจะสร้างปีใหม่ได้เมื่อไหร่ ไม่ใช่ตอนกดปุ่มเพิ่มแล้วค่อยรู้
+    React.createElement('div',{className:'arch-year-alert'},
+      React.createElement(Icon,{name:'alert-circle',size:18}),
+      React.createElement('div',null,
+        React.createElement('div',{className:'arch-year-alert-title'},'เปิดให้จัดทำโครงสร้างของปีใหม่ตั้งแต่เดือนกันยายนของทุกปี'),
+        React.createElement('div',{className:'arch-year-alert-desc'},'เมื่อถึงรอบ ให้เลือกปีใหม่ที่ช่องเลือกปีด้านบน แล้วเพิ่ม Building Block หรือ Import Excel โครงสร้างของปีนั้น · ระหว่างนี้ยังดูและแก้ไขโครงสร้างของปีที่เลือกอยู่ได้ตามปกติ')
       )
     ),
     React.createElement('div',{className:'arch-search-bar'},

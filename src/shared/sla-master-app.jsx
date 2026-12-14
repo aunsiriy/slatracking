@@ -11,17 +11,59 @@ function monthLabel(k){const idx=parseInt(k.replace('M',''),10)-1;return ['ม.�
 function periodDefaults(type){return type==='quarter'?{Q1:'',Q2:'',Q3:'',Q4:''}:{M1:'',M2:'',M3:'',M4:'',M5:'',M6:'',M7:'',M8:'',M9:'',M10:'',M11:'',M12:''};}
 function avgOf(values){const nums=Object.values(values).map(v=>parseFloat(v)).filter(v=>!isNaN(v));if(!nums.length)return null;return (nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(1);}
 
-function PeoplePicker({value,onChange}){
-  const [q,setQ]=React.useState(value?(window.EMPLOYEES.find(e=>e.id===value)?window.EMPLOYEES.find(e=>e.id===value).name+' ('+value+')':''):'');
-  const [open,setOpen]=React.useState(false);
-  const matches=window.EMPLOYEES.filter(e=>!q||e.name.includes(q)||e.id.includes(q));
-  return React.createElement('div',{className:'people-picker'},
-    React.createElement(SmInputField,{fieldType:'default',size:'md',placeholder:'พิมพ์ชื่อหรือรหัสพนักงาน',value:q,onChange:v=>{setQ(v);setOpen(true);onChange('');},onFocus:()=>setOpen(true)}),
-    open&&React.createElement('div',{className:'people-picker-menu'},
-      matches.length?matches.map(e=>React.createElement('div',{key:e.id,className:'people-picker-item',onMouseDown:()=>{onChange(e.id);setQ(e.name+' ('+e.id+')');setOpen(false);}},
-        React.createElement('div',{className:'ppi-name'},e.name,' ',React.createElement('span',{className:'mono'},'('+e.id+')')),
-        React.createElement('div',{className:'ppi-meta'},e.position+' · '+e.unit)
-      )):React.createElement('div',{className:'people-picker-empty'},'ไม่พบพนักงาน')
+// ค่าเป้าหมายรายเดือนเป็น "ร้อยละ" แล้ว (เดิมเป็น free text จึงกรอกอะไรก็ได้)
+// รับเฉพาะตัวเลข ทศนิยมไม่เกิน 2 ตำแหน่ง และไม่เกิน 100
+function clampPercent(v){
+  const t=String(v==null?'':v).replace(/[^0-9.]/g,'');
+  if(t==='')return '';
+  const parts=t.split('.');
+  const clean=parts.length>1?parts[0]+'.'+parts.slice(1).join('').slice(0,2):parts[0];
+  if(clean==='.')return '';
+  return Number(clean)>100?'100':clean;
+}
+
+// กำหนดรอบส่งเป็นค่ากลางของทั้งระบบ ไม่ใช่ตั้งแยกราย SLA — แก้ที่ฟอร์มไหนก็มีผลกับทุกข้อ
+const SLA_DEFAULT_DUE_DAY='15';
+let SLA_DUE_DAY=SLA_DEFAULT_DUE_DAY;
+
+function PeriodPercentGrid({values,setVal,required}){
+  return React.createElement('div',{className:'modal-field'},
+    React.createElement('label',{className:'modal-label'},'ค่าเป้าหมาย ตามผลการรายงาน (ม.ค.–ธ.ค. · ร้อยละ)',
+      required&&React.createElement('span',{className:'modal-label-required'},' *')),
+    required&&React.createElement('div',{className:'modal-help'},'กรอกให้ครบทั้ง 12 เดือน'),
+    React.createElement('div',{className:'period-grid','data-period':'month'},
+      Object.keys(values).map(k=>React.createElement('div',{key:k,className:'period-cell'},
+        React.createElement('span',{className:'period-cell-label'},monthLabel(k)),
+        React.createElement('div',{className:'period-input-wrap'},
+          React.createElement('input',{type:'text',inputMode:'decimal',className:'period-input',placeholder:'0-100',
+            value:values[k],onChange:e=>setVal(k,clampPercent(e.target.value))}),
+          React.createElement('span',{className:'period-input-unit'},'%')
+        )
+      ))
+    )
+  );
+}
+
+// กำหนดรอบส่งของทุกเดือน ค่าเริ่มต้นคือวันที่ 15 แต่แก้ได้ เพราะบาง SLA ใช้รอบอื่น
+function DueDayField({value,onChange,required}){
+  return React.createElement('div',{className:'modal-field'},
+    React.createElement('label',{className:'modal-label'},'กำหนดรอบส่งของแต่ละรอบเดือน',
+      required&&React.createElement('span',{className:'modal-label-required'},' *')),
+    React.createElement('div',{className:'due-day-row'},
+      React.createElement('span',{className:'due-day-text'},'ส่งภายในวันที่'),
+      React.createElement('input',{type:'text',inputMode:'numeric',className:'due-day-input',value:value,
+        onChange:e=>{
+          const t=e.target.value.replace(/[^0-9]/g,'').slice(0,2);
+          onChange(t===''?'':String(Math.min(31,Math.max(1,Number(t)))));
+        }}),
+      React.createElement('span',{className:'due-day-text'},'ของทุกเดือน')
+    ),
+    React.createElement('div',{className:'due-day-warn'},
+      React.createElement(Icon,{name:'alert-circle',size:15}),
+      React.createElement('span',null,
+        React.createElement('strong',null,'ค่านี้ใช้ร่วมกันทั้งระบบ'),
+        ' — แก้ที่ SLA ข้อใดข้อหนึ่ง จะเปลี่ยนกำหนดรอบส่งของ SLA ทุกข้อในทุกหน่วยงานตามไปด้วย ไม่ได้ตั้งแยกเป็นราย SLA (ค่าเริ่มต้นคือวันที่ '+SLA_DEFAULT_DUE_DAY+' ของทุกเดือน)'
+      )
     )
   );
 }
@@ -39,7 +81,7 @@ function getAllKongNames(){
   return ALL_KONG_NAMES;
 }
 
-function SlaFormKong({initial,unitName,onClose,onSubmit}){
+function SlaFormKong({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
   const l=window.BA_LEVELS;
   const kongNames=React.useMemo(()=>{
     const names=getAllKongNames();
@@ -52,7 +94,8 @@ function SlaFormKong({initial,unitName,onClose,onSubmit}){
   const [name,setName]=React.useState(initial?initial.name:'');
   const [slaAgreement,setSlaAgreement]=React.useState(initial?initial.slaAgreement:'');
   const [servedBy,setServedBy]=React.useState(initial?initial.servedBy:'');
-  const [preparer,setPreparer]=React.useState(initial?initial.preparer:window.CURRENT_USER.employeeId);
+  // ไม่มีช่องให้เลือกผู้กรอกแล้ว — บันทึกเป็นผู้ใช้ที่กำลังกรอกอยู่ให้อัตโนมัติ
+  const preparer=initial?initial.preparer:window.CURRENT_USER.employeeId;
   const periodType='month';
   const [values,setValues]=React.useState(initial?initial.values:periodDefaults('month'));
   const [source,setSource]=React.useState(initial?initial.source:'');
@@ -63,19 +106,26 @@ function SlaFormKong({initial,unitName,onClose,onSubmit}){
   function changeLevel0(v){setLevel0(v);setLevel1('');setLevel2('');}
   function changeLevel1(v){setLevel1(v);setLevel2('');}
   function setVal(k,v){setValues(o=>({...o,[k]:v}));}
-  const isValid=owner&&level0&&level1&&preparer.trim()!=='';
+  // ฟอร์มระดับกองบังคับกรอกครบทุกช่องเช่นเดียวกับระดับฝ่าย รวมค่าเป้าหมายทั้ง 12 เดือน
+  const monthsFilled=Object.keys(values).every(k=>String(values[k]).trim()!=='');
+  const isValid=!!owner&&!!level0&&!!level1&&!!level2&&slaAgreement.trim()!==''&&servedBy.trim()!==''
+    &&source.trim()!==''&&monthsFilled&&String(dueDay).trim()!=='';
 
-  return React.createElement('div',{className:'sla-form-page'},
-      React.createElement('div',{className:'sla-form-page-head'},
-        React.createElement('button',{type:'button',className:'owner-edit-link sla-back-link',onClick:onClose},React.createElement(Icon,{name:'chevron-left',size:14}),'กลับ'),
-        React.createElement('h3',null,initial?'แก้ไข SLA (ระดับกอง)':'เพิ่ม SLA (ระดับกอง)')
+  return React.createElement('div',{className:'modal-overlay',onClick:onClose},
+    React.createElement('div',{className:'modal-card modal-card--lg',onClick:e=>e.stopPropagation()},
+      React.createElement('div',{className:'modal-head'},
+        React.createElement('div',{className:'modal-head-text'},
+          React.createElement('h3',null,initial?'แก้ไข SLA (ระดับกอง)':'เพิ่ม SLA (ระดับกอง)'),
+          React.createElement('p',{className:'modal-head-sub'},'กำหนดตัวชี้วัดและค่าเป้าหมายรายเดือนของกอง')
+        ),
+        React.createElement(SmButton,{variant:'tertiary',size:'sm',iconOnly:true,className:'modal-close',leadingIcon:React.createElement(Icon,{name:'x',size:18}),onClick:onClose,'aria-label':'ปิด'})
       ),
-      React.createElement('div',{className:'sla-form-page-body'},
+      React.createElement('div',{className:'modal-body'},
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'ชื่อกองที่รายงาน',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement(window.SelectMenu,{placeholder:'เลือกกอง',value:owner,onChange:setOwner,options:kongNames})
         ),
-        React.createElement(SmTextarea,{label:'ข้อตกลงระดับการให้บริการ (SLA ที่หน่วยงานกำหนด)',placeholder:'ระบุรายละเอียดข้อตกลงระดับการให้บริการ',size:'md',value:slaAgreement,onChange:setSlaAgreement}),
+        React.createElement(SmTextarea,{label:React.createElement(React.Fragment,null,'ข้อตกลงระดับการให้บริการ (SLA ที่หน่วยงานกำหนด) ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'ระบุรายละเอียดข้อตกลงระดับการให้บริการ',size:'md',value:slaAgreement,onChange:setSlaAgreement}),
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'LEVEL 0 กระบวนการสำคัญ (Key Work Process)',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement(window.SelectMenu,{placeholder:'เลือก Level 0',value:level0,onChange:changeLevel0,options:l.l0.map(o=>({value:o.code,label:o.code+' · '+o.name}))})
@@ -85,24 +135,13 @@ function SlaFormKong({initial,unitName,onClose,onSubmit}){
           React.createElement(window.SelectMenu,{placeholder:level0?'เลือก Level 1':'เลือก Level 0 ก่อน',disabled:!level0,value:level1,onChange:changeLevel1,options:l1Options.map(o=>({value:o.code,label:o.code+' · '+o.name}))})
         ),
         React.createElement('div',{className:'modal-field'},
-          React.createElement('label',{className:'modal-label'},'Level 2 — งาน (Jobs)'),
+          React.createElement('label',{className:'modal-label'},'Level 2 — งาน (Jobs)',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement(window.SelectMenu,{placeholder:'เลือก Level 2',disabled:!level1,value:level2,onChange:setLevel2,options:l2Options.map(o=>({value:o.code,label:o.code+' · '+o.name}))})
         ),
-        React.createElement(SmInputField,{fieldType:'default',label:'ผู้รับบริการ SLA',placeholder:'เช่น หน่วยงานที่เกี่ยวข้อง, ผู้ใช้งาน, ทุกหน่วยงาน',size:'md',value:servedBy,onChange:setServedBy}),
-        React.createElement('div',{className:'modal-field'},
-          React.createElement('label',{className:'modal-label'},'ค่าเป้าหมาย ตามผลการรายงาน (ม.ค.–ธ.ค. Free Text)'),
-          React.createElement('div',{className:'period-grid','data-period':'month'},
-            Object.keys(values).map(k=>React.createElement('div',{key:k,className:'period-cell'},
-              React.createElement('span',{className:'period-cell-label'},monthLabel(k)),
-              React.createElement('input',{type:'text',className:'period-input',value:values[k],onChange:e=>setVal(k,e.target.value)})
-            ))
-          )
-        ),
-        React.createElement(SmInputField,{fieldType:'default',label:'แหล่งข้อมูลตรวจสอบ',placeholder:'เช่น ระบบสารบรรณอิเล็กทรอนิกส์ (ddoc.pea.co.th) / KM-Si',size:'md',value:source,onChange:setSource}),
-        React.createElement('div',{className:'modal-field'},
-          React.createElement('label',{className:'modal-label'},'รหัสพนักงานผู้กรอกข้อมูล ',React.createElement('span',{className:'modal-label-required'},'*')),
-          React.createElement(PeoplePicker,{value:preparer,onChange:setPreparer})
-        ),
+        React.createElement(SmInputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'ผู้รับบริการ SLA ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'เช่น หน่วยงานที่เกี่ยวข้อง, ผู้ใช้งาน, ทุกหน่วยงาน',size:'md',value:servedBy,onChange:setServedBy}),
+        React.createElement(PeriodPercentGrid,{values,setVal,required:true}),
+        React.createElement(DueDayField,{value:dueDay,onChange:onDueDayChange,required:true}),
+        React.createElement(SmInputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'แหล่งข้อมูลตรวจสอบ ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'เช่น ระบบสารบรรณอิเล็กทรอนิกส์ (ddoc.pea.co.th) / KM-Si',size:'md',value:source,onChange:setSource}),
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'สถานะการใช้งาน'),
           React.createElement('div',{className:'modal-field-row'},
@@ -111,21 +150,24 @@ function SlaFormKong({initial,unitName,onClose,onSubmit}){
           )
         )
       ),
-      React.createElement('div',{className:'sla-form-page-footer'},
+      React.createElement('div',{className:'modal-footer'},
+        !isValid&&React.createElement('span',{className:'modal-footer-hint'},'กรอกข้อมูลให้ครบทุกช่องก่อนจึงจะบันทึกได้'),
         React.createElement(SmButton,{variant:'secondary',size:'md',onClick:onClose},'ยกเลิก'),
         React.createElement(SmButton,{variant:'primary',size:'md',isDisabled:!isValid,onClick:()=>isValid&&onSubmit({formType:'kong',level0,level1,level2,name,owner,servedBy,preparer,periodType,values,source,slaAgreement,status:status?'active':'inactive'})},initial?'บันทึก':'เพิ่ม SLA')
       )
+    )
   );
 }
 
-function SlaFormFai({initial,unitName,onClose,onSubmit}){
+function SlaFormFai({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
   const l=window.BA_LEVELS;
   const [level0,setLevel0]=React.useState(initial?initial.level0:'S1');
   const [level1,setLevel1]=React.useState(initial?initial.level1:'S1.1');
   const [name,setName]=React.useState(initial?initial.name:'');
   const [slaAgreement,setSlaAgreement]=React.useState(initial?initial.slaAgreement:'');
   const [servedBy,setServedBy]=React.useState(initial?initial.servedBy:'');
-  const [preparer,setPreparer]=React.useState(initial?initial.preparer:window.CURRENT_USER.employeeId);
+  // ไม่มีช่องให้เลือกผู้กรอกแล้ว — บันทึกเป็นผู้ใช้ที่กำลังกรอกอยู่ให้อัตโนมัติ
+  const preparer=initial?initial.preparer:window.CURRENT_USER.employeeId;
   const periodType='month';
   const [values,setValues]=React.useState(initial&&initial.periodType==='month'?initial.values:periodDefaults('month'));
   const [source,setSource]=React.useState(initial?initial.source:'');
@@ -134,20 +176,27 @@ function SlaFormFai({initial,unitName,onClose,onSubmit}){
   const l1Options=l.l1.filter(x=>x.parent===level0);
   function changeLevel0(v){setLevel0(v);setLevel1('');}
   function setVal(k,v){setValues(o=>({...o,[k]:v}));}
-  const isValid=level0&&level1&&name.trim()!==''&&preparer.trim()!=='';
+  // ฟอร์มระดับฝ่ายบังคับกรอกครบทุกช่อง รวมค่าเป้าหมายทั้ง 12 เดือน
+  const monthsFilled=Object.keys(values).every(k=>String(values[k]).trim()!=='');
+  const isValid=!!level0&&!!level1&&name.trim()!==''&&slaAgreement.trim()!==''&&servedBy.trim()!==''
+    &&source.trim()!==''&&monthsFilled&&String(dueDay).trim()!=='';
 
-  return React.createElement('div',{className:'sla-form-page'},
-      React.createElement('div',{className:'sla-form-page-head'},
-        React.createElement('button',{type:'button',className:'owner-edit-link sla-back-link',onClick:onClose},React.createElement(Icon,{name:'chevron-left',size:14}),'กลับ'),
-        React.createElement('h3',null,initial?'แก้ไข SLA (ระดับฝ่าย)':'เพิ่ม SLA (ระดับฝ่าย)')
+  return React.createElement('div',{className:'modal-overlay',onClick:onClose},
+    React.createElement('div',{className:'modal-card modal-card--lg',onClick:e=>e.stopPropagation()},
+      React.createElement('div',{className:'modal-head'},
+        React.createElement('div',{className:'modal-head-text'},
+          React.createElement('h3',null,initial?'แก้ไข SLA (ระดับฝ่าย)':'เพิ่ม SLA (ระดับฝ่าย)'),
+          React.createElement('p',{className:'modal-head-sub'},'กำหนดตัวชี้วัดและค่าเป้าหมายรายเดือนของฝ่าย')
+        ),
+        React.createElement(SmButton,{variant:'tertiary',size:'sm',iconOnly:true,className:'modal-close',leadingIcon:React.createElement(Icon,{name:'x',size:18}),onClick:onClose,'aria-label':'ปิด'})
       ),
-      React.createElement('div',{className:'sla-form-page-body'},
+      React.createElement('div',{className:'modal-body'},
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'ชื่อฝ่ายที่รายงาน'),
           React.createElement('div',{className:'owner-readonly'},React.createElement('span',null,unitName))
         ),
         React.createElement(SmInputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'ตัวชี้วัดกระบวนการ (ระดับฝ่าย) ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'เช่น ระยะเวลาแก้ไขไฟฟ้าขัดข้อง',size:'md',value:name,onChange:setName}),
-        React.createElement(SmTextarea,{label:'ข้อตกลงระดับการให้บริการ (SLA)',placeholder:'ระบุรายละเอียดข้อตกลงระดับการให้บริการ',size:'md',value:slaAgreement,onChange:setSlaAgreement}),
+        React.createElement(SmTextarea,{label:React.createElement(React.Fragment,null,'ข้อตกลงระดับการให้บริการ (SLA) ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'ระบุรายละเอียดข้อตกลงระดับการให้บริการ',size:'md',value:slaAgreement,onChange:setSlaAgreement}),
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'LEVEL 0 กระบวนการสำคัญ (Key Work Process)',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement(window.SelectMenu,{placeholder:'เลือก Level 0',value:level0,onChange:changeLevel0,options:l.l0.map(o=>({value:o.code,label:o.code+' · '+o.name}))})
@@ -156,21 +205,10 @@ function SlaFormFai({initial,unitName,onClose,onSubmit}){
           React.createElement('label',{className:'modal-label'},'Level 1 — กระบวนการทำงาน (Work Process)',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement(window.SelectMenu,{placeholder:level0?'เลือก Level 1':'เลือก Level 0 ก่อน',disabled:!level0,value:level1,onChange:setLevel1,options:l1Options.map(o=>({value:o.code,label:o.code+' · '+o.name}))})
         ),
-        React.createElement(SmInputField,{fieldType:'default',label:'ผู้รับบริการ SLA',placeholder:'เช่น หน่วยงานที่เกี่ยวข้อง, ผู้ใช้งาน, ทุกหน่วยงาน',size:'md',value:servedBy,onChange:setServedBy}),
-        React.createElement('div',{className:'modal-field'},
-          React.createElement('label',{className:'modal-label'},'ค่าเป้าหมาย ตามผลการรายงาน (ม.ค.–ธ.ค. Free Text)'),
-          React.createElement('div',{className:'period-grid','data-period':'month'},
-            Object.keys(values).map(k=>React.createElement('div',{key:k,className:'period-cell'},
-              React.createElement('span',{className:'period-cell-label'},monthLabel(k)),
-              React.createElement('input',{type:'text',className:'period-input',value:values[k],onChange:e=>setVal(k,e.target.value)})
-            ))
-          )
-        ),
-        React.createElement(SmInputField,{fieldType:'default',label:'แหล่งข้อมูลตรวจสอบ',placeholder:'เช่น ระบบสารบรรณอิเล็กทรอนิกส์ (ddoc.pea.co.th) / KM-Si',size:'md',value:source,onChange:setSource}),
-        React.createElement('div',{className:'modal-field'},
-          React.createElement('label',{className:'modal-label'},'รหัสพนักงานผู้กรอกข้อมูล ',React.createElement('span',{className:'modal-label-required'},'*')),
-          React.createElement(PeoplePicker,{value:preparer,onChange:setPreparer})
-        ),
+        React.createElement(SmInputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'ผู้รับบริการ SLA ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'เช่น หน่วยงานที่เกี่ยวข้อง, ผู้ใช้งาน, ทุกหน่วยงาน',size:'md',value:servedBy,onChange:setServedBy}),
+        React.createElement(PeriodPercentGrid,{values,setVal,required:true}),
+        React.createElement(DueDayField,{value:dueDay,onChange:onDueDayChange,required:true}),
+        React.createElement(SmInputField,{fieldType:'default',label:React.createElement(React.Fragment,null,'แหล่งข้อมูลตรวจสอบ ',React.createElement('span',{className:'modal-label-required'},'*')),placeholder:'เช่น ระบบสารบรรณอิเล็กทรอนิกส์ (ddoc.pea.co.th) / KM-Si',size:'md',value:source,onChange:setSource}),
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'สถานะการใช้งาน'),
           React.createElement('div',{className:'modal-field-row'},
@@ -179,10 +217,12 @@ function SlaFormFai({initial,unitName,onClose,onSubmit}){
           )
         )
       ),
-      React.createElement('div',{className:'sla-form-page-footer'},
+      React.createElement('div',{className:'modal-footer'},
+        !isValid&&React.createElement('span',{className:'modal-footer-hint'},'กรอกข้อมูลให้ครบทุกช่องก่อนจึงจะบันทึกได้'),
         React.createElement(SmButton,{variant:'secondary',size:'md',onClick:onClose},'ยกเลิก'),
         React.createElement(SmButton,{variant:'primary',size:'md',isDisabled:!isValid,onClick:()=>isValid&&onSubmit({formType:'fai',level0,level1,name,owner:unitName,servedBy,preparer,periodType,values,source,slaAgreement,status:status?'active':'inactive'})},initial?'บันทึก':'เพิ่ม SLA')
       )
+    )
   );
 }
 
@@ -208,7 +248,8 @@ function SlaCard({item,onEdit,onDelete}){
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'หน่วยงานรับผิดชอบ'),React.createElement('div',null,item.owner)),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ผู้กรอกข้อมูล'),React.createElement('div',null,emp?emp.name:item.preparer)),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ประเภท'),React.createElement('div',null,item.periodType==='quarter'?'รายไตรมาส':'รายเดือน')),
-      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ค่าเฉลี่ยเป้าหมาย'),React.createElement('div',null,avg!==null?avg:'—')),
+      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ค่าเฉลี่ยเป้าหมาย'),React.createElement('div',null,avg!==null?avg+'%':'—')),
+      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'กำหนดรอบส่ง'),React.createElement('div',null,'วันที่ '+SLA_DUE_DAY+' ของทุกเดือน')),
       item.servedBy&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ผู้รับบริการ SLA'),React.createElement('div',null,item.servedBy)),
       item.source&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'แหล่งข้อมูลตรวจสอบ'),React.createElement('div',null,item.source))
     ),
@@ -487,6 +528,9 @@ function SlaPanel(){
   const [currentNode,setCurrentNode]=React.useState(null);
   const [copyModalOpen,setCopyModalOpen]=React.useState(false);
   const [focusUnit,setFocusUnit]=React.useState(null);
+  // เก็บไว้ใน state ด้วยเพื่อให้การ์ดทุกใบ re-render ตามทันทีเมื่อเปลี่ยนค่ากลาง
+  const [dueDay,setDueDayState]=React.useState(SLA_DUE_DAY);
+  function changeDueDay(v){SLA_DUE_DAY=v;setDueDayState(v);}
 
   function handleSubmit(data){
     if(modal.initial){
@@ -521,8 +565,12 @@ function SlaPanel(){
         React.createElement(SmButton,{variant:'secondary',size:'md',isDisabled:!currentNode,leadingIcon:React.createElement(Icon,{name:'clipboard',size:16}),onClick:()=>setCopyModalOpen(true)},'คัดลอก SLA')
       )
     ),
-    modal?(modal.formType==='fai'?React.createElement(SlaFormFai,{initial:modal.initial,unitName:modal.unitName,onClose:()=>setModal(null),onSubmit:handleSubmit}):React.createElement(SlaFormKong,{initial:modal.initial,unitName:modal.unitName,onClose:()=>setModal(null),onSubmit:handleSubmit})):
+    // ฟอร์มเพิ่ม/แก้ไข SLA เป็น modal ซ้อนบนรายการ ไม่ได้แทนที่ทั้งหน้าเหมือนเดิม
+    // รายการจึงยังอยู่ข้างหลัง ปิด modal แล้วกลับมาที่เดิมทันที
     React.createElement(SlaOverview,{items:items,onAdd:(node,levelIdx)=>setModal({initial:null,formType:levelIdx===1?'fai':'kong',unitName:node.name}),onEdit:item=>setModal({initial:item,formType:item.formType==='fai'?'fai':'kong',unitName:item.owner}),onDelete:item=>setConfirmDelete(item),onSelectNode:setCurrentNode,focusUnit:focusUnit}),
+    modal&&(modal.formType==='fai'
+      ?React.createElement(SlaFormFai,{initial:modal.initial,unitName:modal.unitName,onClose:()=>setModal(null),onSubmit:handleSubmit,dueDay,onDueDayChange:changeDueDay})
+      :React.createElement(SlaFormKong,{initial:modal.initial,unitName:modal.unitName,onClose:()=>setModal(null),onSubmit:handleSubmit,dueDay,onDueDayChange:changeDueDay})),
     copyModalOpen&&currentNode&&React.createElement(CopySlaModal,{sourceNode:currentNode,sourceItems:items.filter(it=>nodeItemMatch(currentNode,it)),year:year,onClose:()=>setCopyModalOpen(false),onCopy:handleCopy}),
     confirmDelete&&React.createElement('div',{className:'modal-overlay',onClick:()=>setConfirmDelete(null)},
       React.createElement('div',{className:'modal-card confirm-modal',onClick:e=>e.stopPropagation()},

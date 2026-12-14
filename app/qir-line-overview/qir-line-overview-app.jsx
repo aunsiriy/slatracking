@@ -2,17 +2,19 @@ const {Button,Badge}=window.DesignSystem_cbd181;
 
 // มุมมองของสายงาน (default) — ติดตามและคัดเลือก QIR ของฝ่ายภายใต้สายงาน
 const QLO_LINE_NAME='สายงานดิจิทัลและการสื่อสาร';
+// ผู้คัดเลือกของแต่ละปี — เก็บรหัสพนักงานและเบอร์ภายในไว้ด้วย ตารางประวัติจะได้ระบุตัวคนได้จริง
+// ไม่ใช่มีแค่ชื่อซึ่งซ้ำกันได้
 const QLO_ROWS=[
-  {year:'2569',recorder:'สวิชญา พฤกษหิรัญ',picked:0,lineAdded:0,date:'—',status:'pending'},
-  {year:'2568',recorder:'สวิชญา พฤกษหิรัญ',picked:6,lineAdded:2,date:'05/10/2568',status:'submitted'},
-  {year:'2567',recorder:'ธงชัย มีนวล',picked:5,lineAdded:1,date:'28/09/2567',status:'submitted'},
-  {year:'2566',recorder:'ธงชัย มีนวล',picked:4,lineAdded:0,date:'01/10/2566',status:'submitted'}
+  {year:'2569',recorder:'สวิชญา พฤกษหิรัญ',recorderId:'489717',recorderExt:'9520',picked:0,lineAdded:0,date:'—',status:'pending'},
+  {year:'2568',recorder:'สวิชญา พฤกษหิรัญ',recorderId:'489717',recorderExt:'9520',picked:6,lineAdded:2,date:'05/10/2568',status:'submitted'},
+  {year:'2567',recorder:'ธงชัย มีนวล',recorderId:'327575',recorderExt:'6844',picked:5,lineAdded:1,date:'28/09/2567',status:'submitted'},
+  {year:'2566',recorder:'ธงชัย มีนวล',recorderId:'327575',recorderExt:'6844',picked:4,lineAdded:0,date:'01/10/2566',status:'submitted'}
 ];
 // มุมมองของเขต — ใช้ flow เดียวกัน แต่คัดเลือก QIR จาก 3 ฝ่ายในเขต + 1 กองสนับสนุนงานเขต แทน
 const QLO_ZONE_ROWS=[
-  {year:'2569',recorder:'ดำรงค์ ศักดิ์สิทธิ์',picked:0,lineAdded:0,date:'—',status:'pending'},
-  {year:'2568',recorder:'ดำรงค์ ศักดิ์สิทธิ์',picked:4,lineAdded:1,date:'03/10/2568',status:'submitted'},
-  {year:'2567',recorder:'ดำรงค์ ศักดิ์สิทธิ์',picked:3,lineAdded:0,date:'25/09/2567',status:'submitted'}
+  {year:'2569',recorder:'ดำรงค์ ศักดิ์สิทธิ์',recorderId:'481203',recorderExt:'7103',picked:0,lineAdded:0,date:'—',status:'pending'},
+  {year:'2568',recorder:'ดำรงค์ ศักดิ์สิทธิ์',recorderId:'481203',recorderExt:'7103',picked:4,lineAdded:1,date:'03/10/2568',status:'submitted'},
+  {year:'2567',recorder:'ดำรงค์ ศักดิ์สิทธิ์',recorderId:'481203',recorderExt:'7103',picked:3,lineAdded:0,date:'25/09/2567',status:'submitted'}
 ];
 const QLO_SCOPE_ROWS={line:QLO_ROWS,zone:QLO_ZONE_ROWS};
 
@@ -436,7 +438,11 @@ function App(){
               React.createElement('tbody',null,filtered.map(r=>
                 React.createElement('tr',{key:r.year,className:'qlo-row',onClick:()=>openRow(r)},
                   React.createElement('td',null,'ปี '+r.year),
-                  React.createElement('td',null,r.recorder),
+                  React.createElement('td',null,
+                    React.createElement('div',{className:'qlo-person-name'},r.recorder),
+                    React.createElement('div',{className:'qlo-person-meta'},
+                      'รหัส '+r.recorderId+' · เบอร์ภายใน '+r.recorderExt)
+                  ),
                   React.createElement('td',null,r.picked?r.picked+' ข้อเสนอ':'—'),
                   React.createElement('td',null,r.lineAdded?r.lineAdded+' รายการ':'—'),
                   React.createElement('td',null,

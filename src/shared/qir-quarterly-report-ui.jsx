@@ -137,6 +137,24 @@ function QqModalTabs({view,setView,historyCount}){
   );
 }
 
+// หารหัสพนักงาน/เบอร์ภายในจากชื่อ เพื่อให้การ์ดผู้รายงานระบุตัวคนได้ ไม่ใช่มีแค่ชื่อ
+// ดู EMPLOYEES (ชุดเดียวกับที่ฟอร์มรายงาน SLA ใช้) ก่อน แล้วค่อย fallback ไปที่ผู้ใช้ที่ล็อกอิน
+function qqPersonMeta(name){
+  if(!name)return null;
+  const dir=window.LF_EMPLOYEES||{};
+  const id=Object.keys(dir).find(k=>dir[k].name===name);
+  if(id)return {empId:id,ext:dir[id].tel};
+  const e=(window.EMPLOYEES||[]).find(x=>x.name===name);
+  if(e)return {empId:e.id,ext:e.ext};
+  const u=window.LF_CURRENT_USER;
+  if(u&&u.name===name)return {empId:u.empId,ext:u.tel};
+  return null;
+}
+function qqPersonMetaLine(meta){
+  if(!meta)return null;
+  return 'รหัส '+meta.empId+' · เบอร์ภายใน '+meta.ext;
+}
+
 // ถามยืนยันก่อน เพราะการกดยืนยันคือการปิดรายงานของไตรมาสนั้นและนับเป็น "ส่งรายงานแล้ว" ทันที
 // (ยังแก้ไขภายหลังได้ แต่ทุกการแก้จะถูกบันทึกไว้ในแท็บประวัติการแก้ไข จึงบอกไว้ให้ชัด)
 function QqConfirmModal({process,quarter,total,onCancel,onConfirm}){
@@ -224,6 +242,7 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
   }
 
   const history=(existing&&existing.history)||[];
+  const reporterName=readOnly?((existing&&existing.reportedBy)||'-'):(window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-');
   return React.createElement(React.Fragment,null,
     React.createElement(QqModalTabs,{view,setView,historyCount:history.length}),
     view==='hist'?React.createElement(React.Fragment,null,
@@ -278,14 +297,17 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
           React.createElement('span',{className:'report-field-label'},React.createElement(Icon,{name:'edit',size:13}),'ผู้สรุป/รายงานผล'),
           // ตอนกรอกให้ขึ้นชื่อคนที่เข้ามากรอกตอนนี้ (ซึ่งคือชื่อที่จะถูกบันทึกลงไปจริง)
           // ไม่ใช่ชื่อผู้รายงานคนก่อน เพราะไม่ได้ล็อกว่าต้องเป็นคนเดิมเท่านั้น
-          React.createElement('div',{className:'qq-people-name'},
-            readOnly?((existing&&existing.reportedBy)||'-'):(window.LF_CURRENT_USER?window.LF_CURRENT_USER.name:'-')),
+          React.createElement('div',{className:'qq-people-name'},reporterName),
+          qqPersonMetaLine(qqPersonMeta(reporterName))&&
+            React.createElement('div',{className:'qq-people-meta'},qqPersonMetaLine(qqPersonMeta(reporterName))),
           React.createElement('div',{className:'qq-people-note'},
             readOnly?'รายงานเมื่อ '+existing.reportedAt:'บันทึกชื่อผู้ที่กดยืนยันและเวลาให้อัตโนมัติ')
         ),
         React.createElement('div',{className:'qq-people-card'},
           React.createElement('span',{className:'report-field-label'},React.createElement(Icon,{name:'check-circle',size:13}),window.QIR_QUARTERLY_APPROVER.position),
           React.createElement('div',{className:'qq-people-name'},window.QIR_QUARTERLY_APPROVER.name),
+          React.createElement('div',{className:'qq-people-meta'},
+            'รหัส '+window.QIR_QUARTERLY_APPROVER.empId+' · เบอร์ภายใน '+window.QIR_QUARTERLY_APPROVER.ext),
           React.createElement('div',{className:'qq-people-note'},'ผู้อนุมัติของหน่วยงาน')
         )
       )

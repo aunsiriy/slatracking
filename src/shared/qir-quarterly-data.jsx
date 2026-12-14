@@ -17,7 +17,7 @@ const QIR_QUARTERLY_QUARTERS=[
   {key:'q3',index:2,label:'ไตรมาส 3',range:'เม.ย.-มิ.ย. 2569'},
   {key:'q4',index:3,label:'ไตรมาส 4',range:'ก.ค.-ก.ย. 2569',isCurrent:true}
 ];
-const QIR_QUARTERLY_APPROVER={name:'ปราณี มั่นคง',position:'ผู้ช่วยผู้ว่าการดิจิทัลและการสื่อสาร (ดิจิทัล)'};
+const QIR_QUARTERLY_APPROVER={name:'ปราณี มั่นคง',empId:'470915',ext:'9501',position:'ผู้ช่วยผู้ว่าการดิจิทัลและการสื่อสาร (ดิจิทัล)'};
 
 // Deterministic mock progress curves (cumulative % at the end of each quarter) — picked
 // per activity so some finish early (locked at 100 going forward) and some are still
