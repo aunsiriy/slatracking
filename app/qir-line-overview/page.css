@@ -218,3 +218,6 @@ button.qq-cell:focus-visible{outline:2px solid var(--pea-border-brand);outline-o
 .qqc-list strong{color:var(--pea-text-primary);font-weight:700}
 .qqc-foot{display:flex;gap:10px;margin-top:14px;width:100%}
 .qqc-foot>*{flex:1}
+
+.qq-lock-note{display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--pea-border-secondary);background:var(--pea-bg-secondary);font-size:12.5px;line-height:1.5;color:var(--pea-text-secondary)}
+.qq-lock-note i{flex-shrink:0;margin-top:1px;color:var(--pea-text-quaternary)}

@@ -1,6 +1,7 @@
 'use client';
 
 import '@/src/shared/icons.jsx';
+import '@/src/shared/org-abbr.jsx';
 import '@/src/shared/select-menu.jsx';
 import '@/src/shared/ba-sla-data.jsx';
 import '@/src/shared/page-header.jsx';

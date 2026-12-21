@@ -31,6 +31,11 @@ function KpiCards({data,showAll}){
   );
 }
 
+// ให้เลือกได้ครบทั้ง 12 เดือน ไม่ใช่เฉพาะเดือนที่มีข้อมูลอยู่แล้ว
+// เดือนที่ยังไม่มีรายการจะขึ้นสถานะว่างตามปกติ
+const SLA_MONTHS_TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+  'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
 function ListSection({data,year,setYear,showAll,setShowAll}){
   // ดูรายละเอียดรายรายการได้เฉพาะหน่วยงานของตัวเอง — มุมมอง "ดูหน่วยงานอื่น" เปิดรายละเอียดได้เฉพาะ กนอ.
   const canOpenDetail=SO_IS_ADMIN||!showAll;
@@ -58,7 +63,7 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
         'รอบรายงาน'
       ),
       React.createElement(window.SelectMenu,{style:{width:'220px'},value:month,onChange:setMonth,
-        options:[{value:'all',label:'ทุกรอบเดือน'},...months.map(mo=>({value:mo,label:'รอบเดือน'+mo+' '+year}))]}),
+        options:[{value:'all',label:'ทุกรอบเดือน'},...SLA_MONTHS_TH.map(mo=>({value:mo,label:'รอบเดือน'+mo+' '+year}))]}),
       React.createElement('div',{className:'oyear-filter'},
         window.SLA_OVERVIEW_YEARS.map(y=>React.createElement('button',{key:y,className:'oyear-btn'+(y===year?' is-active':''),onClick:()=>setYear(y)},'ปี '+y))
       ),
@@ -68,7 +73,7 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
     React.createElement('div',{className:'oslatable-scroll'},
       React.createElement('table',{className:'oslatable'},
         React.createElement('thead',null,React.createElement('tr',null,
-          ['รหัส','กระบวนการ','ข้อตกลงการให้บริการ (SLA)','หน่วยงานที่รับผิดชอบ','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ']
+          ['รหัสกระบวนการตาม BA','ชื่อกระบวนการตาม BA','ข้อตกลงการให้บริการ (SLA)','หน่วยงานที่รับผิดชอบ','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ']
             .concat(canOpenDetail?['']:[]).map((h,i)=>React.createElement('th',{key:i},h))
         )),
         React.createElement('tbody',null,
@@ -82,7 +87,15 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
               React.createElement('td',{className:'oslatable-process'},it.process),
               React.createElement('td',{className:'oslatable-sla'},it.sla),
               React.createElement('td',null,it.dept),
-              React.createElement('td',null,it.recorder),
+              React.createElement('td',{className:'oslatable-person'},(()=>{
+                // ชื่อผู้บันทึก พร้อมสังกัดและเบอร์ภายใน เพื่อให้ติดต่อกลับได้โดยไม่ต้องไปเปิดทะเบียนพนักงาน
+                const meta=window.slaRecorderMeta?window.slaRecorderMeta(it.recorder):null;
+                return React.createElement(React.Fragment,null,
+                  React.createElement('div',{className:'oslatable-person-name'},it.recorder),
+                  meta&&React.createElement('div',{className:'oslatable-person-unit'},meta.pos+' / '+window.slaUnitLabel(meta)),
+                  meta&&React.createElement('div',{className:'oslatable-person-ext'},'เบอร์ '+meta.ext)
+                );
+              })()),
               React.createElement('td',{className:'oslatable-date'},it.date||'-'),
               React.createElement('td',null,React.createElement(Badge,{label:st.label,type:'pill-color',color:st.color,size:'sm'})),
               canOpenDetail&&React.createElement('td',{className:'oslatable-action'},

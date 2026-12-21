@@ -197,7 +197,7 @@ button{font-family:inherit}
 .modal-path-sep{color:var(--pea-text-quaternary);flex-shrink:0}
 .modal-path-current{font-weight:600;color:var(--pea-text-brand-secondary)}
 .modal-field{display:flex;flex-direction:column;gap:10px}
-.modal-field-row{flex-direction:row;align-items:center;gap:12px}
+.modal-field-row{display:flex;flex-direction:row;align-items:center;gap:12px}
 .sm-status-text{font-size:13.5px;font-weight:600;color:var(--pea-text-secondary)}
 .modal-label{font-size:13px;font-weight:600;color:var(--pea-text-secondary)}
 .modal-label-required{color:var(--pea-fg-error-primary)}
@@ -222,7 +222,7 @@ button{font-family:inherit}
 .sla-card-title{font-size:16px;font-weight:700;color:var(--pea-text-primary);margin:0}
 .sla-card-agreement{font-size:13.5px;color:var(--pea-text-primary);font-weight:500;line-height:1.5}
 .sla-card>div>.report-field-label{display:block;font-size:11.5px;font-weight:600;color:var(--pea-text-tertiary);margin-bottom:2px}
-.sla-card-meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sla-card-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}
 .sla-card-meta-grid .report-field-label{font-size:11.5px;font-weight:600;color:var(--pea-text-tertiary);display:block}
 .sla-card-meta-grid>div>div{font-size:13.5px;color:var(--pea-text-primary);font-weight:500;margin-top:2px}
 .sla-card-actions{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--pea-border-tertiary);padding-top:12px}
@@ -249,7 +249,7 @@ button{font-family:inherit}
 .due-day-warn strong{color:var(--pea-utility-orange-700,#b93815);font-weight:700}
 .period-avg{font-size:13px;color:var(--pea-text-secondary);margin-top:2px}
 .sla-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
-.sla-stat-grid--5{grid-template-columns:repeat(5,1fr)}
+.sla-stat-grid--4{grid-template-columns:repeat(4,1fr)}
 .sla-stat-card{border:1px solid var(--pea-border-secondary);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
 .sla-stat-card--warn{border-color:var(--pea-utility-warning-300);background:var(--pea-utility-warning-25)}
 .sla-stat-label{font-size:13px;color:var(--pea-text-tertiary);font-weight:600}
@@ -338,3 +338,6 @@ button{font-family:inherit}
 .org-scope-level--kong{background:var(--pea-bg-secondary);color:var(--pea-text-tertiary)}
 .org-scope-name{min-width:0}
 .org-scope-inside{flex:none;margin-left:auto;font-size:11px;font-weight:600;color:var(--pea-fg-brand-primary)}
+
+/* หน่วยงานที่ยังไม่มีตัวย่อจริง แสดงรหัสจากผังองค์กรแทน ทำให้จางลงเพื่อไม่ให้อ่านสับสนกับตัวย่อ */
+.org-abbr--code{color:var(--pea-text-quaternary)}

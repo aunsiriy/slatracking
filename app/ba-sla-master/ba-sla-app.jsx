@@ -36,7 +36,7 @@ function filterTree(nodes,search){
   function walk(list){
     return list.reduce((acc,n)=>{
       const children=n.children?walk(n.children):[];
-      const selfMatch=n.name.toLowerCase().includes(s)||n.code.toLowerCase().includes(s)||n.level.toLowerCase().includes(s)||deriveOrgAbbr(n.name,n.level).toLowerCase().includes(s);
+      const selfMatch=n.name.toLowerCase().includes(s)||n.code.toLowerCase().includes(s)||n.level.toLowerCase().includes(s)||window.orgAbbrLabel(n.name,n.code).toLowerCase().includes(s);
       if(selfMatch||children.length){
         acc.push({...n,children,_forceOpen:true});
       }
@@ -46,60 +46,7 @@ function filterTree(nodes,search){
   return walk(nodes);
 }
 
-// Known real PEA abbreviations for units named explicitly elsewhere in this app's mock
-// data — kept exact so this column agrees with every other page, everything else falls
-// back to the generic heuristic below.
-const ORG_ABBR_OVERRIDES={
-  'สายงานดิจิทัลและการสื่อสาร':'สายงาน ดส.',
-  'ฝ่ายพัฒนาระบบดิจิทัล':'ฝพจ.',
-  'กองออกแบบและพัฒนาระบบดิจิทัล 1':'กอพ. 1'
-};
-// Unit names rarely break into space-separated words, so a plain word-initial
-// abbreviation isn't possible — this maps the recurring vocabulary in this org chart
-// to the consonant PEA conventionally uses for it. Anything not listed here falls back
-// to its own first character, so every row still gets a short, deterministic mock value.
-const ORG_ABBR_WORD_LETTER={
-  'ดิจิทัล':'จ','สื่อสาร':'ส','พัฒนา':'พ','ระบบ':'ร','ออกแบบ':'อ','บริหาร':'บ','ปฏิบัติ':'ป',
-  'วิศวกรรม':'ว','บริการ':'บ','จัดการ':'จ','วางแผน':'ว','ยุทธศาสตร์':'ย','องค์กร':'อ',
-  'เปลี่ยนแปลง':'ปล','ทรัพยากร':'ทบ','บุคคล':'บค','กฎหมาย':'กม','ตรวจสอบ':'ตส','ลูกค้า':'ลค',
-  'ตลาด':'ตล','ธุรกิจ':'ธก','เทคโนโลยี':'ทค','สารสนเทศ':'สท','สิ่งแวดล้อม':'สว','ความปลอดภัย':'คป',
-  'คุณภาพ':'คภ','งบประมาณ':'งป','ประชาสัมพันธ์':'ปช','การเงิน':'งก','บัญชี':'บช','ก่อสร้าง':'กส',
-  'สถานีไฟฟ้า':'สฟ','สายไฟฟ้า':'สฟ','มิเตอร์':'มต','คลังพัสดุ':'คพ','ซ่อมบำรุง':'ซบ','ตรวจการ':'ตก',
-  'จำหน่าย':'จน','ไฟฟ้า':'ฟฟ','มาตรฐาน':'มฐ','จัดซื้อ':'จซ','จัดจ้าง':'จจ','ประเมินผล':'ปม',
-  'แผนงาน':'ผง','สนับสนุน':'สน','เครือข่าย':'คข','อุปกรณ์':'อป','โยธา':'ยธ'
-};
-const ORG_ABBR_SKIP_WORDS=['และ','การ','ของ','ที่','ใน','เพื่อ','ให้','ด้วย','เป็น','ต่อ','จาก','ไป','มา','กับ','หรือ','แห่ง','งาน'];
-const ORG_ABBR_LEVEL_PREFIX={
-  'กลุ่มเครือข่ายและบริการ':{word:'สายงาน',letters:''},'กลุ่มธุรกิจจำหน่าย บริการ':{word:'สายงาน',letters:''},
-  'กลุ่มธุรกิจลงทุน':{word:'สายงาน',letters:''},'กลุ่มยุทธศาสตร์พัฒนา':{word:'สายงาน',letters:''},
-  'กลุ่มสนับสนุน':{word:'สายงาน',letters:''},'สายงาน':{word:'สายงาน',letters:''},
-  'ฝ่าย/สำนัก':{word:'',letters:'ฝ'},'กอง/ร.ร.ช่าง กฟภ./สนง.':{word:'',letters:'กอ'},'แผนก/ส่วนงาน':{word:'',letters:'ผ'}
-};
-function deriveOrgAbbr(name,level){
-  if(ORG_ABBR_OVERRIDES[name])return ORG_ABBR_OVERRIDES[name];
-  const trailingNumMatch=name.match(/\s*(\d+)\s*$/);
-  const trailingNum=trailingNumMatch?trailingNumMatch[1]:'';
-  let body=(trailingNumMatch?name.slice(0,trailingNumMatch.index):name).trim();
-  const prefix=ORG_ABBR_LEVEL_PREFIX[level];
-  if(prefix){
-    if(prefix.word&&body.startsWith(prefix.word))body=body.slice(prefix.word.length);
-    else if(!prefix.word){
-      ['ฝ่าย','สำนัก','กอง','แผนก'].forEach(w=>{if(body.startsWith(w))body=body.slice(w.length);});
-    }
-  }
-  const letters=[];
-  let rest=body;
-  while(rest.length&&letters.length<2){
-    const skip=ORG_ABBR_SKIP_WORDS.find(w=>rest.startsWith(w));
-    if(skip){rest=rest.slice(skip.length);continue;}
-    const known=Object.keys(ORG_ABBR_WORD_LETTER).find(w=>rest.startsWith(w));
-    if(known){letters.push(ORG_ABBR_WORD_LETTER[known]);rest=rest.slice(known.length);continue;}
-    letters.push(rest[0]);
-    rest=rest.slice(1);
-  }
-  const head=(prefix&&prefix.word?prefix.word+' ':'')+(prefix?prefix.letters:'');
-  return head+letters.join('')+'.'+(trailingNum?' '+trailingNum:'');
-}
+// ตัวย่อหน่วยงานใช้ของกลางจาก src/shared/org-abbr.jsx (window.ORG_ABBR, orgAbbrLabel, orgAbbrOf)
 
 function OrgTreeNode({node,depth,allOpen}){
   const [open,setOpen]=React.useState(depth<1);
@@ -110,7 +57,7 @@ function OrgTreeNode({node,depth,allOpen}){
     React.createElement('div',{className:'org-row',style:{paddingLeft:depth*24}},
       hasChildren?React.createElement(Button,{variant:'tertiary',size:'sm',iconOnly:true,className:'org-caret',onClick:()=>setOpen(v=>!v),leadingIcon:React.createElement(Icon,{name:open?'chevron-down':'chevron-right',size:15})}):React.createElement('span',{className:'org-caret-spacer'}),
       React.createElement('span',{className:'org-name'},node.name),
-      React.createElement('span',{className:'org-abbr'},deriveOrgAbbr(node.name,node.level)),
+      React.createElement('span',{className:'org-abbr'+(window.orgAbbrOf(node.name)?'':' org-abbr--code')},window.orgAbbrLabel(node.name,node.code)),
       React.createElement(Badge,{label:node.status==='active'?'ใช้งาน':'ปิดใช้งาน',type:'pill-color',color:node.status==='active'?'success':'gray',size:'sm'})
     ),
     hasChildren&&open&&React.createElement('div',{className:'org-children'},
@@ -475,7 +422,8 @@ function ArchLevel2Row({node,l0,l1,group,index,onEdit,onDelete,onReorder}){
 }
 
 function ArchLevel1Row({node,group,l0,index,onEdit,onDelete,onAddL2,onEditL2,onDeleteL2,onReorder,onReorderL2}){
-  const [open,setOpen]=React.useState(false);
+  // กางถึงระดับ Level 2 ให้ตั้งแต่เปิดหน้า จะได้เห็นงาน (Jobs) ทั้งหมดโดยไม่ต้องกดทีละแถว
+  const [open,setOpen]=React.useState(true);
   const [dragOver,setDragOver]=React.useState(false);
   const [dragging,setDragging]=React.useState(false);
   const hasChildren=node.children&&node.children.length>0;

@@ -7,12 +7,15 @@ const {Button,Badge,InputField,Textarea}=window.DesignSystem_cbd181;
 // ภาพรวมรายไตรมาส — one row per QIR item the line already selected (own + dept-selected),
 // one status cell per quarter. Pulled live from window.qqBuildProcesses() so it always
 // matches whatever was confirmed on the selection-detail page. Each cell is the single
-// entry point into reporting: a future quarter is inert, the current quarter's cell opens
-// the editable form (whether or not anything's been reported yet), and a past quarter's
-// cell opens a read-only view of what was submitted.
+// entry point into reporting: a future quarter is inert; the current quarter's cell opens
+// the editable form while nothing has been confirmed yet (no record, or a saved draft);
+// once "ยืนยันการรายงาน" is pressed the quarter locks, so that cell and every past
+// quarter's cell open a read-only view of what was submitted.
 function QqOverviewCell({process,quarter,onOpen}){
   const rec=window.QQ_STORE.get(window.QIR_QUARTERLY_YEAR,process.key,quarter.key);
   const isCurrent=!!quarter.isCurrent;
+  const submitted=!!rec&&rec.status==='submitted';
+  const editable=isCurrent&&!submitted;
   if(!rec&&!isCurrent)return React.createElement('div',{className:'qq-cell qq-cell--future'},
     React.createElement(Icon,{name:'clock',size:14}),'ยังไม่ถึงรอบ'
   );
@@ -22,9 +25,9 @@ function QqOverviewCell({process,quarter,onOpen}){
     React.createElement('span',{className:'qq-cell-todo-cta'},'กรอกรายงาน ',React.createElement(Icon,{name:'arrow-right',size:12}))
   );
   const total=window.qqProcessTotal(process,quarter.index);
-  return React.createElement('button',{type:'button',className:'qq-cell',onClick:()=>onOpen(process,quarter,isCurrent?'edit':'view')},
+  return React.createElement('button',{type:'button',className:'qq-cell',onClick:()=>onOpen(process,quarter,editable?'edit':'view')},
     React.createElement('div',{className:'qq-cell-head'},
-      React.createElement(Badge,{label:'ส่งรายงานแล้ว',type:'pill-color',color:'success',size:'sm'}),
+      React.createElement(Badge,{label:submitted?'ส่งรายงานแล้ว':'บันทึกร่าง',type:'pill-color',color:submitted?'success':'warning',size:'sm'}),
       React.createElement('span',{className:'qq-cell-pct'},total+'%')
     ),
     React.createElement('div',{className:'qq-progress'},React.createElement('div',{className:'qq-progress-bar',style:{width:total+'%'}})),
@@ -166,7 +169,7 @@ function QqConfirmModal({process,quarter,total,onCancel,onConfirm}){
         quarter.label+' ('+quarter.range+') · '+process.title+' · ความคืบหน้ารวม '+total+'%'),
       React.createElement('ul',{className:'qqc-list'},
         React.createElement('li',null,'ยืนยันแล้วไตรมาสนี้จะขึ้นเป็น ',React.createElement('strong',null,'"ส่งรายงานแล้ว"'),' ทันที และส่งต่อให้ '+window.QIR_QUARTERLY_APPROVER.name+' รับรอง'),
-        React.createElement('li',null,'ยังกลับมาแก้ไขได้ภายหลัง โดยทุกการแก้ไขจะถูกบันทึกไว้ในแท็บ ',React.createElement('strong',null,'"ประวัติการแก้ไข"'),' ว่าใครแก้อะไรเมื่อไหร่'),
+        React.createElement('li',null,React.createElement('strong',null,'ยืนยันแล้วจะกลับมาแก้ไขไม่ได้'),' ไตรมาสนี้จะถูกล็อก เปิดดูได้อย่างเดียว'),
         React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อนได้')
       ),
       React.createElement('div',{className:'qqc-foot'},
@@ -258,6 +261,11 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
           React.createElement('h2',{className:'qq-form-title'},process.title)
         ),
         submitted&&React.createElement(Badge,{label:'ส่งรายงานแล้ว',type:'pill-color',color:'success',size:'sm'})
+      ),
+      // ยืนยันการรายงานแล้ว = ล็อก บอกเหตุผลไว้ด้วย ไม่ปล่อยให้ผู้ใช้งงว่าทำไมพิมพ์ไม่ได้
+      readOnly&&submitted&&React.createElement('div',{className:'qq-lock-note'},
+        React.createElement(Icon,{name:'lock-01',size:15}),
+        React.createElement('span',null,'ไตรมาสนี้ยืนยันการรายงานไปแล้ว จึงแก้ไขไม่ได้ ดูว่าใครแก้อะไรไปบ้างได้ที่แท็บ "ประวัติการแก้ไข"')
       ),
       React.createElement('div',{className:'qq-table-wrap'},
         React.createElement('table',{className:'ltable qq-table'},

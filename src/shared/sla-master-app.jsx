@@ -91,14 +91,16 @@ function SlaFormKong({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
   const [level0,setLevel0]=React.useState(initial?initial.level0:'S1');
   const [level1,setLevel1]=React.useState(initial?initial.level1:'S1.1');
   const [level2,setLevel2]=React.useState(initial?initial.level2:'');
-  const [name,setName]=React.useState(initial?initial.name:'');
-  const [slaAgreement,setSlaAgreement]=React.useState(initial?initial.slaAgreement:'');
-  const [servedBy,setServedBy]=React.useState(initial?initial.servedBy:'');
+  const [name,setName]=React.useState((initial&&initial.name)||'');
+  const [slaAgreement,setSlaAgreement]=React.useState((initial&&initial.slaAgreement)||'');
+  // SLA เก่าบางข้อยังไม่มีผู้รับบริการ/แหล่งข้อมูล — ต้อง fallback เป็น '' ไม่งั้นฟอร์มพังตอนกดแก้ไข
+  const [servedBy,setServedBy]=React.useState((initial&&initial.servedBy)||'');
   // ไม่มีช่องให้เลือกผู้กรอกแล้ว — บันทึกเป็นผู้ใช้ที่กำลังกรอกอยู่ให้อัตโนมัติ
   const preparer=initial?initial.preparer:window.CURRENT_USER.employeeId;
   const periodType='month';
-  const [values,setValues]=React.useState(initial?initial.values:periodDefaults('month'));
-  const [source,setSource]=React.useState(initial?initial.source:'');
+  // ค่าเป้าหมายเป็นรายเดือนแล้ว ข้อมูลเก่าที่เก็บเป็นรายไตรมาสจึงต้องเริ่มจากกริด 12 เดือน
+  const [values,setValues]=React.useState(initial&&initial.periodType==='month'?initial.values:periodDefaults('month'));
+  const [source,setSource]=React.useState((initial&&initial.source)||'');
   const [status,setStatus]=React.useState(initial?initial.status!=='inactive':true);
 
   const l1Options=l.l1.filter(x=>x.parent===level0);
@@ -145,7 +147,7 @@ function SlaFormKong({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'สถานะการใช้งาน'),
           React.createElement('div',{className:'modal-field-row'},
-            React.createElement(SmToggle,{checked:status,onChange:setStatus}),
+            React.createElement(SmToggle,{size:'md',isChecked:status,onChange:setStatus,ariaLabel:'สถานะการใช้งาน'}),
             React.createElement('span',{className:'sm-status-text'},status?'เปิดใช้งาน':'ปิดใช้งาน')
           )
         )
@@ -163,14 +165,14 @@ function SlaFormFai({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
   const l=window.BA_LEVELS;
   const [level0,setLevel0]=React.useState(initial?initial.level0:'S1');
   const [level1,setLevel1]=React.useState(initial?initial.level1:'S1.1');
-  const [name,setName]=React.useState(initial?initial.name:'');
-  const [slaAgreement,setSlaAgreement]=React.useState(initial?initial.slaAgreement:'');
-  const [servedBy,setServedBy]=React.useState(initial?initial.servedBy:'');
+  const [name,setName]=React.useState((initial&&initial.name)||'');
+  const [slaAgreement,setSlaAgreement]=React.useState((initial&&initial.slaAgreement)||'');
+  const [servedBy,setServedBy]=React.useState((initial&&initial.servedBy)||'');
   // ไม่มีช่องให้เลือกผู้กรอกแล้ว — บันทึกเป็นผู้ใช้ที่กำลังกรอกอยู่ให้อัตโนมัติ
   const preparer=initial?initial.preparer:window.CURRENT_USER.employeeId;
   const periodType='month';
   const [values,setValues]=React.useState(initial&&initial.periodType==='month'?initial.values:periodDefaults('month'));
-  const [source,setSource]=React.useState(initial?initial.source:'');
+  const [source,setSource]=React.useState((initial&&initial.source)||'');
   const [status,setStatus]=React.useState(initial?initial.status!=='inactive':true);
 
   const l1Options=l.l1.filter(x=>x.parent===level0);
@@ -212,7 +214,7 @@ function SlaFormFai({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'สถานะการใช้งาน'),
           React.createElement('div',{className:'modal-field-row'},
-            React.createElement(SmToggle,{checked:status,onChange:setStatus}),
+            React.createElement(SmToggle,{size:'md',isChecked:status,onChange:setStatus,ariaLabel:'สถานะการใช้งาน'}),
             React.createElement('span',{className:'sm-status-text'},status?'เปิดใช้งาน':'ปิดใช้งาน')
           )
         )
@@ -232,7 +234,6 @@ function SlaCard({item,onEdit,onDelete}){
   const l1=l.l1.find(x=>x.code===item.level1);
   const l2=item.level2?l.l2.find(x=>x.code===item.level2):null;
   const avg=avgOf(item.values||{});
-  const emp=window.EMPLOYEES.find(e=>e.id===item.preparer);
   return React.createElement('div',{className:'sla-card'},
     React.createElement('div',{className:'sla-card-top'},
       React.createElement('div',{className:'sla-card-breadcrumb'},[
@@ -246,12 +247,10 @@ function SlaCard({item,onEdit,onDelete}){
     item.slaAgreement&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ข้อตกลงการให้บริการ (SLA)'),React.createElement('div',{className:'sla-card-agreement'},item.slaAgreement)),
     React.createElement('div',{className:'sla-card-meta-grid'},
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'หน่วยงานรับผิดชอบ'),React.createElement('div',null,item.owner)),
-      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ผู้กรอกข้อมูล'),React.createElement('div',null,emp?emp.name:item.preparer)),
-      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ประเภท'),React.createElement('div',null,item.periodType==='quarter'?'รายไตรมาส':'รายเดือน')),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ค่าเฉลี่ยเป้าหมาย'),React.createElement('div',null,avg!==null?avg+'%':'—')),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'กำหนดรอบส่ง'),React.createElement('div',null,'วันที่ '+SLA_DUE_DAY+' ของทุกเดือน')),
-      item.servedBy&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ผู้รับบริการ SLA'),React.createElement('div',null,item.servedBy)),
-      item.source&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'แหล่งข้อมูลตรวจสอบ'),React.createElement('div',null,item.source))
+      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ผู้รับบริการ SLA'),React.createElement('div',null,item.servedBy||'—')),
+      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'แหล่งข้อมูลตรวจสอบ'),React.createElement('div',null,item.source||'—'))
     ),
     React.createElement('div',{className:'sla-card-actions'},
       React.createElement(SmButton,{variant:'tertiary',size:'sm',leadingIcon:React.createElement(Icon,{name:'edit',size:14}),onClick:onEdit},'แก้ไข'),
@@ -311,27 +310,25 @@ function buildOrgSlaTree(){
   });
   return flat.filter(n=>n.children?n.children.length>0:true);
 }
-function treeSlaSum(node){return node.children?node.children.reduce((a,c)=>a+treeSlaSum(c),0):(node.slaCount||0);}
 function treeRespSum(node){return node.children?node.children.reduce((a,c)=>a+treeRespSum(c),0):(node.responsibleCount||0);}
 function treeAllAssigned(node){return node.children?node.children.every(treeAllAssigned):node.responsibleCount>0;}
 function nodeItemMatch(node,item){return node.children?(!item.level2&&item.owner===node.name):(!!item.level2&&item.owner===node.name);}
 function leafNames(node,acc){if(!node.children){acc.push(node.name);return acc;}node.children.forEach(c=>leafNames(c,acc));return acc;}
 function realSlaCount(node,items){const names=leafNames(node,[]);return items.filter(it=>names.includes(it.owner)).length;}
 function realAssignedUnits(node,items){const names=leafNames(node,[]);const withSla=new Set(items.filter(it=>names.includes(it.owner)).map(it=>it.owner));return withSla.size;}
-function treeLeafCount(node){return node.children?node.children.reduce((a,c)=>a+treeLeafCount(c),0):1;}
-function countUnassigned(node){
-  if(!node.children)return node.responsibleCount===0?1:0;
-  return node.children.reduce((a,c)=>a+countUnassigned(c),0);
+// กรองสถานะจาก SLA จริงของหน่วยงานนั้น (เปิด/ปิดใช้งาน) ไม่ใช่จากการกำหนดผู้กรอกอีกต่อไป
+function nodeStatusMatch(node,statusFilter,items){
+  if(statusFilter==='all')return true;
+  return items.some(it=>it.owner===node.name&&(statusFilter==='inactive'?it.status==='inactive':it.status!=='inactive'));
 }
-function treeFilter(node,q,statusFilter){
-  if(!node.children){
-    const matchQ=!q||node.name.includes(q);
-    const matchStatus=statusFilter==='all'||(statusFilter==='assigned'?node.responsibleCount>0:node.responsibleCount===0);
-    return matchQ&&matchStatus?node:null;
-  }
-  const selfMatch=!q||node.name.includes(q);
-  const kids=node.children.map(c=>treeFilter(c,selfMatch?'':q,statusFilter)).filter(Boolean);
-  return kids.length?{...node,children:kids}:null;
+function treeFilter(node,q,statusFilter,items){
+  const matchQ=!q||node.name.includes(q);
+  const selfMatch=matchQ&&nodeStatusMatch(node,statusFilter,items);
+  if(!node.children)return selfMatch?node:null;
+  const kids=node.children.map(c=>treeFilter(c,matchQ?'':q,statusFilter,items)).filter(Boolean);
+  if(kids.length)return {...node,children:kids};
+  // ฝ่ายที่มี SLA ของตัวเองแต่กองในสังกัดไม่เข้าเงื่อนไข ยังต้องเลือกได้อยู่
+  return selfMatch?{...node,children:[]}:null;
 }
 
 const LEVEL_LABEL=['สายงาน','ฝ่าย','กอง'];
@@ -392,28 +389,26 @@ function SlaOverview({items,onAdd,onEdit,onDelete,onSelectNode,focusUnit}){
     const found=findNodeByName(tree,focusUnit.name);
     if(found)setSelectedId(found.id);
   },[focusUnit&&focusUnit.token]);
-  const totalSayngan=tree.length;
-  const totalDept=tree.reduce((a,sa)=>a+sa.children.length,0);
-  const totalUnit=tree.reduce((a,sa)=>a+treeLeafCount(sa),0);
-  const totalSla=tree.reduce((a,sa)=>a+treeSlaSum(sa),0);
-  const unassigned=tree.reduce((a,sa)=>a+countUnassigned(sa),0);
-  const filteredTree=tree.map(sa=>treeFilter(sa,treeQ,statusFilter)).filter(Boolean);
+  // นับจาก SLA ที่ตั้งค่าไว้จริง ไม่ใช่จำนวนหน่วยงานในโครงสร้าง
+  const slaFai=items.filter(it=>it.formType==='fai').length;
+  const slaKong=items.filter(it=>it.formType==='kong').length;
+  const slaActive=items.filter(it=>it.status!=='inactive').length;
+  const filteredTree=tree.map(sa=>treeFilter(sa,treeQ,statusFilter,items)).filter(Boolean);
   const path=selectedId?findNodePath(tree,selectedId,[]):null;
   const selectedNode=path?path[path.length-1]:null;
   React.useEffect(()=>{if(onSelectNode)onSelectNode(selectedNode);},[selectedNode&&selectedNode.id]);
   return React.createElement(React.Fragment,null,
-    React.createElement('div',{className:'sla-stat-grid sla-stat-grid--5'},
-      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'สายงานทั้งหมด'),React.createElement('div',{className:'sla-stat-value'},totalSayngan)),
-      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'ฝ่ายทั้งหมด'),React.createElement('div',{className:'sla-stat-value'},totalDept)),
-      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'กองทั้งหมด'),React.createElement('div',{className:'sla-stat-value'},totalUnit)),
-      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'SLA ทั้งหมด'),React.createElement('div',{className:'sla-stat-value'},totalSla)),
-      React.createElement('div',{className:'sla-stat-card sla-stat-card--warn'},React.createElement('div',{className:'sla-stat-label'},'ยังไม่กำหนดผู้กรอก'),React.createElement('div',{className:'sla-stat-value'},unassigned))
+    React.createElement('div',{className:'sla-stat-grid sla-stat-grid--4'},
+      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'SLA ระดับฝ่าย'),React.createElement('div',{className:'sla-stat-value'},slaFai)),
+      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'SLA ระดับกอง'),React.createElement('div',{className:'sla-stat-value'},slaKong)),
+      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'SLA ที่กำลังใช้งาน'),React.createElement('div',{className:'sla-stat-value'},slaActive)),
+      React.createElement('div',{className:'sla-stat-card'},React.createElement('div',{className:'sla-stat-label'},'SLA ทั้งหมด'),React.createElement('div',{className:'sla-stat-value'},items.length))
     ),
     React.createElement('div',{className:'sla-master-detail'},
       React.createElement('div',{className:'org-tree-panel'},
         React.createElement(SmInputField,{fieldType:'default',size:'md',placeholder:'ค้นหาชื่อหรือรหัสหน่วยงาน...',value:treeQ,onChange:setTreeQ}),
         React.createElement('div',{className:'org-tree-filter'},
-          React.createElement(window.SelectMenu,{value:statusFilter,onChange:setStatusFilter,options:[{value:'all',label:'ทุกสถานะ'},{value:'assigned',label:'กำหนดผู้กรอกแล้ว'},{value:'unassigned',label:'ยังไม่กำหนด'}]})
+          React.createElement(window.SelectMenu,{value:statusFilter,onChange:setStatusFilter,options:[{value:'all',label:'ทุกสถานะ'},{value:'active',label:'กำลังใช้งาน'},{value:'inactive',label:'ปิดใช้งาน'}]})
         ),
         React.createElement('div',{className:'org-tree-list'},
           filteredTree.map(sa=>React.createElement(OrgTreeItem,{key:sa.id,node:sa,depth:0,selectedId:selectedId,onSelect:n=>setSelectedId(n.id)}))
@@ -508,14 +503,14 @@ function buildSeedSlaItems(){
     return [
       {id:1,formType:'fai',level0:'E5',level1:'E5.1',level2:'',name:'1. มีการนำเสนอแผนการดำเนินงานของระบบการจัดการองค์กรที่สำคัญตามหลักเกณฑ์การประเมินกระบวนการปฏิบัติงาน และการจัดการ Core Business Enablers ให้คณะกรรมการ กฟภ. ให้ความเห็นชอบ/อนุมัติ',owner:'ฝ่ายเลขานุการองค์กร',servedBy:baseServed,preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการนำเสนอแผนการดำเนินงานของระบบจัดการองค์กรที่สำคัญ 4 ระบบงาน ให้คณะกรรมการ กฟภ. ให้ความเห็นชอบ/อนุมัติ ภายในเดือนธันวาคมของทุกปี',status:'active'},
       {id:2,formType:'fai',level0:'E5',level1:'E5.1',level2:'',name:'2. มีการนำเสนอผลการดำเนินงานตามระบบการจัดการองค์กรที่สำคัญตามหลักเกณฑ์การประเมินกระบวนการปฏิบัติงาน และการจัดการ Core Business Enablers ให้คณะกรรมการ กฟภ. ทราบ',owner:'ฝ่ายเลขานุการองค์กร',servedBy:baseServed,preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการนำเสนอผลการดำเนินงานตามระบบจัดการองค์กรที่สำคัญ 4 ระบบงาน ให้คณะกรรมการ กฟภ. ทราบ เป็นรายไตรมาส',status:'active'},
-      {id:3,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองกิจการผู้บริหารระดับสูง',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการจัดส่งสรุปประเด็นข้อสั่งการสำคัญ ๆ ของ ผวก. ที่ครบถ้วนถูกต้อง ภายใน 5 วันทำการ',status:'active'},
-      {id:4,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองสนับสนุนคณะกรรมการและผู้บริหารระดับสูง',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:'ระบบสารบรรณ, PLMS',slaAgreement:'ความสำเร็จของการจัดส่งวาระการประชุมให้คณะกรรมการกิจการสัมพันธ์ กฟภ. ล่วงหน้าก่อนวันประชุมอย่างน้อย 7 วัน',status:'active'},
-      {id:5,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองกิจการคณะกรรมการ',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการจัดส่งรายงานการประชุมที่ถูกต้อง ครบถ้วน ภายใน 15 วัน หลังจากรับรองรายงานการประชุม',status:'active'},
+      {id:3,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองกิจการผู้บริหารระดับสูง',servedBy:'ผวก. และผู้บริหารระดับสูง กฟภ.',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการจัดส่งสรุปประเด็นข้อสั่งการสำคัญ ๆ ของ ผวก. ที่ครบถ้วนถูกต้อง ภายใน 5 วันทำการ',status:'active'},
+      {id:4,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองสนับสนุนคณะกรรมการและผู้บริหารระดับสูง',servedBy:'คณะกรรมการกิจการสัมพันธ์ กฟภ.',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:'ระบบสารบรรณ, PLMS',slaAgreement:'ความสำเร็จของการจัดส่งวาระการประชุมให้คณะกรรมการกิจการสัมพันธ์ กฟภ. ล่วงหน้าก่อนวันประชุมอย่างน้อย 7 วัน',status:'active'},
+      {id:5,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองกิจการคณะกรรมการ',servedBy:'คณะกรรมการ กฟภ. และหน่วยงานที่เกี่ยวข้อง',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการจัดส่งรายงานการประชุมที่ถูกต้อง ครบถ้วน ภายใน 15 วัน หลังจากรับรองรายงานการประชุม',status:'active'},
       {id:6,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.9',name:'-',owner:'กองประสานงานภาคเหนือ',servedBy:'กฟน.ในสังกัด (กฟน.1-3)',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:'ระบบสารบรรณอิเล็กทรอนิกส์ /ระบบ INFOMA ของ กฟภ./ระเบียบ กฟภ. /ระบบ SAP/ระบบ HR number/โปรแกรมจัดทำคำสั่งอัตโนมัติ CUPID',slaAgreement:'ความสำเร็จของการจัดทำคำสั่งย้าย แต่งตั้งและเปลี่ยนตำแหน่งพนักงาน ระดับบังคับบัญชา (เทียบเท่าระดับ 7-8), นักวิชาการระดับ 8-11, ผู้ชำนาญการระดับ 8-9 ของสายงานภาค (น/ฉ/ก/ต ตามสังกัด) และส่งสำเนาคำสั่งที่ ผผก.(น/ฉ/ก/ต) อนุมัติให้ กฟน./กฟฉ./กฟก./กฟต. 1-3 และหน่วยงานที่เกี่ยวข้อง ดำเนินการต่อไป ภายใน 3 วันทำการ นับจากวันออกเลขที่คำสั่ง',status:'active'},
       {id:7,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.9',name:'-',owner:'กองประสานงานภาคตะวันออกเฉียงเหนือ',servedBy:'กฟฉ.ในสังกัด (กฟฉ.1-3)',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:'ระบบสารบรรณอิเล็กทรอนิกส์ /ระบบ INFOMA ของ กฟภ./ระเบียบ กฟภ. /ระบบ SAP/ระบบ HR number/โปรแกรมจัดทำคำสั่งอัตโนมัติ CUPID',slaAgreement:'ความสำเร็จของการจัดทำคำสั่งย้าย แต่งตั้งและเปลี่ยนตำแหน่งพนักงาน ระดับบังคับบัญชา (เทียบเท่าระดับ 7-8), นักวิชาการระดับ 8-11, ผู้ชำนาญการระดับ 8-9 ของสายงานภาค (น/ฉ/ก/ต ตามสังกัด) และส่งสำเนาคำสั่งที่ ผผก.(น/ฉ/ก/ต) อนุมัติให้ กฟน./กฟฉ./กฟก./กฟต. 1-3 และหน่วยงานที่เกี่ยวข้อง ดำเนินการต่อไป ภายใน 3 วันทำการ นับจากวันออกเลขที่คำสั่ง',status:'active'},
       {id:8,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.9',name:'-',owner:'กองประสานงานภาคกลาง',servedBy:'กฟก.ในสังกัด (กฟก.1-3)',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:'ระบบสารบรรณอิเล็กทรอนิกส์ /ระบบ INFOMA ของ กฟภ./ระเบียบ กฟภ. /ระบบ SAP/ระบบ HR number/โปรแกรมจัดทำคำสั่งอัตโนมัติ CUPID',slaAgreement:'ความสำเร็จของการจัดทำคำสั่งย้าย แต่งตั้งและเปลี่ยนตำแหน่งพนักงาน ระดับบังคับบัญชา (เทียบเท่าระดับ 7-8), นักวิชาการระดับ 8-11, ผู้ชำนาญการระดับ 8-9 ของสายงานภาค (น/ฉ/ก/ต ตามสังกัด) และส่งสำเนาคำสั่งที่ ผผก.(น/ฉ/ก/ต) อนุมัติให้ กฟน./กฟฉ./กฟก./กฟต. 1-3 และหน่วยงานที่เกี่ยวข้อง ดำเนินการต่อไป ภายใน 3 วันทำการ นับจากวันออกเลขที่คำสั่ง',status:'active'},
       {id:9,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.9',name:'-',owner:'กองประสานงานภาคใต้',servedBy:'กฟต.ในสังกัด (กฟต.1-3)',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:'ระบบสารบรรณอิเล็กทรอนิกส์ /ระบบ INFOMA ของ กฟภ./ระเบียบ กฟภ. /ระบบ SAP/ระบบ HR number/โปรแกรมจัดทำคำสั่งอัตโนมัติ CUPID',slaAgreement:'ความสำเร็จของการจัดทำคำสั่งย้าย แต่งตั้งและเปลี่ยนตำแหน่งพนักงาน ระดับบังคับบัญชา (เทียบเท่าระดับ 7-8), นักวิชาการระดับ 8-11, ผู้ชำนาญการระดับ 8-9 ของสายงานภาค (น/ฉ/ก/ต ตามสังกัด) และส่งสำเนาคำสั่งที่ ผผก.(น/ฉ/ก/ต) อนุมัติให้ กฟน./กฟฉ./กฟก./กฟต. 1-3 และหน่วยงานที่เกี่ยวข้อง ดำเนินการต่อไป ภายใน 3 วันทำการ นับจากวันออกเลขที่คำสั่ง',status:'active'},
-      {id:10,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองกิจการคณะกรรมการ',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการจัดส่งมติที่ประชุมที่ถูกต้อง ครบถ้วน ภายใน 2 วันทำการ หลัง ผวก. ให้ความเห็นชอบ',status:'active'}
+      {id:10,formType:'kong',level0:'E5',level1:'E5.1',level2:'E5.1.7',name:'-',owner:'กองกิจการคณะกรรมการ',servedBy:'หน่วยงานที่เกี่ยวข้องกับมติที่ประชุม',preparer,periodType:'quarter',values:{Q1:'',Q2:'',Q3:'',Q4:''},source:baseSource,slaAgreement:'ความสำเร็จของการจัดส่งมติที่ประชุมที่ถูกต้อง ครบถ้วน ภายใน 2 วันทำการ หลัง ผวก. ให้ความเห็นชอบ',status:'active'}
     ];
 }
 

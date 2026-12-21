@@ -1,6 +1,23 @@
 const SLA_OVERVIEW_YEARS=['2569','2568','2567'];
 const SLA_OWN_UNIT='ฝ่ายบริการลูกค้า เขต 1 (ภาคเหนือ)';
 
+// ตำแหน่ง สังกัด และเบอร์ภายในของผู้บันทึกข้อมูล
+// รูปแบบ: <ตำแหน่งย่อ> / <กอง/ฝ่าย/ผู้ช่วยผู้ว่าการ> เบอร์ <เบอร์ภายใน>
+// (ข้อมูลตัวอย่างสำหรับ prototype ถ้ามีตัวย่อจริงขององค์กรแล้วเปลี่ยนได้ที่นี่ที่เดียว)
+// หน่วยงานของผู้บันทึกข้อมูลอ้างอิงชื่อจริงจากผังองค์กร (src/shared/org-tree-data.js)
+// ไม่ใช้ตัวย่อสมมติ — กฟภ. ยังไม่ได้ส่งตารางตัวย่อจริงมา จึงแสดงชื่อเต็มของ กอง/ฝ่าย ไปก่อน
+// ตำแหน่ง (pos) และเบอร์ภายใน (ext) ยังเป็นข้อมูลตัวอย่างของ prototype
+const SLA_OVERVIEW_RECORDERS={
+  'วิภาวี ศรีสุข':{pos:'นวธ.6',kong:'กองออกแบบและพัฒนาระบบดิจิทัล 1',fai:'ฝ่ายพัฒนาระบบดิจิทัล',ext:'6837'},
+  'มานี ใจดี':{pos:'นก.5',kong:'กองจัดการงานสถานีไฟฟ้า',fai:'ฝ่ายก่อสร้างสถานีไฟฟ้า',ext:'6842'},
+  'ปิยะพงษ์ เรืองศรี':{pos:'วศ.5',kong:'กองวิศวกรรมระบบไฟฟ้า',fai:'ฝ่ายวิศวกรรม',ext:'6603'},
+  'ไฟฟ้า สว่างจ้า':{pos:'วศ.7',kong:'กองออกแบบงานโยธา',fai:'ฝ่ายงานโยธา',ext:'7215'},
+  'สมหญิง ดูแลดี':{pos:'บห.6',kong:'กองทดสอบอุปกรณ์สถานีไฟฟ้า',fai:'ฝ่ายก่อสร้างสถานีไฟฟ้า',ext:'9527'}
+};
+// ใช้ตัวย่อจริงเมื่อมี ถ้ายังไม่มีก็แสดงชื่อเต็ม (src/shared/org-abbr.jsx)
+function slaUnitLabel(m){return window.orgShortName(m.kong)+' / '+window.orgShortName(m.fai);}
+function slaRecorderMeta(name){return SLA_OVERVIEW_RECORDERS[name]||null;}
+
 // รหัส/ชื่อกระบวนการอ้างอิงจากโครงสร้าง Business Architecture จริง (src/shared/ba-sla-data.jsx)
 // เพื่อให้คู่ รหัส ↔ กระบวนการ ↔ ข้อตกลงการให้บริการ สอดคล้องกัน
 // สถานะ: reported = รายงานแล้ว, not_reported = ยังไม่รายงาน, overdue = รายงานเกินกำหนด
@@ -44,4 +61,4 @@ const SLA_OVERVIEW_BY_YEAR={
 }
 };
 
-Object.assign(window,{SLA_OVERVIEW_YEARS,SLA_OVERVIEW_BY_YEAR,SLA_OWN_UNIT});
+Object.assign(window,{slaUnitLabel,SLA_OVERVIEW_YEARS,SLA_OVERVIEW_BY_YEAR,SLA_OWN_UNIT,SLA_OVERVIEW_RECORDERS,slaRecorderMeta});
