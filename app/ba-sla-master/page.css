@@ -336,7 +336,10 @@ button{font-family:inherit}
 .org-scope-level--div{background:var(--pea-bg-brand-primary);color:var(--pea-fg-brand-primary)}
 .org-scope-level--fai{background:var(--pea-utility-blue-50,#eff8ff);color:var(--pea-utility-blue-700,#175cd3)}
 .org-scope-level--kong{background:var(--pea-bg-secondary);color:var(--pea-text-tertiary)}
-.org-scope-name{min-width:0}
+.org-scope-name{flex:none}
+/* กฟภ. มีหน่วยงานชื่อซ้ำกันหลายสิบแห่ง (ทุกเขตมี "ฝ่ายวิศวกรรมและบริการ" ของตัวเอง)
+   จึงพ่วงชื่อหน่วยเหนือจริงไว้ด้วย ตัวเล็กสีจาง เพื่อแยกให้ออกโดยไม่แย่งสายตาจากชื่อหลัก */
+.org-scope-context{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--pea-text-quaternary)}
 .org-scope-inside{flex:none;margin-left:auto;font-size:11px;font-weight:600;color:var(--pea-fg-brand-primary)}
 
 /* หน่วยงานที่ยังไม่มีตัวย่อจริง แสดงรหัสจากผังองค์กรแทน ทำให้จางลงเพื่อไม่ให้อ่านสับสนกับตัวย่อ */

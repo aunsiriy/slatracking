@@ -66,8 +66,13 @@ function OrgTreeNode({node,depth,allOpen}){
   );
 }
 
-function collectByLevel(nodes,levelName,acc){
-  nodes.forEach(n=>{if(n.level===levelName)acc.push(n);if(n.children&&n.children.length)collectByLevel(n.children,levelName,acc);});
+// คืนทั้งโหนดและหน่วยเหนือจริงที่มันแขวนอยู่ (เช่น การไฟฟ้าเขต) เพราะ กฟภ. มีหน่วยงาน
+// ชื่อซ้ำกัน 16 ชื่อ (ส่วนใหญ่ซ้ำเขตละครั้ง) ถ้าแบนเหลือแต่ชื่อจะแยกไม่ออกว่าเป็นของเขตไหน
+function collectByLevel(nodes,levelName,acc,parent){
+  (nodes||[]).forEach(n=>{
+    if(n.level===levelName)acc.push({node:n,parent:parent||null});
+    if(n.children&&n.children.length)collectByLevel(n.children,levelName,acc,n);
+  });
   return acc;
 }
 
@@ -78,29 +83,79 @@ let ORG_SCOPE_TREE=null;
 function buildOrgScopeTree(){
   if(ORG_SCOPE_TREE)return ORG_SCOPE_TREE;
   const root=ORG_TREE[0];
-  const active=n=>n.status==='active';
+  const active=e=>e.node.status==='active';
   // ข้ามชั้น "ผู้ช่วยผู้ว่าการ" ไป เพราะลำดับที่ใช้งานจริงคือ สายงาน → ฝ่าย → กอง
-  ORG_SCOPE_TREE=((root&&root.children)||[]).filter(active).map(div=>({
-    name:div.name,level:'สายงาน',
-    children:collectByLevel(div.children||[],'ฝ่าย/สำนัก',[]).filter(active).map(fai=>({
-      name:fai.name,level:'ฝ่าย',
-      children:collectByLevel(fai.children||[],'กอง/ร.ร.ช่าง กฟภ./สนง.',[]).filter(active)
-        .map(kong=>({name:kong.name,level:'กอง',children:[]}))
+  const tree=((root&&root.children)||[]).filter(d=>d.status==='active').map(div=>({
+    id:div.id,name:div.name,level:'สายงาน',parentName:null,context:null,
+    children:collectByLevel(div.children||[],'ฝ่าย/สำนัก',[]).filter(active).map(e=>({
+      id:e.node.id,name:e.node.name,level:'ฝ่าย',
+      parentName:e.parent?e.parent.name:div.name,context:null,
+      children:collectByLevel(e.node.children||[],'กอง/ร.ร.ช่าง กฟภ./สนง.',[]).filter(active)
+        .map(k=>({id:k.node.id,name:k.node.name,level:'กอง',
+          parentName:k.parent?k.parent.name:e.node.name,context:null,children:[]}))
     }))
   }));
+  // ชื่อไหนซ้ำกันทั้งต้นไม้ ติดชื่อหน่วยเหนือจริงกำกับไว้ จะได้ไม่เลือกผิดเขต
+  const seen={};
+  const count=ns=>(ns||[]).forEach(n=>{seen[n.name]=(seen[n.name]||0)+1;count(n.children);});
+  count(tree);
+  const mark=ns=>(ns||[]).forEach(n=>{
+    if(seen[n.name]>1&&n.parentName&&n.parentName!==n.name)n.context=n.parentName;
+    mark(n.children);
+  });
+  mark(tree);
+  ORG_SCOPE_TREE=tree;
   return ORG_SCOPE_TREE;
+}
+
+// ดัชนี id → โหนดในช่องเลือก ใช้แปลงรหัสที่บันทึกไว้กลับเป็นชื่อที่อ่านออก
+let ORG_SCOPE_INDEX=null;
+function orgScopeIndex(){
+  if(ORG_SCOPE_INDEX)return ORG_SCOPE_INDEX;
+  const idx={};
+  const walk=ns=>(ns||[]).forEach(n=>{idx[n.id]=n;walk(n.children);});
+  walk(buildOrgScopeTree());
+  ORG_SCOPE_INDEX=idx;
+  return idx;
+}
+// ป้ายชื่อที่ไม่กำกวม ต่อท้ายด้วยชื่อหน่วยเหนือจริง ไม่ใช้ตัวย่อที่คิดขึ้นเอง
+function orgUnitLabel(id){
+  const n=orgScopeIndex()[id];
+  if(!n)return id;
+  return n.context?n.name+' · '+n.context:n.name;
+}
+// เรกคอร์ดรุ่นก่อนเก็บแค่ชื่อ แปลงกลับเป็นรหัสเท่าที่จับคู่ได้ (ชื่อซ้ำจะได้ตัวแรก)
+// ชื่อที่จับคู่ไม่ได้ (เช่นคำว่า 'ฝ่าย' ที่ข้อมูลตัวอย่างใส่ไว้เป็น placeholder) คงไว้ตามเดิม
+// ไม่ทิ้ง เพื่อให้ตัวเลขและข้อความที่แสดงอยู่เดิมไม่เปลี่ยนไปเงียบ ๆ
+function orgIdsFromNames(names){
+  const idx=orgScopeIndex();
+  const all=Object.keys(idx).map(k=>idx[k]);
+  return (names||[]).map(raw=>{
+    const nm=String(raw).trim();
+    if(!nm)return null;
+    if(idx[nm])return nm;
+    const hit=all.find(n=>orgUnitLabel(n.id)===nm)||all.find(n=>n.name===nm);
+    return hit?hit.id:nm;
+  }).filter(Boolean);
+}
+function orgIdsOf(rec,idsKey,nameSource){
+  if(rec&&Array.isArray(rec[idsKey])&&rec[idsKey].length)return rec[idsKey].slice();
+  return orgIdsFromNames(nameSource);
+}
+function orgIdsFromUnitString(rec){
+  return orgIdsOf(rec,'unitIds',rec&&rec.unit?rec.unit.split(',').map(s=>s.trim()).filter(Boolean):[]);
 }
 function filterOrgScope(nodes,q){
   const t=q.trim().toLowerCase();
   if(!t)return nodes;
   return (nodes||[]).map(n=>{
-    if(n.name.toLowerCase().includes(t))return n;
+    if(n.name.toLowerCase().includes(t)||(n.context&&n.context.toLowerCase().includes(t)))return n;
     const kids=filterOrgScope(n.children,q);
     return kids.length?{...n,children:kids}:null;
   }).filter(Boolean);
 }
 function countPickedInside(nodes,selected){
-  return (nodes||[]).reduce((sum,n)=>sum+(selected.includes(n.name)?1:0)+countPickedInside(n.children,selected),0);
+  return (nodes||[]).reduce((sum,n)=>sum+(selected.includes(n.id)?1:0)+countPickedInside(n.children,selected),0);
 }
 
 function OrgScopeNode({node,depth,selected,onToggle,forceOpen}){
@@ -115,14 +170,15 @@ function OrgScopeNode({node,depth,selected,onToggle,forceOpen}){
             'aria-label':isOpen?'ย่อ':'ขยาย'},React.createElement(Icon,{name:isOpen?'chevron-down':'chevron-right',size:14}))
         :React.createElement('span',{className:'org-scope-caret-space'}),
       React.createElement('label',{className:'org-scope-label'},
-        React.createElement('input',{type:'checkbox',checked:selected.includes(node.name),onChange:()=>onToggle(node.name)}),
+        React.createElement('input',{type:'checkbox',checked:selected.includes(node.id),onChange:()=>onToggle(node.id)}),
         React.createElement('span',{className:'org-scope-level org-scope-level--'+(node.level==='สายงาน'?'div':node.level==='ฝ่าย'?'fai':'kong')},node.level),
         React.createElement('span',{className:'org-scope-name'},node.name),
+        node.context&&React.createElement('span',{className:'org-scope-context'},node.context),
         !isOpen&&inside>0&&React.createElement('span',{className:'org-scope-inside'},'เลือกข้างใน '+inside)
       )
     ),
     isOpen&&kids.length>0&&React.createElement('div',{className:'org-scope-children'},
-      kids.map(k=>React.createElement(OrgScopeNode,{key:k.name,node:k,depth:depth+1,selected,onToggle,forceOpen}))
+      kids.map(k=>React.createElement(OrgScopeNode,{key:k.id,node:k,depth:depth+1,selected,onToggle,forceOpen}))
     )
   );
 }
@@ -139,7 +195,7 @@ function OrgScopePicker({selected,onToggle}){
     React.createElement('div',{className:'org-scope-list'},
       shown.length===0
         ?React.createElement('div',{className:'org-scope-empty'},'ไม่พบหน่วยงานตามที่ค้นหา')
-        :shown.map(n=>React.createElement(OrgScopeNode,{key:n.name,node:n,depth:0,selected,onToggle,forceOpen:q.trim()!==''}))
+        :shown.map(n=>React.createElement(OrgScopeNode,{key:n.id,node:n,depth:0,selected,onToggle,forceOpen:q.trim()!==''}))
     )
   );
 }
@@ -219,20 +275,17 @@ function renumberSiblings(children,parentCode){
   return children.map((c,i)=>({...c,code:parentCode+'.'+(i+1)}));
 }
 function countChildren(node){return node.children?node.children.length:0;}
-function ownUnitCount(node){
-  if(!node.unit)return 0;
-  return new Set(node.unit.split(',').map(s=>s.trim()).filter(Boolean)).size;
-}
+function ownUnitCount(node){return new Set(orgIdsFromUnitString(node)).size;}
 function unitCount(node){
   const units=new Set();
-  (node.children||[]).forEach(c=>{if(c.unit)c.unit.split(',').forEach(u=>units.add(u.trim()));});
+  (node.children||[]).forEach(c=>orgIdsFromUnitString(c).forEach(u=>units.add(u)));
   return units.size;
 }
 function unitNames(node){
   const units=new Set();
-  if(node.unit)node.unit.split(',').forEach(u=>units.add(u.trim()));
-  (node.children||[]).forEach(c=>{if(c.unit)c.unit.split(',').forEach(u=>units.add(u.trim()));});
-  return Array.from(units).join(', ');
+  orgIdsFromUnitString(node).forEach(u=>units.add(u));
+  (node.children||[]).forEach(c=>orgIdsFromUnitString(c).forEach(u=>units.add(u)));
+  return Array.from(units).map(orgUnitLabel).join(', ');
 }
 function archSearch(children,term){
   const q=term.trim().toLowerCase();
@@ -267,11 +320,11 @@ const ARCH_LEVEL_HINT={0:'กระบวนการทำงานที่ส
 function ArchNodeModal({title,groupLabel,levelLabel,initial,onClose,onSubmit,codeExample,year,ancestors}){
   const [code,setCode]=React.useState(initial?initial.code:'');
   const [name,setName]=React.useState(initial?initial.name:'');
-  const [unitList,setUnitList]=React.useState(initial&&initial.unit?initial.unit.split(',').map(s=>s.trim()).filter(Boolean):[]);
+  const [unitList,setUnitList]=React.useState(orgIdsFromUnitString(initial));
   const [status,setStatus]=React.useState(initial?initial.status:'active');
-  const [owners,setOwners]=React.useState(initial?(initial.owners||[]):[]);
-  function toggleOwner(name){setOwners(o=>o.includes(name)?o.filter(x=>x!==name):[...o,name]);}
-  function toggleUnit(name){setUnitList(o=>o.includes(name)?o.filter(x=>x!==name):[...o,name]);}
+  const [owners,setOwners]=React.useState(orgIdsOf(initial,'ownerIds',(initial&&initial.owners)||[]));
+  function toggleOwner(id){setOwners(o=>o.includes(id)?o.filter(x=>x!==id):[...o,id]);}
+  function toggleUnit(id){setUnitList(o=>o.includes(id)?o.filter(x=>x!==id):[...o,id]);}
   const isValid=code.trim()!==''&&name.trim()!==''&&(levelLabel==='LEVEL 0'?owners.length>0:unitList.length>0);
   return React.createElement('div',{className:'modal-overlay',onClick:onClose},
     React.createElement('div',{className:'modal-card',onClick:e=>e.stopPropagation()},
@@ -301,7 +354,7 @@ function ArchNodeModal({title,groupLabel,levelLabel,initial,onClose,onSubmit,cod
           React.createElement('label',{className:'modal-label'},'หน่วยงานรับผิดชอบ (เลือกได้หลายรายการ)',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement('div',{className:'modal-help'},'เลือกได้ทั้งระดับสายงาน ฝ่าย และกอง กดลูกศรเพื่อขยายดูหน่วยงานย่อย'),
           unitList.length>0&&React.createElement('div',{className:'modal-selected-chips'},
-            unitList.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},o,React.createElement('button',{onClick:()=>toggleUnit(o)},React.createElement(Icon,{name:'x',size:12}))))
+            unitList.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},orgUnitLabel(o),React.createElement('button',{onClick:()=>toggleUnit(o)},React.createElement(Icon,{name:'x',size:12}))))
           ),
           React.createElement(OrgScopePicker,{selected:unitList,onToggle:toggleUnit})
         ),
@@ -309,7 +362,7 @@ function ArchNodeModal({title,groupLabel,levelLabel,initial,onClose,onSubmit,cod
           React.createElement('label',{className:'modal-label'},'สายงานที่รับผิดชอบ (เลือกได้หลายรายการ)',React.createElement('span',{className:'modal-label-required'},' *')),
           React.createElement('div',{className:'modal-help'},'เลือกได้ทั้งระดับสายงาน ฝ่าย และกอง กดลูกศรเพื่อขยายดูหน่วยงานย่อย'),
           owners.length>0&&React.createElement('div',{className:'modal-selected-chips'},
-            owners.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},o,React.createElement('button',{onClick:()=>toggleOwner(o)},React.createElement(Icon,{name:'x',size:12}))))
+            owners.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},orgUnitLabel(o),React.createElement('button',{onClick:()=>toggleOwner(o)},React.createElement(Icon,{name:'x',size:12}))))
           ),
           React.createElement(OrgScopePicker,{selected:owners,onToggle:toggleOwner})
         ),
@@ -319,7 +372,7 @@ function ArchNodeModal({title,groupLabel,levelLabel,initial,onClose,onSubmit,cod
       ),
       React.createElement('div',{className:'modal-footer'},
         React.createElement(Button,{variant:'secondary',size:'md',onClick:onClose},'ยกเลิก'),
-        React.createElement(Button,{variant:'primary',size:'md',isDisabled:!isValid,onClick:()=>isValid&&onSubmit({code,name,unit:unitList.join(', '),status,owners})},initial?'บันทึก':'เพิ่ม')
+        React.createElement(Button,{variant:'primary',size:'md',isDisabled:!isValid,onClick:()=>isValid&&onSubmit({code,name,unit:unitList.map(orgUnitLabel).join(', '),unitIds:unitList,status,owners:owners.map(orgUnitLabel),ownerIds:owners})},initial?'บันทึก':'เพิ่ม')
       )
     )
   );
@@ -354,14 +407,13 @@ function ArchLevel2Row({node,l0,l1,group,index,onEdit,onDelete,onReorder}){
   const [dragging,setDragging]=React.useState(false);
   const [code,setCode]=React.useState(node.code);
   const [name,setName]=React.useState(node.name);
-  const [unitList,setUnitList]=React.useState(node.unit?node.unit.split(',').map(s=>s.trim()).filter(Boolean):[]);
+  const [unitList,setUnitList]=React.useState(orgIdsFromUnitString(node));
   const [status,setStatus]=React.useState(node.status);
-  const unitOptions=React.useMemo(()=>Array.from(new Set(collectByLevel(ORG_TREE,'กอง/ร.ร.ช่าง กฟภ./สนง.',[]).map(n=>n.name))),[]);
-  React.useEffect(()=>{setCode(node.code);setName(node.name);setUnitList(node.unit?node.unit.split(',').map(s=>s.trim()).filter(Boolean):[]);setStatus(node.status);},[node]);
-  function toggleUnit(name){setUnitList(o=>o.includes(name)?o.filter(x=>x!==name):[...o,name]);}
+  React.useEffect(()=>{setCode(node.code);setName(node.name);setUnitList(orgIdsFromUnitString(node));setStatus(node.status);},[node]);
+  function toggleUnit(id){setUnitList(o=>o.includes(id)?o.filter(x=>x!==id):[...o,id]);}
   function startEdit(e){e.stopPropagation();setEditing(true);setOpen(true);}
-  function cancelEdit(){setEditing(false);setCode(node.code);setName(node.name);setUnitList(node.unit?node.unit.split(',').map(s=>s.trim()).filter(Boolean):[]);setStatus(node.status);}
-  function save(){onEdit({...node,code,name,unit:unitList.join(', '),status});setEditing(false);}
+  function cancelEdit(){setEditing(false);setCode(node.code);setName(node.name);setUnitList(orgIdsFromUnitString(node));setStatus(node.status);}
+  function save(){onEdit({...node,code,name,unit:unitList.map(orgUnitLabel).join(', '),unitIds:unitList,status});setEditing(false);}
   return React.createElement('div',{className:'arch-l2-item'+(dragOver?' is-drag-over':'')+(dragging?' is-dragging':''),
     onDragOver:e=>{e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';},
     onDragEnter:e=>{e.preventDefault();e.stopPropagation();if(!dragging)setDragOver(true);},
@@ -381,7 +433,7 @@ function ArchLevel2Row({node,l0,l1,group,index,onEdit,onDelete,onReorder}){
       React.createElement(Badge,{label:'LEVEL 2',type:'pill-color',color:ARCH_LEVEL_COLOR[2],size:'sm'}),
       React.createElement('span',{className:'arch-code'},node.code),
       React.createElement('span',{className:'arch-name'},node.name),
-      node.unit&&React.createElement('span',{className:'arch-unit-tag'},node.unit.split(',').length+' กอง'),
+      ownUnitCount(node)>0&&React.createElement('span',{className:'arch-unit-tag'},ownUnitCount(node)+' กอง'),
       React.createElement('div',{className:'arch-row-actions',onClick:e=>e.stopPropagation()},
         !editing&&React.createElement(Button,{variant:'tertiary',size:'sm',iconOnly:true,leadingIcon:React.createElement(Icon,{name:'edit',size:14}),onClick:startEdit,'aria-label':'แก้ไข'}),
         React.createElement(Button,{variant:'tertiary',size:'sm',iconOnly:true,className:'org-delete',leadingIcon:React.createElement(Icon,{name:'trash',size:14}),onClick:()=>onDelete(node),'aria-label':'ลบ'})
@@ -394,13 +446,9 @@ function ArchLevel2Row({node,l0,l1,group,index,onEdit,onDelete,onReorder}){
         React.createElement('div',{className:'modal-field'},
           React.createElement('label',{className:'modal-label'},'กองที่รับผิดชอบทั้งหมด (เลือกได้หลายกอง)'),
           unitList.length>0&&React.createElement('div',{className:'modal-selected-chips'},
-            unitList.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},o,React.createElement('button',{onClick:()=>toggleUnit(o)},React.createElement(Icon,{name:'x',size:12}))))
+            unitList.map(o=>React.createElement('span',{key:o,className:'modal-selected-chip'},orgUnitLabel(o),React.createElement('button',{onClick:()=>toggleUnit(o)},React.createElement(Icon,{name:'x',size:12}))))
           ),
-          React.createElement('div',{className:'modal-owner-list'},
-            unitOptions.map(o=>React.createElement('label',{key:o,className:'modal-owner-row'},
-              React.createElement('input',{type:'checkbox',checked:unitList.includes(o),onChange:()=>toggleUnit(o)}),o
-            ))
-          )
+          React.createElement(OrgScopePicker,{selected:unitList,onToggle:toggleUnit})
         ),
         React.createElement('div',{className:'modal-field'},React.createElement(Toggle,{size:'sm',label:'สถานะใช้งาน',isChecked:status==='active',onChange:checked=>setStatus(checked?'active':'inactive')})),
         React.createElement('div',{className:'arch-l2-detail-actions'},
@@ -520,7 +568,7 @@ function ArchPanel(){
   }
   function handleAddSubmit(values){
     const {level,parentNode}=addCtx;
-    const child={id:'n'+Date.now(),code:values.code,name:values.name,status:values.status,unit:values.unit,children:level<2?[]:undefined};
+    const child={id:'n'+Date.now(),code:values.code,name:values.name,status:values.status,unit:values.unit,unitIds:values.unitIds,children:level<2?[]:undefined};
     if(level===0){
       updateGroupChildren(children=>[...children,child]);
     }else{
