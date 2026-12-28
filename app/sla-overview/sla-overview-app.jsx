@@ -36,16 +36,51 @@ function KpiCards({data,showAll}){
 const SLA_MONTHS_TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
   'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
+// เรียงเดือนตามปฏิทิน ไม่ใช่ตามลำดับที่บังเอิญอยู่ในข้อมูล เพื่อให้ไล่อ่านได้เหมือนแบบฟอร์มจริง
+const SLA_MONTH_INDEX={};
+SLA_MONTHS_TH.forEach((m,i)=>{SLA_MONTH_INDEX[m]=i;});
+
+// ผ่าน/ไม่ผ่าน คำนวณจากผลการดำเนินงานเทียบค่าเป้าหมายของเดือนนั้น ไม่ได้เก็บซ้ำไว้ในข้อมูล
+// ยังไม่รายงานผล = ยังตัดสินไม่ได้ จึงแสดงขีด
+function slaPerf(it){
+  if(it.result===null||it.result===undefined)return null;
+  return it.result>=it.target?'pass':'fail';
+}
+
+// รวม "ยังไม่รายงาน" ไว้ในคอลัมน์เดียวกับ ทันเวลา/ไม่ทันเวลา เพราะทั้งสามค่าเป็นคำตอบ
+// ของคำถามเดียวกันว่า "ส่งรายงานเดือนนี้หรือยัง และทันกำหนดไหม"
+const REPORT_STATUS={
+  reported:{label:'ทันเวลา',color:'success'},
+  overdue:{label:'ไม่ทันเวลา',color:'error'},
+  not_reported:{label:'ยังไม่รายงาน',color:'gray'}
+};
+const PERF_STATUS={pass:{label:'ผ่าน',color:'success'},fail:{label:'ไม่ผ่าน',color:'error'}};
+
+function dash(){return React.createElement('span',{className:'oslatable-dash'},'-');}
+function orDash(v){return v?v:dash();}
+// ช่อง Level 0-2 แสดงรหัสกับชื่อคู่กันเหมือนแบบฟอร์มจริง
+function baCell(code,name){
+  if(!code)return dash();
+  return React.createElement(React.Fragment,null,
+    React.createElement('span',{className:'ba-tag'},code),
+    React.createElement('span',{className:'oslatable-ba-name'},name)
+  );
+}
+
 function ListSection({data,year,setYear,showAll,setShowAll}){
   // ดูรายละเอียดรายรายการได้เฉพาะหน่วยงานของตัวเอง — มุมมอง "ดูหน่วยงานอื่น" เปิดรายละเอียดได้เฉพาะ กนอ.
   const canOpenDetail=SO_IS_ADMIN||!showAll;
-  const months=data.months||[];
-  const [month,setMonth]=React.useState(months[0]||'all');
-  // แต่ละปีมีรอบเดือนของตัวเอง — เปลี่ยนปีแล้วต้องกลับไปที่รอบล่าสุดของปีนั้น
-  React.useEffect(()=>{setMonth((data.months||[])[0]||'all');},[year]);
+  // ค่าตั้งต้นคือทุกรอบเดือน เพื่อให้เห็นครบทุกเดือนในหน้าเดียว ตัวกรองไว้ใช้ตอนอยากดูเฉพาะเดือน
+  const [month,setMonth]=React.useState('all');
+  React.useEffect(()=>{setMonth('all');},[year]);
   const items=data.items
     .filter(it=>showAll||it.dept===window.SLA_OWN_UNIT)
     .filter(it=>month==='all'||it.month===month);
+  // จัดเป็นบล็อกรายเดือน มีแถบหัวเดือนคั่น เหมือนแบบฟอร์มรายงานผลที่ใช้กันอยู่
+  const groups=SLA_MONTHS_TH
+    .map(mo=>({month:mo,rows:items.filter(it=>it.month===mo)}))
+    .filter(g=>g.rows.length>0);
+  const colCount=15+(canOpenDetail?1:0);
   return React.createElement('div',{className:'card olist-card'},
     React.createElement('div',{className:'olist-head'},
       React.createElement('div',{className:'olist-head-title'},
@@ -67,26 +102,68 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
       React.createElement('div',{className:'oyear-filter'},
         window.SLA_OVERVIEW_YEARS.map(y=>React.createElement('button',{key:y,className:'oyear-btn'+(y===year?' is-active':''),onClick:()=>setYear(y)},'ปี '+y))
       ),
-      React.createElement('span',{className:'oslacycle-count'},'ทั้งหมด '+items.length+' รายการ')
+      React.createElement('span',{className:'oslacycle-count'},
+        month==='all'?('ทั้งหมด '+items.length+' รายการ · '+groups.length+' รอบเดือน'):('ทั้งหมด '+items.length+' รายการ'))
     ),
     items.length===0?React.createElement('div',{className:'olist-empty'},'ไม่มีข้อมูล SLA ของหน่วยงานนี้ในรอบที่เลือก'):
     React.createElement('div',{className:'oslatable-scroll'},
-      React.createElement('table',{className:'oslatable'},
-        React.createElement('thead',null,React.createElement('tr',null,
-          ['รหัสกระบวนการตาม BA','ชื่อกระบวนการตาม BA','ข้อตกลงการให้บริการ (SLA)','หน่วยงานที่รับผิดชอบ','ผู้บันทึกข้อมูล','วันที่ดำเนินการ','สถานะ']
-            .concat(canOpenDetail?['']:[]).map((h,i)=>React.createElement('th',{key:i},h))
-        )),
-        React.createElement('tbody',null,
-          items.map((it,i)=>{
-            const st=STATUS_MAP[it.status];
+      React.createElement('table',{className:'oslatable oslatable--matrix'},
+        // หัวตารางสองชั้น: ชั้นบนรวม "หน่วยงานรับผิดชอบ" ไว้ ชั้นล่างแยก สายงาน/ฝ่าย/กอง
+        React.createElement('thead',null,
+          React.createElement('tr',null,
+            React.createElement('th',{rowSpan:2},'Level 0: กระบวนการทำงานที่สำคัญ (Key Work Process)'),
+            React.createElement('th',{rowSpan:2},'Level 1: กระบวนการทำงาน (Work Process)'),
+            React.createElement('th',{rowSpan:2},'Level 2: งาน (Job)'),
+            React.createElement('th',{rowSpan:2},'ข้อตกลงการให้บริการ (SLA)'),
+            React.createElement('th',{colSpan:3,className:'oslatable-th-group'},'หน่วยงานรับผิดชอบ'),
+            React.createElement('th',{rowSpan:2},'เดือน'),
+            React.createElement('th',{rowSpan:2},'ค่าเป้าหมายการดำเนินงาน'),
+            React.createElement('th',{rowSpan:2},'ผลการดำเนินงาน'),
+            React.createElement('th',{rowSpan:2},'สถานะการดำเนินงาน (ผ่าน/ไม่ผ่าน)'),
+            React.createElement('th',{rowSpan:2},'สถานะการรายงาน (ทันเวลา/ไม่ทันเวลา)'),
+            React.createElement('th',{rowSpan:2},'แนวทางการปรับปรุงกระบวนการ (QIR)'),
+            React.createElement('th',{rowSpan:2},'ผู้บันทึกข้อมูล'),
+            React.createElement('th',{rowSpan:2},'วันที่ดำเนินการ'),
+            canOpenDetail&&React.createElement('th',{rowSpan:2})
+          ),
+          React.createElement('tr',null,
+            React.createElement('th',{className:'oslatable-th-sub'},'สายงาน'),
+            React.createElement('th',{className:'oslatable-th-sub'},'ฝ่าย'),
+            React.createElement('th',{className:'oslatable-th-sub'},'กอง')
+          )
+        ),
+        groups.map(g=>React.createElement('tbody',{key:g.month},
+          React.createElement('tr',{className:'oslatable-monthband'},
+            React.createElement('td',{colSpan:colCount},
+              // ตารางเลื่อนแนวนอนได้ ป้ายเดือนจึงต้องเกาะขอบซ้ายไว้ ไม่งั้นพอเลื่อนไปดูคอลัมน์ขวา
+              // แถบคั่นจะกลายเป็นแถบเปล่า ไม่รู้ว่ากำลังอ่านเดือนไหนอยู่
+              React.createElement('span',{className:'oslatable-monthband-inner'},
+                React.createElement('span',{className:'oslatable-monthband-name'},'เดือน '+g.month+' '+year),
+                React.createElement('span',{className:'oslatable-monthband-count'},g.rows.length+' รายการ')
+              )
+            )
+          ),
+          g.rows.map((it,i)=>{
+            const perf=slaPerf(it);
+            const rep=REPORT_STATUS[it.status];
             // ทั้งแถวกดได้ ปุ่มท้ายแถวเป็นแค่ตัวบอกว่ากดดูรายละเอียดได้
             const openDetail=()=>{window.location.href='/sla-report-form';};
             return React.createElement('tr',{key:i,className:canOpenDetail?'oslatable-row':'oslatable-row oslatable-row--static',
               onClick:canOpenDetail?openDetail:undefined},
-              React.createElement('td',null,React.createElement('span',{className:'ba-tag'},it.code)),
-              React.createElement('td',{className:'oslatable-process'},it.process),
+              React.createElement('td',{className:'oslatable-ba'},baCell(it.l0,it.l0name)),
+              React.createElement('td',{className:'oslatable-ba'},baCell(it.code,it.process)),
+              React.createElement('td',{className:'oslatable-ba'},baCell(it.l2,it.l2name)),
               React.createElement('td',{className:'oslatable-sla'},it.sla),
-              React.createElement('td',null,it.dept),
+              React.createElement('td',{className:'oslatable-unit'},orDash(it.line)),
+              React.createElement('td',{className:'oslatable-unit'},orDash(it.fai)),
+              React.createElement('td',{className:'oslatable-unit'},orDash(it.kong)),
+              React.createElement('td',{className:'oslatable-month'},it.month),
+              React.createElement('td',{className:'oslatable-num'},'ร้อยละ '+it.target),
+              React.createElement('td',{className:'oslatable-num'},
+                (it.result===null||it.result===undefined)?dash():('ร้อยละ '+it.result)),
+              React.createElement('td',null,perf?React.createElement(Badge,{label:PERF_STATUS[perf].label,type:'pill-color',color:PERF_STATUS[perf].color,size:'sm'}):dash()),
+              React.createElement('td',null,React.createElement(Badge,{label:rep.label,type:'pill-color',color:rep.color,size:'sm'})),
+              React.createElement('td',{className:'oslatable-qir'},orDash(it.qir)),
               React.createElement('td',{className:'oslatable-person'},(()=>{
                 // ชื่อผู้บันทึก พร้อมสังกัดและเบอร์ภายใน เพื่อให้ติดต่อกลับได้โดยไม่ต้องไปเปิดทะเบียนพนักงาน
                 const meta=window.slaRecorderMeta?window.slaRecorderMeta(it.recorder):null;
@@ -97,7 +174,6 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
                 );
               })()),
               React.createElement('td',{className:'oslatable-date'},it.date||'-'),
-              React.createElement('td',null,React.createElement(Badge,{label:st.label,type:'pill-color',color:st.color,size:'sm'})),
               canOpenDetail&&React.createElement('td',{className:'oslatable-action'},
                 React.createElement('button',{type:'button',className:'oslatable-view',title:'ดูรายละเอียด','aria-label':'ดูรายละเอียด',
                   onClick:e=>{e.stopPropagation();openDetail();}},
@@ -106,7 +182,7 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
               )
             );
           })
-        )
+        ))
       )
     )
   );

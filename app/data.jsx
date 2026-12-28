@@ -97,7 +97,7 @@ const ROLES = {
     ],
     cards:{
       ba:{enabled:false,badge:'View only',cta:'ดูโครงสร้าง BA',ctaVariant:'secondary',stat:'อ้างอิงเท่านั้น'},
-      sla:{enabled:true,badge:'ต้องดำเนินการ',cta:'ไปที่รายงาน SLA',ctaVariant:'primary',stat:'4 ต้องกรอก · 2 ถูกคืน',href:'/sla-overview'},
+      sla:{enabled:true,badge:'ต้องดำเนินการ',cta:'ไปที่รายงาน SLA',ctaVariant:'primary',stat:'4 ต้องบันทึก · 2 ถูกคืน',href:'/sla-overview'},
       learning:{enabled:true,badge:'ได้รับมอบหมาย',cta:'ไปที่ Learning Form',ctaVariant:'secondary',stat:'2 รายการรอดำเนินการ',href:'/learning-form-overview'},
       qirLine:{enabled:true,badge:'สายงาน',cta:'ไปที่ QIR',ctaVariant:'secondary',stat:'1 กลุ่มรอคัดเลือก',href:'/qir-line-overview'},
       slaTracking:{enabled:true,badge:'SLA Tracking',cta:'ไปที่ติดตามสถานะ SLA',ctaVariant:'secondary',stat:'ติดตามสถานะคำร้อง SLA ของหน่วยงาน',href:'/sla-status-tracking'},

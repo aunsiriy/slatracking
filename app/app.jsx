@@ -18,8 +18,8 @@ function Hero({role}){
     ),
     React.createElement('div',{className:'hero-text'},
       React.createElement(Badge,{label:`รอบ ${p.name} · เปิดรับข้อมูล`,type:'pill-color',color:'success',icon:'dot',size:'md'}),
-      React.createElement('h1',null,'ระบบติดตามข้อตกลงการให้บริการ',React.createElement('br',null),'(SLA Tracking System)'),
-      React.createElement('p',null,'ภาพรวมสถานะการรายงาน SLA และงานที่ต้องดำเนินการของคุณวันนี้')
+      React.createElement('h1',null,'ระบบติดตามข้อตกลงระดับการให้บริการ',React.createElement('br',null),'(SLA Tracking System)'),
+      React.createElement('p',null,'ภาพรวมสถานะการรายงานผล และงานที่คุณต้องดำเนินการวันนี้')
     )
   );
 }
@@ -59,7 +59,7 @@ function FeatureCard({icon,color,title,desc,cta,href}){
 
 function ReportTasksRow(){
   const items=[
-    {icon:'file-text',color:'brand',title:'รายงานผล SLA รายเดือน',desc:'กรอกผล ตรวจสอบ และติดตามสถานะ SLA ประจำเดือนของหน่วยงาน',cta:'ไปที่รายงาน SLA',href:'/sla-report-form'},
+    {icon:'file-text',color:'brand',title:'รายงานผล SLA รายเดือน',desc:'บันทึกผล ตรวจสอบ และติดตามสถานะ SLA ประจำเดือนของหน่วยงาน',cta:'ไปที่รายงาน SLA',href:'/sla-report-form'},
     {icon:'bar-chart-01',color:'brand',title:'รายงานผล QIR รายไตรมาส',desc:'รายงานความคืบหน้ากิจกรรม QIR ที่คัดเลือกไว้ เป็นรายไตรมาส',cta:'ไปที่รายงาน QIR',href:'/qir-line-overview'}
   ];
   return React.createElement('div',{className:'feature-row'},
@@ -349,7 +349,7 @@ function ModuleCards({role}){
   const cardCount=['ba','sla','learning','qirLine','slaTracking','dashboard'].filter(k=>c[k]).length;
   return React.createElement('section',{className:'module-grid'+(cardCount===4?' is-4':'')},
     React.createElement(ModuleCard,{title:'BA & SLA Master',desc:'โครงสร้างสถาปัตยกรรมธุรกิจและตัวชี้วัด SLA ต้นแบบขององค์กร',img:'/assets/SLAandBAmaster.png',href:role.key==='admin'?'/ba-sla-master':'/ba-structure-view',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.ba}),
-    React.createElement(ModuleCard,{title:'รายงานผล SLA',desc:['- รายงานผล SLA รายเดือน สำนักใหญ่และสายงานภาค',React.createElement('br',{key:'br1'}),'- ดูภาพรวมและติดตามรายงานผล SLA รายเดือน',React.createElement('br',{key:'br2'}),'- Dashboard SLA รายเดือน'],img:'/assets/SLAtracking.webp',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.sla}),
+    React.createElement(ModuleCard,{title:'รายงานผล SLA',desc:['- รายงานผล SLA รายเดือน สำนักงานใหญ่และส่วนภูมิภาค',React.createElement('br',{key:'br1'}),'- ภาพรวมการรายงานและติดตามผลการดำเนินงาน SLA รายเดือน'],img:'/assets/SLAtracking.webp',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.sla}),
     React.createElement(ModuleCard,{title:'Learning Form & กิจกรรม QIR',desc:'ทบทวน SLA ที่ไม่ผ่านเกณฑ์และวางแผนปรับปรุงกระบวนการ',img:'/assets/qir-line-building.png',...c.learning}),
     c.qirLine&&React.createElement(ModuleCard,{title:'เสนอคัดเลือก & รายงานผล QIR',desc:['ภาพรวมคัดเลือก QIR สำหรับสายงาน',React.createElement('br',{key:'br'}),'และรายงานความคืบหน้า QIR รายไตรมาส'],img:'/assets/document-approved-3d-icon.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},...c.qirLine}),
     c.slaTracking&&React.createElement(ModuleCard,{title:'ติดตามสถานะ SLA',desc:'ค้นหาและติดตามสถานะคำร้อง SLA ของหน่วยงานแบบรายเหตุการณ์',img:'/assets/sla%20tracking.png',cardStyle:{backgroundColor:'var(--pea-base-white)'},titleStyle:{color:'var(--pea-base-black)'},descStyle:{color:'var(--pea-base-black)'},...c.slaTracking}),

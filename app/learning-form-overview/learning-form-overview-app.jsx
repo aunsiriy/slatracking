@@ -15,9 +15,9 @@ function lfoItemStatus(it){return window.lfoResolveStatus('item-'+it.id,it.statu
 
 function MenuCards({onGuide}){
   const cards=[
-    {icon:'help-circle',title:'คำอธิบายแบบฟอร์ม',desc:'รายละเอียดการกรอกข้อมูลส่วนที่ 0-7 ของ Learning Form พร้อมคำนิยามแต่ละหัวข้อ',cta:'ดูคำอธิบาย',variant:'secondary',onClick:onGuide},
+    {icon:'help-circle',title:'คำอธิบายแบบฟอร์ม',desc:'รายละเอียดการบันทึกข้อมูลส่วนที่ 0-7 ของ Learning Form พร้อมคำนิยามแต่ละหัวข้อ',cta:'ดูคำอธิบาย',variant:'secondary',onClick:onGuide},
     {icon:'map-pin',title:'QIR สำหรับการไฟฟ้าจังหวัด',desc:'ภาพรวมเกณฑ์ P1-P11 และแบบฟอร์ม QIR ประจำปี สำหรับหน่วยงาน กฟฟ. (ดูอย่างเดียว)',cta:'ดู Overview P1-P11',href:'/p1-p11-overview?view=1',variant:'secondary'},
-    {icon:'download-01',title:'Export Learning Form',desc:'ดาวน์โหลดแบบฟอร์มที่กรอกแล้วเป็นไฟล์ PDF / Excel เพื่อจัดเก็บหรือส่งต่อ',cta:'Export',href:'/learning-form-export',variant:'secondary'}
+    {icon:'download-01',title:'Export Learning Form',desc:'ดาวน์โหลดแบบฟอร์มที่บันทึกแล้วเป็นไฟล์ PDF / Excel เพื่อจัดเก็บหรือส่งต่อ',cta:'Export',href:'/learning-form-export',variant:'secondary'}
   ];
   return React.createElement('div',{className:'lfmenu-grid'},
     cards.map((c,i)=>React.createElement('div',{key:i,className:'card lfmenu-card'},
@@ -151,7 +151,7 @@ function App(){
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวม Learning Form'}],
       title:'ภาพรวม PEA Learning Form — ฝ่ายพัฒนาระบบดิจิทัล',
       actions:React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:hasDraft?'edit-01':'plus',size:16}),onClick:()=>{window.location.href='/learning-form';}},hasDraft?'แก้ไข Learning Form ประจำปี':'สร้าง Learning Form ประจำปี'),
-      subtitle:'สรุปจำนวน Learning Form ของคุณ และเลือกระดับหน่วยงานเพื่อเริ่มกรอกหรือทบทวนข้อมูล'
+      subtitle:'สรุปจำนวน Learning Form ของคุณ และเลือกระดับหน่วยงานเพื่อเริ่มบันทึกหรือทบทวนข้อมูล'
     }),
     React.createElement('main',{className:'lfcontent'},
       React.createElement(DueBanner),

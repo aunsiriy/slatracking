@@ -22,7 +22,7 @@ function QqOverviewCell({process,quarter,onOpen}){
   if(!rec&&isCurrent)return React.createElement('button',{type:'button',className:'qq-cell qq-cell--todo',onClick:()=>onOpen(process,quarter,'edit')},
     React.createElement(Icon,{name:'edit-05',size:16}),
     React.createElement('span',{className:'qq-cell-todo-text'},'ยังไม่รายงาน'),
-    React.createElement('span',{className:'qq-cell-todo-cta'},'กรอกรายงาน ',React.createElement(Icon,{name:'arrow-right',size:12}))
+    React.createElement('span',{className:'qq-cell-todo-cta'},'บันทึกรายงาน ',React.createElement(Icon,{name:'arrow-right',size:12}))
   );
   const total=window.qqProcessTotal(process,quarter.index);
   return React.createElement('button',{type:'button',className:'qq-cell',onClick:()=>onOpen(process,quarter,editable?'edit':'view')},
@@ -208,12 +208,12 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
     process.activities.forEach(a=>{
       const v=values[a.id];
       const prev=window.qqValueAt(a,quarter.index-1);
-      if(v===''||v===null||v===undefined||isNaN(Number(v)))errs[a.id]='กรอกตัวเลข 0-100';
+      if(v===''||v===null||v===undefined||isNaN(Number(v)))errs[a.id]='บันทึกตัวเลข 0-100';
       else if(Number(v)>100)errs[a.id]='ต้องไม่เกิน 100';
       else if(Number(v)<prev)errs[a.id]='ต้องไม่ต่ำกว่าไตรมาสก่อน ('+prev+'%)';
     });
     if(!narrative.trim())errs.narrative='กรุณาระบุรายละเอียดผลการดำเนินงาน';
-    if(isQ4&&(!eff.before.trim()||!eff.after.trim()||eff.gain===''))errs.eff='กรุณากรอกข้อมูลประสิทธิผลให้ครบ (เฉพาะไตรมาส 4)';
+    if(isQ4&&(!eff.before.trim()||!eff.after.trim()||eff.gain===''))errs.eff='กรุณาบันทึกข้อมูลประสิทธิผลให้ครบ (เฉพาะไตรมาส 4)';
     return errs;
   }
   function askSubmit(){
@@ -287,7 +287,7 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
         React.createElement('div',{className:'qq-eff-head'},
           React.createElement(Icon,{name:'trending-up',size:16}),
           'ประสิทธิผลจากการปรับปรุงกระบวนการ',
-          !readOnly&&React.createElement('span',{className:'qq-eff-hint'},'กรอกเฉพาะไตรมาส 4')
+          !readOnly&&React.createElement('span',{className:'qq-eff-hint'},'บันทึกเฉพาะไตรมาส 4')
         ),
         readOnly?React.createElement('div',{className:'qq-eff-grid'},
           React.createElement(QqFieldStatic,{label:'ก่อนปรับปรุง',value:eff.before}),
@@ -296,7 +296,7 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
         ):React.createElement('div',{className:'qq-eff-grid'},
           React.createElement(InputField,{fieldType:'default',label:'ก่อนปรับปรุง',size:'sm',placeholder:'เช่น ใช้เวลา 5 วันทำการ',value:eff.before,onChange:v=>setEff(s=>({...s,before:v}))}),
           React.createElement(InputField,{fieldType:'default',label:'หลังปรับปรุง',size:'sm',placeholder:'เช่น เหลือ 2 วันทำการ',value:eff.after,onChange:v=>setEff(s=>({...s,after:v}))}),
-          React.createElement(InputField,{fieldType:'default',label:'เพิ่มผลผลิต (ร้อยละ)',size:'sm',type:'text',placeholder:'กรอกตัวเลขร้อยละ เช่น 60',value:eff.gain,onChange:v=>setEff(s=>({...s,gain:v.replace(/[^0-9.]/g,'')}))})
+          React.createElement(InputField,{fieldType:'default',label:'เพิ่มผลผลิต (ร้อยละ)',size:'sm',type:'text',placeholder:'บันทึกตัวเลขร้อยละ เช่น 60',value:eff.gain,onChange:v=>setEff(s=>({...s,gain:v.replace(/[^0-9.]/g,'')}))})
         ),
         !readOnly&&errors.eff&&React.createElement('div',{className:'qq-eff-error'},errors.eff)
       ),

@@ -30,7 +30,7 @@ function PeriodPercentGrid({values,setVal,required}){
   return React.createElement('div',{className:'modal-field'},
     React.createElement('label',{className:'modal-label'},'ค่าเป้าหมาย ตามผลการรายงาน (ม.ค.–ธ.ค. · ร้อยละ)',
       required&&React.createElement('span',{className:'modal-label-required'},' *')),
-    required&&React.createElement('div',{className:'modal-help'},'กรอกให้ครบทั้ง 12 เดือน'),
+    required&&React.createElement('div',{className:'modal-help'},'บันทึกให้ครบทั้ง 12 เดือน'),
     React.createElement('div',{className:'period-grid','data-period':'month'},
       Object.keys(values).map(k=>React.createElement('div',{key:k,className:'period-cell'},
         React.createElement('span',{className:'period-cell-label'},monthLabel(k)),
@@ -153,7 +153,7 @@ function SlaFormKong({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
         )
       ),
       React.createElement('div',{className:'modal-footer'},
-        !isValid&&React.createElement('span',{className:'modal-footer-hint'},'กรอกข้อมูลให้ครบทุกช่องก่อนจึงจะบันทึกได้'),
+        !isValid&&React.createElement('span',{className:'modal-footer-hint'},'ใส่ข้อมูลให้ครบทุกช่องก่อนจึงจะบันทึกได้'),
         React.createElement(SmButton,{variant:'secondary',size:'md',onClick:onClose},'ยกเลิก'),
         React.createElement(SmButton,{variant:'primary',size:'md',isDisabled:!isValid,onClick:()=>isValid&&onSubmit({formType:'kong',level0,level1,level2,name,owner,servedBy,preparer,periodType,values,source,slaAgreement,status:status?'active':'inactive'})},initial?'บันทึก':'เพิ่ม SLA')
       )
@@ -220,7 +220,7 @@ function SlaFormFai({initial,unitName,onClose,onSubmit,dueDay,onDueDayChange}){
         )
       ),
       React.createElement('div',{className:'modal-footer'},
-        !isValid&&React.createElement('span',{className:'modal-footer-hint'},'กรอกข้อมูลให้ครบทุกช่องก่อนจึงจะบันทึกได้'),
+        !isValid&&React.createElement('span',{className:'modal-footer-hint'},'ใส่ข้อมูลให้ครบทุกช่องก่อนจึงจะบันทึกได้'),
         React.createElement(SmButton,{variant:'secondary',size:'md',onClick:onClose},'ยกเลิก'),
         React.createElement(SmButton,{variant:'primary',size:'md',isDisabled:!isValid,onClick:()=>isValid&&onSubmit({formType:'fai',level0,level1,name,owner:unitName,servedBy,preparer,periodType,values,source,slaAgreement,status:status?'active':'inactive'})},initial?'บันทึก':'เพิ่ม SLA')
       )

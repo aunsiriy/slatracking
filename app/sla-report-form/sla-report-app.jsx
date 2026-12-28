@@ -16,12 +16,12 @@ function ReportLevelSelect(){
 }
 
 const SLA_FORM_GUIDE=[
-{part:'ขั้นที่ 1',title:'เลือกรายการทางซ้าย',desc:'กล่อง "ต้องกรอก" ทางซ้ายมือจะเรียงรายการให้อัตโนมัติ โดยเริ่มจากรายการที่เลยกำหนดส่งก่อน ตามด้วยรายการที่ยังไม่ถึงกำหนด คลิกรายการใดก็ได้เพื่อเปิดกรอกทางขวามือ'},
-{part:'ขั้นที่ 2',title:'กรอกข้อมูลทางขวาแล้วกด "ถัดไป"',desc:'กรอกผลการดำเนินงาน (%) ระบบจะแจ้งผ่าน/ไม่ผ่านทันที ตามด้วยรายละเอียดการดำเนินงาน และแนวทางแก้ไข (กรณีผลไม่ผ่านเกณฑ์) แล้วกด "ถัดไป" เพื่อไปยังรายการถัดไปที่ยังไม่ครบ หากกดตอนกรอกไม่ครบ ช่องที่ขาดจะขึ้นกรอบสีแดงให้แก้ไข'},
-{part:'ขั้นที่ 3',title:'กด "ยืนยันส่งทั้งหมด"',desc:'เมื่อกรอกครบทุกรายการ ตัวเลขในกล่อง "ต้องกรอก" จะเปลี่ยนเป็นเครื่องหมายถูกสีเขียว และปุ่ม "ถัดไป" ทางขวาจะเปลี่ยนเป็นข้อความ "กรอกครบทุกรายการแล้ว" เพราะไม่มีรายการให้ไปต่อแล้ว ให้กดปุ่ม "ยืนยันส่งทั้งหมด" ที่แถบด้านล่างสุดของหน้าเพื่อส่งรายงานทั้งหมดให้ กนอ. ในครั้งเดียว ระบบจะถามยืนยันอีกครั้งก่อนส่งจริง'},
-{part:'สัญลักษณ์',title:'สีของการ์ดรอบรายงาน = เรื่องเวลาและผลลัพธ์',desc:'เขียว/แดง ใช้กับผล SLA ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น (เขียว = ผ่านครบทุกรายการ, แดง = มีรายการไม่ผ่าน) ส่วนเดือนที่ยังไม่ได้ยืนยันส่งจะแสดงความคืบหน้าการกรอกเป็น "กรอกแล้ว x/y" โดยขอบสีชมพูคือยังอยู่ในกำหนด สีส้มคือเลยกำหนดส่งแล้ว (ยังกรอกและส่งต่อได้ ระบบจะบันทึกว่าส่งล่าช้า) และเส้นประคือยังไม่ถึงรอบ บรรทัดล่างสุดของทุกการ์ดบอกวันที่เสมอ เช่น "ส่งภายใน 20 ก.ค." หรือ "เปิด 1 ก.ย."'},
-{part:'สัญลักษณ์',title:'ไอคอนแม่กุญแจ = ยังยืนยันส่งไม่ได้',desc:'ระบบให้ส่งรายงานไล่ตามลำดับเดือน เดือนที่ขึ้นแม่กุญแจ ("ส่งหลัง มิ.ย.") คือเดือนที่ยังยืนยันส่งไม่ได้จนกว่าเดือนที่ค้างอยู่ก่อนหน้าจะส่งครบ แต่ยังเปิดเข้าไปกรอกและกดบันทึกร่างได้ตามปกติ พอส่งเดือนที่ค้างเสร็จ เดือนถัดไปจะปลดล็อกให้ยืนยันส่งได้ทันที ป้าย "เริ่มที่นี่" บนแถบเดือนคือเดือนแรกที่ต้องลงมือทำ ซึ่งอาจไม่ใช่เดือนปัจจุบันตามปฏิทินถ้ามีรายงานค้างส่ง'},
-{part:'หมายเหตุ',title:'แก้ไขรายการที่ยืนยันแล้วได้',desc:'รายการที่ "รายงานแล้ว" สามารถกด "แก้ไขข้อมูล" เพื่อปรับผลการดำเนินงาน รายละเอียด หรือแนวทางแก้ไขได้ภายหลัง แต่จะแก้ไขได้เฉพาะผู้ที่มีรายชื่อเป็นผู้มีสิทธิ์กรอกของรายการนั้น และผู้ที่กดยืนยันส่งรายการนั้นด้วยตัวเอง ทุกครั้งที่แก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข" ของรายการนั้น'}
+{part:'ขั้นที่ 1',title:'เลือกรายการทางซ้าย',desc:'กล่อง "ต้องบันทึก" ทางซ้ายมือจะเรียงรายการให้อัตโนมัติ โดยเริ่มจากรายการที่เลยกำหนดส่งก่อน ตามด้วยรายการที่ยังไม่ถึงกำหนด คลิกรายการใดก็ได้เพื่อเปิดบันทึกทางขวามือ'},
+{part:'ขั้นที่ 2',title:'บันทึกข้อมูลทางขวาแล้วกด "ถัดไป"',desc:'บันทึกผลการดำเนินงาน (%) ระบบจะแจ้งผ่าน/ไม่ผ่านทันที ตามด้วยรายละเอียดการดำเนินงาน และแนวทางแก้ไข (กรณีผลไม่ผ่านเกณฑ์) แล้วกด "ถัดไป" เพื่อไปยังรายการถัดไปที่ยังไม่ครบ หากกดตอนบันทึกไม่ครบ ช่องที่ขาดจะขึ้นกรอบสีแดงให้แก้ไข'},
+{part:'ขั้นที่ 3',title:'กด "ยืนยันส่งทั้งหมด"',desc:'เมื่อบันทึกครบทุกรายการ ตัวเลขในกล่อง "ต้องบันทึก" จะเปลี่ยนเป็นเครื่องหมายถูกสีเขียว และปุ่ม "ถัดไป" ทางขวาจะเปลี่ยนเป็นข้อความ "บันทึกครบทุกรายการแล้ว" เพราะไม่มีรายการให้ไปต่อแล้ว ให้กดปุ่ม "ยืนยันส่งทั้งหมด" ที่แถบด้านล่างสุดของหน้าเพื่อส่งรายงานทั้งหมดให้ กนอ. ในครั้งเดียว ระบบจะถามยืนยันอีกครั้งก่อนส่งจริง'},
+{part:'สัญลักษณ์',title:'สีของการ์ดรอบรายงาน = เรื่องเวลาและผลลัพธ์',desc:'เขียว/แดง ใช้กับผล SLA ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น (เขียว = ผ่านครบทุกรายการ, แดง = มีรายการไม่ผ่าน) ส่วนเดือนที่ยังไม่ได้ยืนยันส่งจะแสดงความคืบหน้าการบันทึกเป็น "บันทึกแล้ว x/y" โดยขอบสีชมพูคือยังอยู่ในกำหนด สีส้มคือเลยกำหนดส่งแล้ว (ยังบันทึกและส่งต่อได้ ระบบจะระบุว่าส่งล่าช้า) และเส้นประคือยังไม่ถึงรอบ บรรทัดล่างสุดของทุกการ์ดบอกวันที่เสมอ เช่น "ส่งภายใน 20 ก.ค." หรือ "เปิด 1 ก.ย."'},
+{part:'สัญลักษณ์',title:'ไอคอนแม่กุญแจ = ยังยืนยันส่งไม่ได้',desc:'ระบบให้ส่งรายงานไล่ตามลำดับเดือน เดือนที่ขึ้นแม่กุญแจ ("ส่งหลัง มิ.ย.") คือเดือนที่ยังยืนยันส่งไม่ได้จนกว่าเดือนที่ค้างอยู่ก่อนหน้าจะส่งครบ แต่ยังเปิดเข้าไปใส่ข้อมูลและกดบันทึกร่างได้ตามปกติ พอส่งเดือนที่ค้างเสร็จ เดือนถัดไปจะปลดล็อกให้ยืนยันส่งได้ทันที ป้าย "เริ่มที่นี่" บนแถบเดือนคือเดือนแรกที่ต้องลงมือทำ ซึ่งอาจไม่ใช่เดือนปัจจุบันตามปฏิทินถ้ามีรายงานค้างส่ง'},
+{part:'หมายเหตุ',title:'แก้ไขรายการที่ยืนยันแล้วได้',desc:'รายการที่ "รายงานแล้ว" สามารถกด "แก้ไขข้อมูล" เพื่อปรับผลการดำเนินงาน รายละเอียด หรือแนวทางแก้ไขได้ภายหลัง แต่จะแก้ไขได้เฉพาะผู้ที่มีรายชื่อเป็นผู้มีสิทธิ์บันทึกของรายการนั้น และผู้ที่กดยืนยันส่งรายการนั้นด้วยตัวเอง ทุกครั้งที่แก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข" ของรายการนั้น'}
 ];
 
 function FormGuideModal({onClose}){
@@ -55,7 +55,7 @@ function FormGuideModal({onClose}){
 //          ส้มคือเลยกำหนดส่ง, ขาวขอบแบรนด์คือกำลังรายงานอยู่ในกำหนด, เส้นประคือยังไม่ถึงรอบ
 //   ไอคอน= กรอก/ส่งได้ไหม — แม่กุญแจแปลว่า "ยืนยันส่งไม่ได้จนกว่าเดือนก่อนหน้าจะส่งครบ"
 //          (ยังเปิดเข้าไปกรอกและบันทึกร่างได้ตามปกติ)
-// ตัวเลขของเดือนที่ยังไม่ส่งคือ "กรอกแล้ว x/y" ไม่ใช่ "ผ่าน x/y" เพราะปุ่มยืนยันส่งทั้งหมด
+// ตัวเลขของเดือนที่ยังไม่ส่งคือ "บันทึกแล้ว x/y" ไม่ใช่ "ผ่าน x/y" เพราะปุ่มยืนยันส่งทั้งหมด
 // ส่งทุกรายการของเดือนพร้อมกัน เดือนหนึ่งจึงมีแค่ส่งแล้ว/ยังไม่ส่ง ไม่มีส่งครึ่งเดียว
 const PERIOD_CARD_ICON={pass:'check',fail:'x',ongoing:'edit',overdue:'clock',locked:'lock-01'};
 
@@ -220,7 +220,7 @@ function PendingList({items,activeId,onSelect,isLocked}){
   const completeCount=items.filter(itemIsComplete).length;
   if(items.length===0)return React.createElement('div',{className:'card sidebar-card'},
     React.createElement('div',{className:'sidebar-card-head'},
-      React.createElement('div',{className:'sidebar-card-title'},'ต้องกรอก ',React.createElement('span',{className:'sidebar-count-badge sidebar-count-badge--muted'},0))
+      React.createElement('div',{className:'sidebar-card-title'},'ต้องบันทึก ',React.createElement('span',{className:'sidebar-count-badge sidebar-count-badge--muted'},0))
     ),
     React.createElement('div',{className:'sidebar-done-box'},
       React.createElement(Icon,{name:'check-circle',size:18}),
@@ -229,13 +229,13 @@ function PendingList({items,activeId,onSelect,isLocked}){
   );
   return React.createElement('div',{className:'card sidebar-card'},
     React.createElement('div',{className:'sidebar-card-head'},
-      React.createElement('div',{className:'sidebar-card-title'},'ต้องกรอก ',React.createElement('span',{className:'sidebar-count-badge'},items.length)),
+      React.createElement('div',{className:'sidebar-card-title'},'ต้องบันทึก ',React.createElement('span',{className:'sidebar-count-badge'},items.length)),
       React.createElement('span',{className:'sidebar-progress'},'ครบแล้ว '+completeCount+'/'+items.length)
     ),
     React.createElement('div',{className:'sidebar-list'},
       items.map((item,i)=>{
         const complete=itemIsComplete(item);
-        const reason=isLocked?{type:'normal',text:'เปิดให้กรอกเมื่อถึงรอบ'}:pendingReason(item);
+        const reason=isLocked?{type:'normal',text:'เปิดให้บันทึกเมื่อถึงรอบ'}:pendingReason(item);
         const isActive=item.id===activeId;
         return React.createElement('button',{key:item.id,type:'button',className:'sidebar-item'+(isActive?' is-active':'')+(complete?' is-complete':''),onClick:()=>onSelect(item.id)},
           React.createElement('span',{className:'sidebar-item-num'+(complete?' is-done':'')},complete?React.createElement(Icon,{name:'check',size:13}):i+1),
@@ -339,10 +339,10 @@ function HistoryModal({item,onClose}){
 
 function EditableStepFields({draft,setField,target,showMissing}){
   const status=computeStatus(draft.result,target);
-  const missing=f=>showMissing&&!String(draft[f]||'').trim()?'จำเป็นต้องกรอก':undefined;
+  const missing=f=>showMissing&&!String(draft[f]||'').trim()?'จำเป็นต้องบันทึก':undefined;
   return React.createElement(React.Fragment,null,
     React.createElement('div',{className:'result-input-col'},
-      React.createElement(InputField,{fieldType:'default',label:stepLabel(1,'กรอกผลการดำเนินงาน (%)'),size:'md',type:'text',value:String(draft.result),placeholder:'กรอกตัวเลขร้อยละ',isRequired:true,onChange:v=>setField('result',v.replace(/[^0-9.]/g,'')),error:missing('result')})
+      React.createElement(InputField,{fieldType:'default',label:stepLabel(1,'บันทึกผลการดำเนินงาน (%)'),size:'md',type:'text',value:String(draft.result),placeholder:'บันทึกตัวเลขร้อยละ',isRequired:true,onChange:v=>setField('result',v.replace(/[^0-9.]/g,'')),error:missing('result')})
     ),
     React.createElement(Textarea,{label:stepLabel(2,'รายละเอียดการดำเนินงาน'),placeholder:'อธิบายรายละเอียดการดำเนินงาน...',isRequired:true,value:draft.detail,onChange:v=>setField('detail',v),error:missing('detail')}),
     status==='fail'&&React.createElement(Textarea,{label:stepLabel(3,'แนวทางการแก้ไขปรับปรุง'),placeholder:'ระบุสาเหตุ แนวทางแก้ไข และกำหนดเวลาที่แล้วเสร็จ',isRequired:true,value:draft.improvement,onChange:v=>setField('improvement',v),error:missing('improvement')})
@@ -413,8 +413,8 @@ function SubmitConfirmModal({period,count,onCancel,onConfirm}){
       React.createElement('h3',{className:'rsm-title'},'ยืนยันส่งรายงาน '+period.full+'?'),
       React.createElement('p',{className:'rsm-text'},'กำลังส่งผลการดำเนินงาน '+count+' รายการของรอบ '+period.full+' ให้ กนอ. ในครั้งเดียว'),
       React.createElement('ul',{className:'rsm-list'},
-        React.createElement('li',null,React.createElement('strong',null,'ยืนยันแล้วจะกลับมาแก้ไขเองไม่ได้'),' — รอบนี้จะถูกปิดรับการกรอกทันที เหลือเพียงคุณซึ่งเป็นผู้ยืนยันส่ง และผู้มีสิทธิ์กรอกคนอื่นของรายการนั้น ที่ยังแก้ไขได้ โดยทุกการแก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข"'),
-        React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อน กรอกและบันทึกร่างได้ตลอดจนถึงกำหนดส่ง '+period.due+' 2569')
+        React.createElement('li',null,React.createElement('strong',null,'ยืนยันแล้วจะกลับมาแก้ไขเองไม่ได้'),' — รอบนี้จะถูกปิดรับการบันทึกทันที เหลือเพียงคุณซึ่งเป็นผู้ยืนยันส่ง และผู้มีสิทธิ์บันทึกคนอื่นของรายการนั้น ที่ยังแก้ไขได้ โดยทุกการแก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข"'),
+        React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อน ใส่ข้อมูลและบันทึกร่างได้ตลอดจนถึงกำหนดส่ง '+period.due+' 2569')
       ),
       React.createElement('div',{className:'rsm-foot'},
         React.createElement(Button,{variant:'secondary',size:'md',onClick:onCancel},'ยกเลิก'),
@@ -468,7 +468,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
     onNext();
   }
 
-  const missing=f=>showMissing&&!String(item[f]||'').trim()?'จำเป็นต้องกรอก':undefined;
+  const missing=f=>showMissing&&!String(item[f]||'').trim()?'จำเป็นต้องบันทึก':undefined;
   const editable=!isHistorical&&!isLocked&&canEdit(item);
   // Before submission this is just a preview of who's filing (the logged-in user); once
   // submitted it becomes the actual recorded preparer — either way it's never something the
@@ -503,7 +503,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
         React.createElement('div',{className:'report-field-static'},item.source)
       ),
       React.createElement('div',{className:'report-field'},
-        React.createElement('span',{className:'report-field-label'},'ผู้กรอกข้อมูล'),
+        React.createElement('span',{className:'report-field-label'},'ผู้บันทึกข้อมูล'),
         React.createElement('div',{className:'report-field-static'},preparerDisplay)
       )
     )
@@ -557,13 +557,13 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
     headerBlock,
     React.createElement('div',{className:'panel-fill-heading'},
       React.createElement(Icon,{name:isLocked?'lock-01':'edit',size:16}),
-      isLocked?'ข้อมูลที่ต้องรายงานเมื่อถึงรอบ':'กรอกข้อมูลผลการดำเนินงาน'
+      isLocked?'ข้อมูลที่ต้องรายงานเมื่อถึงรอบ':'บันทึกข้อมูลผลการดำเนินงาน'
     ),
     React.createElement('div',{className:'result-input-col'},
-      React.createElement(InputField,{fieldType:'default',label:stepLabel(1,'กรอกผลการดำเนินงาน (%)'),size:'md',type:'text',value:String(item.result),placeholder:'กรอกตัวเลขร้อยละ',isRequired:true,isDisabled:isLocked,onChange:v=>set('result',v.replace(/[^0-9.]/g,'')),error:missing('result')})
+      React.createElement(InputField,{fieldType:'default',label:stepLabel(1,'บันทึกผลการดำเนินงาน (%)'),size:'md',type:'text',value:String(item.result),placeholder:'บันทึกตัวเลขร้อยละ',isRequired:true,isDisabled:isLocked,onChange:v=>set('result',v.replace(/[^0-9.]/g,'')),error:missing('result')})
     ),
     React.createElement(Textarea,{label:stepLabel(2,'รายละเอียดการดำเนินงาน'),placeholder:'อธิบายรายละเอียดการดำเนินงาน...',isRequired:true,isDisabled:isLocked,value:item.detail,onChange:v=>set('detail',v),error:missing('detail')}),
-    (status==='fail'||isLocked)&&React.createElement(Textarea,{label:stepLabel(3,'แนวทางการแก้ไขปรับปรุง'),placeholder:'ระบุสาเหตุ แนวทางแก้ไข และกำหนดเวลาที่แล้วเสร็จ',hint:isLocked?'กรอกเฉพาะกรณีผลไม่ผ่านเกณฑ์':undefined,isRequired:!isLocked,isDisabled:isLocked,value:item.improvement,onChange:v=>set('improvement',v),error:missing('improvement')}),
+    (status==='fail'||isLocked)&&React.createElement(Textarea,{label:stepLabel(3,'แนวทางการแก้ไขปรับปรุง'),placeholder:'ระบุสาเหตุ แนวทางแก้ไข และกำหนดเวลาที่แล้วเสร็จ',hint:isLocked?'บันทึกเฉพาะกรณีผลไม่ผ่านเกณฑ์':undefined,isRequired:!isLocked,isDisabled:isLocked,value:item.improvement,onChange:v=>set('improvement',v),error:missing('improvement')}),
     !isLocked&&React.createElement('div',{className:'panel-footer-nav'},
       React.createElement('span',{className:'panel-footer-count'},'รายการที่ '+(pendingIndex+1)+' จาก '+pendingTotal),
       React.createElement('div',{className:'panel-footer-btns'},
@@ -573,7 +573,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
         allPendingComplete?
           React.createElement('span',{className:'panel-footer-done'},
             React.createElement(Icon,{name:'check-circle',size:15}),
-            'กรอกครบทุกรายการแล้ว — ไปต่อที่แถบด้านล่างของหน้า'):
+            'บันทึกครบทุกรายการแล้ว — ไปต่อที่แถบด้านล่างของหน้า'):
           React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:handleNext},'ถัดไป')
       )
     )
@@ -583,7 +583,7 @@ function ReportPanel({item,onChange,onSaveEdit,pendingIndex,pendingTotal,allPend
 function PanelEmpty(){
   return React.createElement('div',{className:'card panel-card panel-empty'},
     React.createElement(Icon,{name:'check-circle',size:28}),
-    React.createElement('div',{className:'panel-empty-title'},'ไม่มีรายการที่ต้องกรอกในรอบนี้'),
+    React.createElement('div',{className:'panel-empty-title'},'ไม่มีรายการที่ต้องบันทึกในรอบนี้'),
     React.createElement('div',{className:'panel-empty-desc'},'เลือกรายการในกล่อง "รายงานแล้ว" ทางซ้ายเพื่อดูรายละเอียดที่ส่งไปแล้ว')
   );
 }
@@ -594,8 +594,8 @@ function LockedPeriodNotice({onBack,backLabel}){
   return React.createElement('div',{className:'rlocked-note'},
     React.createElement(Icon,{name:'lock-01',size:20}),
     React.createElement('div',{className:'rlocked-note-body'},
-      React.createElement('strong',null,'ยังกรอกรายงานเดือนนี้ไม่ได้'),
-      React.createElement('p',null,'เปิดให้กรอกเมื่อถึงรอบรายงาน และส่งรายงานเดือนก่อนหน้าครบแล้ว')
+      React.createElement('strong',null,'ยังบันทึกรายงานเดือนนี้ไม่ได้'),
+      React.createElement('p',null,'เปิดให้บันทึกเมื่อถึงรอบรายงาน และส่งรายงานเดือนก่อนหน้าครบแล้ว')
     ),
     React.createElement(Button,{variant:'secondary',size:'sm',leadingIcon:React.createElement(Icon,{name:'corner-up-left',size:16}),onClick:onBack},backLabel)
   );
@@ -664,7 +664,7 @@ function App(){
       return {kind:sum.pass===sum.reported?'pass':'fail',main:'ผ่าน '+sum.pass+'/'+sum.reported,sub:'ส่งครบแล้ว'};
     const timeSub=pr.overdue?('เลยกำหนด '+pr.due):('ส่งภายใน '+pr.due);
     if(isLockedPeriodKey(pr.key))return {kind:'locked',main:'ส่งหลัง '+startPeriod.label,sub:timeSub};
-    return {kind:pr.overdue?'overdue':'ongoing',main:'กรอกแล้ว '+items.filter(itemIsComplete).length+'/'+items.length,sub:timeSub};
+    return {kind:pr.overdue?'overdue':'ongoing',main:'บันทึกแล้ว '+items.filter(itemIsComplete).length+'/'+items.length,sub:timeSub};
   }
 
   const isLockedForSubmit=isLockedPeriodKey(selectedPeriodKey);
@@ -784,8 +784,8 @@ function App(){
       text:'มีรายงานค้างส่ง '+backlog.length+' เดือน ('+backlog[0].label+' – '+backlog[backlog.length-1].label+' 2569) ต้องส่งตามลำดับ เริ่มจาก '+startPeriod.label,
       actionLabel:'ไปที่ '+startPeriod.full,onAction:()=>selectPeriod(startPeriod.key)};
     if(backlog.length===1&&backlog[0].overdue)return {
-      text:'รอบ '+backlog[0].full+' เลยกำหนดส่งแล้ว ('+backlog[0].due+') ยังกรอกต่อได้ ระบบจะบันทึกว่าส่งล่าช้า',
-      actionLabel:'กรอกต่อ',onAction:()=>selectPeriod(backlog[0].key)};
+      text:'รอบ '+backlog[0].full+' เลยกำหนดส่งแล้ว ('+backlog[0].due+') ยังบันทึกต่อได้ ระบบจะระบุว่าส่งล่าช้า',
+      actionLabel:'บันทึกต่อ',onAction:()=>selectPeriod(backlog[0].key)};
     return null;
   })();
 
@@ -807,7 +807,7 @@ function App(){
         React.createElement(ReportLevelSelect)
       ),
       subtitle:React.createElement(React.Fragment,null,
-        React.createElement('div',{className:'rpage-head-desc'},'กรอกและส่งผลการดำเนินงาน SLA ประจำรอบ'),
+        React.createElement('div',{className:'rpage-head-desc'},'บันทึกและส่งผลการดำเนินงาน SLA ประจำรอบ'),
         React.createElement('div',{className:'rpage-head-meta'},
           React.createElement('span',{className:'rpage-head-subtitle'},window.SLA_REPORT_DEPT.name),
           !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-meta-divider'}),
@@ -852,7 +852,7 @@ function App(){
         React.createElement('div',{className:'report-submit-left'},
           React.createElement('span',{className:'report-submit-history-note'},
             React.createElement(Icon,{name:'clock',size:15}),
-            'ยังไม่ถึงรอบ '+selectedPeriod.label+' 2569 — ยังไม่สามารถกรอกข้อมูลได้'
+            'ยังไม่ถึงรอบ '+selectedPeriod.label+' 2569 — ยังไม่สามารถบันทึกข้อมูลได้'
           )
         ),
         React.createElement('div',{className:'report-submit-right'},
@@ -864,13 +864,13 @@ function App(){
           isLockedForSubmit?
             React.createElement('span',{className:'report-submit-lock-note'},
               React.createElement(Icon,{name:'lock-01',size:15}),
-              'ยืนยันส่งได้หลังส่งรายงาน '+startPeriod.full+' แล้ว — ระหว่างนี้กรอกและบันทึกร่าง '+selectedPeriod.label+' ได้ตามปกติ'
+              'ยืนยันส่งได้หลังส่งรายงาน '+startPeriod.full+' แล้ว — ระหว่างนี้ใส่ข้อมูลและบันทึกร่าง '+selectedPeriod.label+' ได้ตามปกติ'
             ):
           livePendingItems.length===0?
             React.createElement('span',{className:'submitted-note'},React.createElement(Icon,{name:'check',size:16}),'ส่งรายงานครบทุกรายการแล้ว'):
             incompleteCount>0&&React.createElement('span',{className:'report-submit-hint'},
               React.createElement(Icon,{name:'alert-triangle',size:15}),
-              'ยังกรอกไม่ครบ '+incompleteCount+' จาก '+livePendingItems.length+' รายการ',
+              'ยังบันทึกไม่ครบ '+incompleteCount+' จาก '+livePendingItems.length+' รายการ',
               React.createElement('button',{type:'button',className:'report-submit-jump',onClick:goToFirstIncomplete},'ไปที่รายการที่ยังไม่ครบ')
             ),
           draftNote&&React.createElement('span',{className:'report-submit-draft-note'},draftNote)

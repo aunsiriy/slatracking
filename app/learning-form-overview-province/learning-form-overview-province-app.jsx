@@ -3,8 +3,8 @@ const {Button,Avatar}=window.DesignSystem_cbd181;
 
 function MenuCards({onGuide}){
   const cards=[
-    {icon:'help-circle',title:'คำอธิบายแบบฟอร์ม',desc:'รายละเอียดการกรอกข้อมูลส่วนที่ 0-7 ของ Learning Form พร้อมคำนิยามแต่ละหัวข้อ',cta:'ดูคำอธิบาย',onClick:onGuide},
-    {icon:'download-01',title:'Export Learning Form',desc:'ดาวน์โหลดแบบฟอร์มที่กรอกแล้วเป็นไฟล์ PDF / Excel เพื่อจัดเก็บหรือส่งต่อ',cta:'Export',href:'/learning-form-export',disabled:true}
+    {icon:'help-circle',title:'คำอธิบายแบบฟอร์ม',desc:'รายละเอียดการบันทึกข้อมูลส่วนที่ 0-7 ของ Learning Form พร้อมคำนิยามแต่ละหัวข้อ',cta:'ดูคำอธิบาย',onClick:onGuide},
+    {icon:'download-01',title:'Export Learning Form',desc:'ดาวน์โหลดแบบฟอร์มที่บันทึกแล้วเป็นไฟล์ PDF / Excel เพื่อจัดเก็บหรือส่งต่อ',cta:'Export',href:'/learning-form-export',disabled:true}
   ];
   return React.createElement('div',{className:'lfmenu-grid'},
     cards.map((c,i)=>React.createElement('div',{key:i,className:'card lfmenu-card'},
@@ -44,7 +44,7 @@ function LearningFormEmpty(){
   return React.createElement('div',{className:'card lfempty-card'},
     React.createElement(Image,{src:'/assets/mascot-searching.png',alt:'',width:112,height:112,className:'lfempty-img'}),
     React.createElement('h3',{className:'lfempty-title'},'ยังไม่เปิดใช้งาน Learning Form สำหรับการไฟฟ้าจังหวัด'),
-    React.createElement('p',{className:'lfempty-text'},'ส่วนนี้อยู่ระหว่างรอสรุปแนวทางการจัดทำ Learning Form ของหน่วยงานระดับ กฟฟ. เมื่อกำหนดเรียบร้อยแล้วจะเปิดให้กรอกและติดตามสถานะได้ที่หน้านี้'),
+    React.createElement('p',{className:'lfempty-text'},'ส่วนนี้อยู่ระหว่างรอสรุปแนวทางการจัดทำ Learning Form ของหน่วยงานระดับ กฟฟ. เมื่อกำหนดเรียบร้อยแล้วจะเปิดให้บันทึกและติดตามสถานะได้ที่หน้านี้'),
     React.createElement(Button,{variant:'primary',size:'md',className:'lfempty-cta',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:()=>{window.location.href='/p1-p11-overview';}},'ทำ QIR ของตัวเอง')
   );
 }

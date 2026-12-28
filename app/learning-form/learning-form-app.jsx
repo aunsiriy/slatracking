@@ -428,7 +428,7 @@ function PointFormCard({kind,onStateChange}){
     React.createElement('button',{type:'button',className:'lpoint-acc-head',onClick:()=>setOpen(!open)},
       React.createElement('span',{className:'lpoint-acc-titlewrap'},
         React.createElement('span',{className:'lpoint-acc-title'},isControl?'Control Point':'Critical Point',React.createElement('span',{className:'lc-required'},' *')),
-        React.createElement('span',{className:'lpoint-acc-sub'},isControl?'จุดที่ต้องควบคุมให้เป็นไปตามเกณฑ์/มาตรฐาน — กรอกให้ครบทุกช่องก่อนบันทึก':'จุดที่ส่งผลสำคัญต่อผลลัพธ์ของกระบวนการ — กรอกให้ครบทุกช่องก่อนบันทึก')
+        React.createElement('span',{className:'lpoint-acc-sub'},isControl?'จุดที่ต้องควบคุมให้เป็นไปตามเกณฑ์/มาตรฐาน — ต้องครบทุกช่องก่อนจึงจะบันทึกได้':'จุดที่ส่งผลสำคัญต่อผลลัพธ์ของกระบวนการ — ต้องครบทุกช่องก่อนจึงจะบันทึกได้')
       ),
       React.createElement('span',{className:'lpoint-acc-right'},
         React.createElement(Badge,{size:'sm',type:'pill-color',color:complete?'success':'warning',icon:complete?'check':undefined,label:complete?'ครบแล้ว':'ยังไม่ครบ'}),
@@ -460,7 +460,7 @@ function PointSection({onStateChange}){
   React.useEffect(()=>{onStateChange&&onStateChange(state);},[state]);
   return React.createElement(SectionCard,{
     title:'ส่วนที่ 2.2 — การระบุ Critical Point และ Control Point',
-    hint:'ระบุจุดที่ส่งผลสำคัญต่อผลลัพธ์ และจุดที่ต้องควบคุมให้เป็นไปตามเกณฑ์ — จำเป็นต้องกรอกทั้งสองส่วน'},
+    hint:'ระบุจุดที่ส่งผลสำคัญต่อผลลัพธ์ และจุดที่ต้องควบคุมให้เป็นไปตามเกณฑ์ — จำเป็นต้องบันทึกทั้งสองส่วน'},
     React.createElement('div',{className:'lpoint-wrap'},
       React.createElement(PointFormCard,{kind:'critical',onStateChange:setCriticalState}),
       React.createElement(PointFormCard,{kind:'control',onStateChange:setControlState})
@@ -678,7 +678,7 @@ function NextYearEditableTable({label,stepOptions,rows,setRows}){
         React.createElement('td',null,React.createElement('button',{className:'lqir-remove',onClick:()=>removeRow(r.id)},React.createElement(Icon,{name:'x',size:15})))
       )))
     ),
-    rows.length===0&&React.createElement('p',{className:'lnextyear-note'},'ยังไม่มีตัวชี้วัดในกลุ่มนี้ — กด "เพิ่มตัวชี้วัด" เพื่อเริ่มกรอก'),
+    rows.length===0&&React.createElement('p',{className:'lnextyear-note'},'ยังไม่มีตัวชี้วัดในกลุ่มนี้ — กด "เพิ่มตัวชี้วัด" เพื่อเริ่มบันทึก'),
     React.createElement(Button,{variant:'tertiary',size:'sm',className:'lfc-btn-purple',leadingIcon:React.createElement(Icon,{name:'plus',size:14}),onClick:addRow},'เพิ่มตัวชี้วัด')
   );
 }
@@ -892,7 +892,7 @@ function EffectivenessAndPointSection({onStateChange}){
 }
 
 const LF_STEPS=[
-{key:'meta',label:'ข้อมูลพื้นฐาน',hint:'กรอกข้อมูลพื้นฐานของกระบวนการและผู้เกี่ยวข้อง',Component:MetaSection},
+{key:'meta',label:'ข้อมูลพื้นฐาน',hint:'บันทึกข้อมูลพื้นฐานของกระบวนการและผู้เกี่ยวข้อง',Component:MetaSection},
 {key:'diagram-before',label:'แผนภาพก่อนปรับปรุง',hint:'แนบแผนภาพกระบวนการก่อนการปรับปรุง (Work Flow/SIPOC)',Component:DiagramBeforeSection},
 {key:'effectiveness',label:'ผลการดำเนินงานตามตัวชี้วัด',hint:'ทบทวนผลการดำเนินงานตามตัวชี้วัดย้อนหลัง 3 ปี และระบุ Critical/Control Point',Component:EffectivenessAndPointSection},
 {key:'issues',label:'ประเด็นพิจารณา',hint:'ระบุประเด็นพิจารณาสำหรับการปรับปรุงกระบวนการ และบันทึกกิจกรรม QIR',Component:IssuesPrioritiesSection},
@@ -945,8 +945,8 @@ function IncompleteStepsModal({stepIndexes,onClose,onGoTo}){
     React.createElement('div',{className:'modal-card lincomplete-modal',onClick:e=>e.stopPropagation()},
       React.createElement('div',{className:'lincomplete-body'},
         React.createElement('span',{className:'lincomplete-icon'},React.createElement(Icon,{name:'alert-triangle',size:28})),
-        React.createElement('h3',null,'กรอกข้อมูลไม่ครบถ้วน'),
-        React.createElement('p',null,'กรุณากลับไปกรอกข้อมูลในขั้นตอนต่อไปนี้ให้ครบก่อนบันทึก')
+        React.createElement('h3',null,'บันทึกข้อมูลไม่ครบถ้วน'),
+        React.createElement('p',null,'กรุณากลับไปใส่ข้อมูลในขั้นตอนต่อไปนี้ให้ครบก่อนบันทึก')
       ),
       React.createElement('div',{className:'lincomplete-list'},
         stepIndexes.map(i=>React.createElement('button',{key:LF_STEPS[i].key,type:'button',className:'lincomplete-item',onClick:()=>onGoTo(i)},
@@ -1194,7 +1194,7 @@ function App(){
     React.createElement('main',{className:'lcontent'},
       isOverdue&&React.createElement('div',{className:'ltitle-overdue'},
         React.createElement(Icon,{name:'alert-circle',size:16}),
-        'เลยกำหนดส่งแล้ว — รอบการจัดทำ '+window.LFO_PERIOD.label+' กรุณากรอกให้ครบแล้วกดบันทึกทั้งหมดเพื่อส่งรายงาน'
+        'เลยกำหนดส่งแล้ว — รอบการจัดทำ '+window.LFO_PERIOD.label+' กรุณาใส่ข้อมูลให้ครบแล้วกดบันทึกทั้งหมดเพื่อส่งรายงาน'
       ),
       React.createElement('div',{className:'lstep-layout'},
         React.createElement(Stepper,{step,setStep,stepState}),

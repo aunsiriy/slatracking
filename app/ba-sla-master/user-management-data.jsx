@@ -1,7 +1,7 @@
 const USER_ROLES=[
 {key:'admin',label:'Admin — กนอ. (System Admin)',desc:'เข้าถึงและจัดการได้ทุกส่วนของระบบ'},
 {key:'manager',label:'Manager — ผู้บริหารระดับฝ่าย/เขต',desc:'จัดการข้อมูลและอนุมัติรายงานของหน่วยงานตนเอง'},
-{key:'staff',label:'Staff — พนักงานหน้างาน',desc:'ดูข้อมูลและกรอกรายงานตามสิทธิ์ที่กำหนด'}
+{key:'staff',label:'Staff — พนักงานหน้างาน',desc:'ดูข้อมูลและบันทึกรายงานตามสิทธิ์ที่กำหนด'}
 ];
 const ROLE_PRESET_PERMS={
 admin:['users','org','arch','sla','sla_report','learning','ba_rel','work_process'],

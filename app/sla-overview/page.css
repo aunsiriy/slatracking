@@ -67,3 +67,30 @@ button{font-family:inherit}
 .oslatable-person-name{font-weight:600;color:var(--pea-text-primary)}
 .oslatable-person-unit{font-size:11.5px;color:var(--pea-text-tertiary);margin-top:2px;line-height:1.5}
 .oslatable-person-ext{font-size:11.5px;color:var(--pea-text-tertiary);margin-top:1px;white-space:nowrap}
+
+/* ตารางแบบเดียวกับแบบฟอร์มรายงานผล SLA รายเดือน: ไล่ Level 0-2 ของ BA แล้วตามด้วย
+   หน่วยงานรับผิดชอบ 3 ระดับ ค่าเป้าหมาย ผล และ QIR — คอลัมน์เยอะจึงเลื่อนแนวนอนเอา
+   หัวตารางไม่ใช้ nowrap เพราะชื่อคอลัมน์ยาว ถ้าไม่ให้ตัดบรรทัดคอลัมน์จะกว้างเกินจำเป็น */
+.oslatable--matrix{min-width:2560px}
+.oslatable--matrix th{white-space:normal;vertical-align:middle;line-height:1.45}
+.oslatable-th-group{text-align:center !important;border-left:1px solid var(--pea-border-tertiary);border-right:1px solid var(--pea-border-tertiary)}
+.oslatable-th-sub{font-weight:600 !important;color:var(--pea-text-secondary) !important}
+
+/* แถบคั่นหัวเดือน — ทำหน้าที่เดียวกับแถบดำคั่นเดือนในแบบฟอร์มกระดาษ */
+.oslatable-monthband td{background:var(--pea-bg-tertiary);padding:10px 14px;border-bottom:1px solid var(--pea-border-secondary)}
+.oslatable-monthband-inner{position:sticky;left:14px;display:inline-flex;align-items:baseline}
+.oslatable-monthband-name{font-weight:700;font-size:13.5px;color:var(--pea-text-primary)}
+.oslatable-monthband-count{margin-left:10px;font-size:12.5px;color:var(--pea-text-tertiary)}
+.oslatable tbody tr.oslatable-monthband:hover td{background:var(--pea-bg-tertiary)}
+/* ตารางนี้มี tbody หลายก้อน (ก้อนละเดือน) เส้นใต้แถวสุดท้ายจึงต้องคงไว้ทุกก้อน ยกเว้นก้อนสุดท้ายจริง ๆ */
+.oslatable--matrix tbody tr:last-child td{border-bottom:1px solid var(--pea-border-tertiary)}
+.oslatable--matrix tbody:last-child tr:last-child td{border-bottom:none}
+
+.oslatable-ba{min-width:210px;line-height:1.5}
+.oslatable-ba-name{display:block;margin-top:4px;color:var(--pea-text-secondary)}
+.oslatable--matrix .oslatable-sla{min-width:270px}
+.oslatable-unit{min-width:175px;color:var(--pea-text-secondary);line-height:1.5}
+.oslatable-month{white-space:nowrap}
+.oslatable-num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.oslatable-qir{min-width:250px;color:var(--pea-text-secondary);line-height:1.5}
+.oslatable-dash{color:var(--pea-text-quaternary)}

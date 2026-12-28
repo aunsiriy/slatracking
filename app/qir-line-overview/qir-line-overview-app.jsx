@@ -176,7 +176,7 @@ function QloSelectionNotice({year,stored,onGo}){
       React.createElement('p',null,'คัดเลือกวันสุดท้าย ',React.createElement('strong',null,'ตัดรอบ '+deadline),' · บันทึกร่างและแก้ไขได้ตลอดจนกว่าจะกด "ยืนยันส่งผลคัดเลือก" เมื่อยืนยันแล้วจะแก้ไขไม่ได้อีก'),
       React.createElement('p',null,'ผลการคัดเลือกของปี '+year+' จะ',React.createElement('strong',null,'มีผลในปี '+effective),' โดยต้องรายงานผล QIR รายไตรมาสของปีนั้น ทั้งระดับสายงานและระดับเขต')
     ),
-    !submitted&&React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:onGo},isDraft?'กรอกร่างต่อ':'เริ่มคัดเลือก')
+    !submitted&&React.createElement(Button,{variant:'primary',size:'md',trailingIcon:React.createElement(Icon,{name:'arrow-right',size:16}),onClick:onGo},isDraft?'บันทึกร่างต่อ':'เริ่มคัดเลือก')
   );
 }
 
