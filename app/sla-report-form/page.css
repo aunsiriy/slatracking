@@ -28,11 +28,11 @@ button{font-family:inherit}
 .period-bar{margin-bottom:22px}
 .period-bar-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .period-bar-title{font-size:13.5px;font-weight:700;color:var(--pea-text-secondary)}
-.period-bar-head-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .period-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .period-legend-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--pea-text-tertiary)}
-.period-history-btn{display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:var(--pea-text-brand-secondary);font-size:12.5px;font-weight:600;padding:0;font-family:inherit}
-.period-history-btn:hover{color:var(--pea-text-brand-secondary-hover)}
+/* กติกาว่าเดือนไหนเปิดเมื่อไหร่ เขียนไว้ใต้แถบเดือน เพราะการ์ดที่กดไม่ได้ไม่มีที่ให้อธิบาย */
+.period-bar-note{display:flex;align-items:flex-start;gap:6px;margin:10px 0 0;font-size:11.5px;line-height:1.6;color:var(--pea-text-tertiary)}
+.period-bar-note .icon{flex-shrink:0;margin-top:2px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .dot-success{background:var(--pea-fg-success-primary)}
 .dot-warning{background:var(--pea-fg-warning-primary)}
@@ -58,6 +58,9 @@ button{font-family:inherit}
 .period-box--locked .period-box-metric{color:var(--pea-text-tertiary)}
 .period-box--upcoming{background:#fff;border-style:dashed;border-color:var(--pea-border-primary)}
 .period-box--upcoming .period-box-metric{color:var(--pea-text-quaternary);font-weight:600}
+/* เดือนที่ยังไม่ถึงรอบกดไม่ได้ — ตัด hover/cursor ทิ้งเพื่อไม่ให้ดูเหมือนปุ่มที่กดได้ */
+.period-box.is-notyet{cursor:default;opacity:.75}
+.period-box.is-notyet:hover{border-color:var(--pea-border-primary);box-shadow:none;transform:none}
 .period-box.is-current{border-color:var(--pea-border-brand);border-width:2px;box-shadow:0 0 0 3px var(--pea-bg-brand-primary)}
 .period-box.is-selected{border-color:var(--pea-text-brand-secondary);box-shadow:0 0 0 2px var(--pea-bg-brand-primary)}
 .period-box-badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--pea-bg-brand-solid);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
@@ -244,3 +247,6 @@ button{font-family:inherit}
 .rsm-foot{display:flex;gap:10px;margin-top:14px;width:100%}
 .rsm-foot>*{flex:1}
 .rsm-redirect{margin:10px 0 0;font-size:12.5px;color:var(--pea-text-tertiary)}
+
+/* Badge บอกรอบที่กำลังดู อยู่ใต้ชื่อหน้าแทนที่จะอยู่แถวเดียวกับปุ่ม */
+.rpage-period-badge{margin-top:8px;display:flex}

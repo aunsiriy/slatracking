@@ -411,7 +411,7 @@ function ActivityFeed({role}){
 
 function PeriodWidget(){
   const p=window.PERIOD;
-  const pct=Math.round(((25-p.daysLeft)/25)*100);
+  const pct=Math.round(((p.windowDays-p.daysLeft)/p.windowDays)*100);
   return React.createElement('div',{className:'card side-card period-widget'},
     React.createElement('div',{className:'side-card-head'},
       React.createElement(Icon,{name:'calendar',size:18}),

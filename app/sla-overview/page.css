@@ -26,9 +26,6 @@ button{font-family:inherit}
 .olist-scope-note{font-size:12.5px;color:var(--pea-text-tertiary)}
 .olist-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .olist-empty{padding:32px 0;text-align:center;font-size:13.5px;color:var(--pea-text-tertiary)}
-.oyear-filter{display:flex;gap:6px}
-.oyear-btn{border:1px solid var(--pea-border-secondary);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--pea-text-secondary);cursor:pointer}
-.oyear-btn.is-active{background:var(--pea-bg-brand-solid);border-color:var(--pea-bg-brand-solid);color:#fff}
 .olist-rows{display:flex;flex-direction:column}
 .olist-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--pea-border-tertiary)}
 .olist-row:first-child{border-top:none}
@@ -69,22 +66,12 @@ button{font-family:inherit}
 .oslatable-person-ext{font-size:11.5px;color:var(--pea-text-tertiary);margin-top:1px;white-space:nowrap}
 
 /* ตารางแบบเดียวกับแบบฟอร์มรายงานผล SLA รายเดือน: ไล่ Level 0-2 ของ BA แล้วตามด้วย
-   หน่วยงานรับผิดชอบ 3 ระดับ ค่าเป้าหมาย ผล และ QIR — คอลัมน์เยอะจึงเลื่อนแนวนอนเอา
+   หน่วยงานรับผิดชอบ 3 ระดับ ค่าเป้าหมาย ผล และสถานะ — คอลัมน์เยอะจึงเลื่อนแนวนอนเอา
    หัวตารางไม่ใช้ nowrap เพราะชื่อคอลัมน์ยาว ถ้าไม่ให้ตัดบรรทัดคอลัมน์จะกว้างเกินจำเป็น */
-.oslatable--matrix{min-width:2560px}
+.oslatable--matrix{min-width:2310px}
 .oslatable--matrix th{white-space:normal;vertical-align:middle;line-height:1.45}
 .oslatable-th-group{text-align:center !important;border-left:1px solid var(--pea-border-tertiary);border-right:1px solid var(--pea-border-tertiary)}
 .oslatable-th-sub{font-weight:600 !important;color:var(--pea-text-secondary) !important}
-
-/* แถบคั่นหัวเดือน — ทำหน้าที่เดียวกับแถบดำคั่นเดือนในแบบฟอร์มกระดาษ */
-.oslatable-monthband td{background:var(--pea-bg-tertiary);padding:10px 14px;border-bottom:1px solid var(--pea-border-secondary)}
-.oslatable-monthband-inner{position:sticky;left:14px;display:inline-flex;align-items:baseline}
-.oslatable-monthband-name{font-weight:700;font-size:13.5px;color:var(--pea-text-primary)}
-.oslatable-monthband-count{margin-left:10px;font-size:12.5px;color:var(--pea-text-tertiary)}
-.oslatable tbody tr.oslatable-monthband:hover td{background:var(--pea-bg-tertiary)}
-/* ตารางนี้มี tbody หลายก้อน (ก้อนละเดือน) เส้นใต้แถวสุดท้ายจึงต้องคงไว้ทุกก้อน ยกเว้นก้อนสุดท้ายจริง ๆ */
-.oslatable--matrix tbody tr:last-child td{border-bottom:1px solid var(--pea-border-tertiary)}
-.oslatable--matrix tbody:last-child tr:last-child td{border-bottom:none}
 
 .oslatable-ba{min-width:210px;line-height:1.5}
 .oslatable-ba-name{display:block;margin-top:4px;color:var(--pea-text-secondary)}
@@ -92,5 +79,21 @@ button{font-family:inherit}
 .oslatable-unit{min-width:175px;color:var(--pea-text-secondary);line-height:1.5}
 .oslatable-month{white-space:nowrap}
 .oslatable-num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.oslatable-qir{min-width:250px;color:var(--pea-text-secondary);line-height:1.5}
 .oslatable-dash{color:var(--pea-text-quaternary)}
+
+/* ผลรวมร้อยละการดำเนินงานของสายงาน — ย้ายมาอยู่เหนือตารางรายการแทนที่จะเป็นคอลัมน์สุดท้าย
+   เพราะตารางรายการกว้างเกิน 2,000px ถ้าอยู่ขวาสุดจะต้องเลื่อนจนสุดถึงจะเห็นตัวเลขสรุป */
+.olinesum{border:1px solid var(--pea-border-tertiary);border-radius:10px;background:var(--pea-bg-secondary);margin-bottom:16px;overflow:hidden}
+.olinesum-head{padding:12px 14px 10px;display:flex;flex-direction:column;gap:3px}
+.olinesum-head h4{margin:0;font-size:13.5px;font-weight:700;color:var(--pea-text-primary)}
+.olinesum-note{font-size:11.5px;color:var(--pea-text-tertiary);line-height:1.5}
+.olinesum-scroll{overflow-x:auto}
+.olinesum-table{width:100%;border-collapse:collapse;font-size:13px}
+.olinesum-table th{text-align:left;font-size:11.5px;font-weight:700;color:var(--pea-text-tertiary);padding:8px 14px;white-space:nowrap;border-top:1px solid var(--pea-border-tertiary);border-bottom:1px solid var(--pea-border-tertiary)}
+.olinesum-table td{padding:10px 14px;border-bottom:1px solid var(--pea-border-tertiary);vertical-align:top}
+.olinesum-table tbody tr:last-child td{border-bottom:none}
+/* ชื่อสายงานเกาะขอบซ้ายไว้ เวลามีหลายรอบเดือนจนต้องเลื่อนแนวนอนจะได้รู้ว่ากำลังอ่านแถวไหน */
+.olinesum-line{position:sticky;left:0;background:var(--pea-bg-secondary);min-width:210px;font-weight:600;color:var(--pea-text-primary)}
+.olinesum-cell{min-width:150px}
+.olinesum-score{font-size:15px;font-weight:700;color:var(--pea-text-primary);font-variant-numeric:tabular-nums}
+.olinesum-parts{margin-top:2px;font-size:11.5px;color:var(--pea-text-tertiary);white-space:nowrap}

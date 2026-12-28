@@ -1,4 +1,4 @@
-const SLA_REPORT_L2_PERIOD={name:'กรกฎาคม 2569',deadline:'20 ก.ค. 2569'};
+const SLA_REPORT_L2_PERIOD={name:'กรกฎาคม 2569',deadline:'15 ส.ค. 2569'};
 const SLA_REPORT_L2_DEPT={name:'กองบริการลูกค้า 1 (เขต 1 ภาคเหนือ)'};
 const SLA_REPORT_L2_RECORDER='ธีรเดช มั่นคง';
 const SLA_REPORT_L2_RECORDER_ID='60638'; // รหัสพนักงานของผู้บันทึกข้างบน ใช้อ้างอิงในประวัติการแก้ไขของรอบย้อนหลัง
@@ -11,18 +11,18 @@ const SLA_REPORT_L2_RECORDER_ID='60638'; // รหัสพนักงานข
 //   overdue      = เลยกำหนดส่งแล้ว (สีส้ม) เกิดพร้อม 'open' ได้
 // ส่วนการล็อก "ยืนยันส่ง" ของเดือนที่ต้องรอเดือนก่อนหน้า คำนวณในหน้าฟอร์มตามลำดับเดือน
 const SLA_REPORT_L2_PERIODS_MONTHLY=[
-{key:'jan',label:'ม.ค.',full:'มกราคม 2569',due:'20 ม.ค.',opens:'1 ม.ค.',status:'done'},
-{key:'feb',label:'ก.พ.',full:'กุมภาพันธ์ 2569',due:'20 ก.พ.',opens:'1 ก.พ.',status:'done'},
-{key:'mar',label:'มี.ค.',full:'มีนาคม 2569',due:'20 มี.ค.',opens:'1 มี.ค.',status:'done'},
-{key:'apr',label:'เม.ย.',full:'เมษายน 2569',due:'20 เม.ย.',opens:'1 เม.ย.',status:'done'},
-{key:'may',label:'พ.ค.',full:'พฤษภาคม 2569',due:'20 พ.ค.',opens:'1 พ.ค.',status:'done'},
-{key:'jun',label:'มิ.ย.',full:'มิถุนายน 2569',due:'20 มิ.ย.',opens:'1 มิ.ย.',status:'open',overdue:true},
-{key:'jul',label:'ก.ค.',full:'กรกฎาคม 2569',due:'20 ก.ค.',opens:'1 ก.ค.',status:'open',overdue:true,isCurrent:true},
-{key:'aug',label:'ส.ค.',full:'สิงหาคม 2569',due:'20 ส.ค.',opens:'1 ส.ค.',status:'upcoming'},
-{key:'sep',label:'ก.ย.',full:'กันยายน 2569',due:'20 ก.ย.',opens:'1 ก.ย.',status:'upcoming'},
-{key:'oct',label:'ต.ค.',full:'ตุลาคม 2569',due:'20 ต.ค.',opens:'1 ต.ค.',status:'upcoming'},
-{key:'nov',label:'พ.ย.',full:'พฤศจิกายน 2569',due:'20 พ.ย.',opens:'1 พ.ย.',status:'upcoming'},
-{key:'dec',label:'ธ.ค.',full:'ธันวาคม 2569',due:'20 ธ.ค.',opens:'1 ธ.ค.',status:'upcoming'}
+{key:'jan',label:'ม.ค.',full:'มกราคม 2569',due:'15 ก.พ.',dueFull:'15 ก.พ. 2569',opens:'1 ม.ค.',status:'done'},
+{key:'feb',label:'ก.พ.',full:'กุมภาพันธ์ 2569',due:'15 มี.ค.',dueFull:'15 มี.ค. 2569',opens:'1 ก.พ.',status:'done'},
+{key:'mar',label:'มี.ค.',full:'มีนาคม 2569',due:'15 เม.ย.',dueFull:'15 เม.ย. 2569',opens:'1 มี.ค.',status:'done'},
+{key:'apr',label:'เม.ย.',full:'เมษายน 2569',due:'15 พ.ค.',dueFull:'15 พ.ค. 2569',opens:'1 เม.ย.',status:'done'},
+{key:'may',label:'พ.ค.',full:'พฤษภาคม 2569',due:'15 มิ.ย.',dueFull:'15 มิ.ย. 2569',opens:'1 พ.ค.',status:'done'},
+{key:'jun',label:'มิ.ย.',full:'มิถุนายน 2569',due:'15 ก.ค.',dueFull:'15 ก.ค. 2569',opens:'1 มิ.ย.',status:'open',overdue:true},
+{key:'jul',label:'ก.ค.',full:'กรกฎาคม 2569',due:'15 ส.ค.',dueFull:'15 ส.ค. 2569',opens:'1 ก.ค.',status:'open',isCurrent:true},
+{key:'aug',label:'ส.ค.',full:'สิงหาคม 2569',due:'15 ก.ย.',dueFull:'15 ก.ย. 2569',opens:'1 ส.ค.',status:'upcoming'},
+{key:'sep',label:'ก.ย.',full:'กันยายน 2569',due:'15 ต.ค.',dueFull:'15 ต.ค. 2569',opens:'1 ก.ย.',status:'upcoming'},
+{key:'oct',label:'ต.ค.',full:'ตุลาคม 2569',due:'15 พ.ย.',dueFull:'15 พ.ย. 2569',opens:'1 ต.ค.',status:'upcoming'},
+{key:'nov',label:'พ.ย.',full:'พฤศจิกายน 2569',due:'15 ธ.ค.',dueFull:'15 ธ.ค. 2569',opens:'1 พ.ย.',status:'upcoming'},
+{key:'dec',label:'ธ.ค.',full:'ธันวาคม 2569',due:'15 ม.ค.',dueFull:'15 ม.ค. 2570',opens:'1 ธ.ค.',status:'upcoming'}
 ];
 
 const MONTH_HISTORY_LABELS=['ม.ค. 2569','ก.พ. 2569','มี.ค. 2569','เม.ย. 2569','พ.ค. 2569','มิ.ย. 2569'];
@@ -111,40 +111,40 @@ function genHistory(item){
 const SLA_REPORT_L2_ITEMS_RAW=[
 {id:1,level0:'S1',level0Label:'ระบบงานบริการลูกค้า',level1:'S1.3',level1Label:'กระบวนการติดตั้งมิเตอร์ใหม่',level2:'S1.3.1',level2Label:'งานตรวจสอบพื้นที่ติดตั้ง',
  slaName:'ระยะเวลาตรวจสอบพื้นที่ติดตั้งไม่เกิน 2 วันทำการ',customer:'ผู้ขอใช้ไฟรายใหม่ (ครัวเรือน/ธุรกิจ)',
- target:93,source:'ระบบ PEA Smart Service (Log งานภาคสนาม)',status:'overdue',result:'',detail:'',improvement:'',preparer:'',
+ target:93,source:'ระบบ PEA Smart Service (Log งานภาคสนาม)',status:'not_reported',result:'',detail:'',improvement:'',preparer:'',
  authorizedPreparers:['60638'],first_confirmed_at:null,historyLog:[],
- dueDate:'20 ก.ค. 2569'},
+ dueDate:'15 ส.ค. 2569'},
 {id:2,level0:'S1',level0Label:'ระบบงานบริการลูกค้า',level1:'S1.3',level1Label:'กระบวนการติดตั้งมิเตอร์ใหม่',level2:'S1.3.2',level2Label:'งานติดตั้งอุปกรณ์วัดฟ้า',
  slaName:'ระยะเวลาติดตั้งอุปกรณ์วัดฟ้าไม่เกิน 3 วันทำการหลังตรวจสอบพื้นที่',customer:'ผู้ขอใช้ไฟรายใหม่ (ครัวเรือน/ธุรกิจ)',
  target:90,source:'ระบบ PEA Smart Service (รายงานอัตโนมัติ)',status:'submitted',result:'84',
  detail:'ติดตั้งได้ตามแผนส่วนใหญ่ แต่มีความล่าช้าจากพื้นที่ห่างไกล 2 กรณี',
  improvement:'ปรับแผนจัดสรรทีมช่างเพิ่มเติมสำหรับพื้นที่ห่างไกล และนัดหมายล่วงหน้ากับผู้ขอใช้ไฟ',preparer:'60638',
  authorizedPreparers:['60638'],first_confirmed_at:'2026-07-15T13:40:00+07:00',
- dueDate:'20 ก.ค. 2569'},
+ dueDate:'15 ส.ค. 2569'},
 {id:3,level0:'S1',level0Label:'ระบบงานบริการลูกค้า',level1:'S1.1',level1Label:'กระบวนการวางแผนกลยุทธ์และพัฒนาธุรกิจ',level2:'S1.1.2',level2Label:'งานวางกลยุทธ์และสนับสนุนการเปิดเสรีกิจการไฟฟ้า',
  slaName:'ร้อยละความสำเร็จของแผนสนับสนุนการเปิดเสรีกิจการไฟฟ้าตามกำหนด',customer:'ผู้บริหารฝ่ายและหน่วยงานกำกับนโยบาย',
  target:85,source:'รายงานผลการศึกษาและแผนดำเนินงาน (สรุปรายเดือน)',status:'not_reported',result:'',detail:'',improvement:'',preparer:'',
  authorizedPreparers:['60638'],first_confirmed_at:null,historyLog:[],
- dueDate:'25 ก.ค. 2569'},
+ dueDate:'15 ส.ค. 2569'},
 {id:4,level0:'S2',level0Label:'ระบบงานปฏิบัติการระบบไฟฟ้า',level1:'S2.1',level1Label:'กระบวนการบำรุงรักษาระบบจำหน่าย',level2:'S2.1.4',level2Label:'งานตรวจสอบสายส่งประจำเดือน',
  slaName:'อัตราความครบถ้วนของการตรวจสอบสายส่งตามแผน',customer:'หน่วยงานปฏิบัติการภายในกอง',
  target:97,source:'แผนตรวจสอบสายส่งประจำเดือน (Checklist)',status:'submitted',result:'98',
  detail:'ตรวจสอบสายส่งครบตามแผนทุกจุดในพื้นที่รับผิดชอบของกอง',improvement:'',preparer:'60638',
  authorizedPreparers:['60638','602385'],first_confirmed_at:'2026-07-14T08:50:00+07:00',
- dueDate:'20 ก.ค. 2569'},
+ dueDate:'15 ส.ค. 2569'},
 {id:5,level0:'S2',level0Label:'ระบบงานปฏิบัติการระบบไฟฟ้า',level1:'S2.1',level1Label:'กระบวนการบำรุงรักษาระบบจำหน่าย',level2:'S2.1.2',level2Label:'งานบำรุงรักษาหม้อแปลงไฟฟ้าประจำเดือน',
  slaName:'อัตราการบำรุงรักษาหม้อแปลงไฟฟ้าตามแผนประจำเดือน',customer:'ผู้ใช้ไฟในพื้นที่รับผิดชอบของกอง',
  target:95,source:'แผนบำรุงรักษาหม้อแปลงไฟฟ้า (PM Checklist)',status:'submitted',result:'96',
  detail:'บำรุงรักษาหม้อแปลงไฟฟ้าครบตามแผนในพื้นที่รับผิดชอบ',improvement:'',preparer:'60638',
  authorizedPreparers:['60638','602385'],first_confirmed_at:'2026-07-13T10:15:00+07:00',
- dueDate:'20 ก.ค. 2569'},
+ dueDate:'15 ส.ค. 2569'},
 {id:6,level0:'S3',level0Label:'ระบบงานบริหารลูกค้าสัมพันธ์',level1:'S3.2',level1Label:'กระบวนการตอบข้อร้องเรียน',level2:'S3.2.1',level2Label:'งานบันทึกและติดตามข้อร้องเรียนในกอง',
  slaName:'อัตราการบันทึกข้อร้องเรียนเข้าระบบภายใน 1 วันทำการ',customer:'ลูกค้าที่ยื่นข้อร้องเรียนในพื้นที่ของกอง',
  target:90,source:'ระบบบริหารข้อร้องเรียน (CRM)',status:'submitted',result:'82',
  detail:'บันทึกข้อร้องเรียนส่วนใหญ่ได้ตามกำหนด แต่ช่วงปลายเดือนมีเคสสะสมจากงานภาคสนาม',
  improvement:'ปรับผู้รับผิดชอบบันทึกข้อมูลเพิ่มอีก 1 คนในช่วงปลายเดือน',preparer:'60638',
  authorizedPreparers:['60638','602385'],first_confirmed_at:'2026-07-16T15:05:00+07:00',
- dueDate:'20 ก.ค. 2569'}
+ dueDate:'15 ส.ค. 2569'}
 ];
 
 const SLA_REPORT_L2_ITEMS=SLA_REPORT_L2_ITEMS_RAW.map(it=>{
@@ -168,7 +168,7 @@ const L2_JUN_DRAFTS={
 };
 const SLA_REPORT_L2_ITEMS_JUN=SLA_REPORT_L2_ITEMS.map(it=>{
  const d=L2_JUN_DRAFTS[it.id];
- return {...it,status:'overdue',dueDate:'20 มิ.ย. 2569',preparer:'',first_confirmed_at:null,historyLog:[],
+ return {...it,status:'overdue',dueDate:'15 ก.ค. 2569',preparer:'',first_confirmed_at:null,historyLog:[],
   result:d?d.result:'',detail:d?d.detail:'',improvement:''};
 });
 

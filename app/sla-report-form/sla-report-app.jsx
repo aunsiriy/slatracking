@@ -19,7 +19,7 @@ const SLA_FORM_GUIDE=[
 {part:'ขั้นที่ 1',title:'เลือกรายการทางซ้าย',desc:'กล่อง "ต้องบันทึก" ทางซ้ายมือจะเรียงรายการให้อัตโนมัติ โดยเริ่มจากรายการที่เลยกำหนดส่งก่อน ตามด้วยรายการที่ยังไม่ถึงกำหนด คลิกรายการใดก็ได้เพื่อเปิดบันทึกทางขวามือ'},
 {part:'ขั้นที่ 2',title:'บันทึกข้อมูลทางขวาแล้วกด "ถัดไป"',desc:'บันทึกผลการดำเนินงาน (%) ระบบจะแจ้งผ่าน/ไม่ผ่านทันที ตามด้วยรายละเอียดการดำเนินงาน และแนวทางแก้ไข (กรณีผลไม่ผ่านเกณฑ์) แล้วกด "ถัดไป" เพื่อไปยังรายการถัดไปที่ยังไม่ครบ หากกดตอนบันทึกไม่ครบ ช่องที่ขาดจะขึ้นกรอบสีแดงให้แก้ไข'},
 {part:'ขั้นที่ 3',title:'กด "ยืนยันส่งทั้งหมด"',desc:'เมื่อบันทึกครบทุกรายการ ตัวเลขในกล่อง "ต้องบันทึก" จะเปลี่ยนเป็นเครื่องหมายถูกสีเขียว และปุ่ม "ถัดไป" ทางขวาจะเปลี่ยนเป็นข้อความ "บันทึกครบทุกรายการแล้ว" เพราะไม่มีรายการให้ไปต่อแล้ว ให้กดปุ่ม "ยืนยันส่งทั้งหมด" ที่แถบด้านล่างสุดของหน้าเพื่อส่งรายงานทั้งหมดให้ กนอ. ในครั้งเดียว ระบบจะถามยืนยันอีกครั้งก่อนส่งจริง'},
-{part:'สัญลักษณ์',title:'สีของการ์ดรอบรายงาน = เรื่องเวลาและผลลัพธ์',desc:'เขียว/แดง ใช้กับผล SLA ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น (เขียว = ผ่านครบทุกรายการ, แดง = มีรายการไม่ผ่าน) ส่วนเดือนที่ยังไม่ได้ยืนยันส่งจะแสดงความคืบหน้าการบันทึกเป็น "บันทึกแล้ว x/y" โดยขอบสีชมพูคือยังอยู่ในกำหนด สีส้มคือเลยกำหนดส่งแล้ว (ยังบันทึกและส่งต่อได้ ระบบจะระบุว่าส่งล่าช้า) และเส้นประคือยังไม่ถึงรอบ บรรทัดล่างสุดของทุกการ์ดบอกวันที่เสมอ เช่น "ส่งภายใน 20 ก.ค." หรือ "เปิด 1 ก.ย."'},
+{part:'สัญลักษณ์',title:'สีของการ์ดรอบรายงาน = เรื่องเวลาและผลลัพธ์',desc:'เขียว/แดง ใช้กับผล SLA ของเดือนที่ยืนยันส่งครบแล้วเท่านั้น (เขียว = ผ่านครบทุกรายการ, แดง = มีรายการไม่ผ่าน) ส่วนเดือนที่ยังไม่ได้ยืนยันส่งจะแสดงความคืบหน้าการบันทึกเป็น "บันทึกแล้ว x/y" โดยขอบสีชมพูคือยังอยู่ในกำหนด สีส้มคือเลยกำหนดส่งแล้ว (ยังบันทึกและส่งต่อได้ ระบบจะระบุว่าส่งล่าช้า) และเส้นประคือยังไม่ถึงรอบ บรรทัดล่างสุดของทุกการ์ดบอกวันที่เสมอ เช่น "ส่งภายใน 15 ส.ค." หรือ "เปิด 1 ก.ย."'},
 {part:'สัญลักษณ์',title:'ไอคอนแม่กุญแจ = ยังยืนยันส่งไม่ได้',desc:'ระบบให้ส่งรายงานไล่ตามลำดับเดือน เดือนที่ขึ้นแม่กุญแจ ("ส่งหลัง มิ.ย.") คือเดือนที่ยังยืนยันส่งไม่ได้จนกว่าเดือนที่ค้างอยู่ก่อนหน้าจะส่งครบ แต่ยังเปิดเข้าไปใส่ข้อมูลและกดบันทึกร่างได้ตามปกติ พอส่งเดือนที่ค้างเสร็จ เดือนถัดไปจะปลดล็อกให้ยืนยันส่งได้ทันที ป้าย "เริ่มที่นี่" บนแถบเดือนคือเดือนแรกที่ต้องลงมือทำ ซึ่งอาจไม่ใช่เดือนปัจจุบันตามปฏิทินถ้ามีรายงานค้างส่ง'},
 {part:'หมายเหตุ',title:'แก้ไขรายการที่ยืนยันแล้วได้',desc:'รายการที่ "รายงานแล้ว" สามารถกด "แก้ไขข้อมูล" เพื่อปรับผลการดำเนินงาน รายละเอียด หรือแนวทางแก้ไขได้ภายหลัง แต่จะแก้ไขได้เฉพาะผู้ที่มีรายชื่อเป็นผู้มีสิทธิ์บันทึกของรายการนั้น และผู้ที่กดยืนยันส่งรายการนั้นด้วยตัวเอง ทุกครั้งที่แก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข" ของรายการนั้น'}
 ];
@@ -60,8 +60,12 @@ function FormGuideModal({onClose}){
 const PERIOD_CARD_ICON={pass:'check',fail:'x',ongoing:'edit',overdue:'clock',locked:'lock-01'};
 
 function PeriodBox({period,isSelected,onSelect,card,isStart}){
-  return React.createElement('button',{type:'button',onClick:()=>onSelect(period.key),
-    className:'period-box period-box--'+card.kind+(period.isCurrent?' is-current':'')+(isSelected&&!period.isCurrent?' is-selected':'')},
+  // เดือนที่ยังไม่ถึงรอบกดเข้าไปไม่ได้เลย — บอกวันที่จะเปิดไว้บนการ์ดและใน tooltip แทน
+  const notYet=period.status==='upcoming';
+  return React.createElement('button',{type:'button',onClick:notYet?undefined:()=>onSelect(period.key),
+    disabled:notYet,
+    title:notYet?('เปิดให้บันทึกวันที่ '+period.opens+' และยืนยันส่งได้เมื่อส่งรายงานเดือนก่อนหน้าครบแล้ว'):undefined,
+    className:'period-box period-box--'+card.kind+(notYet?' is-notyet':'')+(period.isCurrent?' is-current':'')+(isSelected&&!period.isCurrent?' is-selected':'')},
     period.isCurrent&&React.createElement('span',{className:'period-box-badge'},'รอบปัจจุบัน'),
     isStart&&!period.isCurrent&&React.createElement('span',{className:'period-box-badge period-box-badge--start'},'เริ่มที่นี่'),
     React.createElement('div',{className:'period-box-label'},period.label),
@@ -73,26 +77,26 @@ function PeriodBox({period,isSelected,onSelect,card,isStart}){
   );
 }
 
-function PeriodBar({selectedKey,onSelect,periodCard,startKey,activeItem,onOpenHistory}){
+function PeriodBar({selectedKey,onSelect,periodCard,startKey}){
   const periods=window.SLA_REPORT_PERIODS_MONTHLY;
   return React.createElement('div',{className:'period-bar'},
     React.createElement('div',{className:'period-bar-head'},
       React.createElement('span',{className:'period-bar-title'},'รอบรายงาน · ปี 2569'),
-      React.createElement('div',{className:'period-bar-head-right'},
-        React.createElement('div',{className:'period-legend'},
+      React.createElement('div',{className:'period-legend'},
           React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-success'}),'ส่งครบแล้ว · ผ่าน SLA'),
           React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-error'}),'ส่งครบแล้ว · มีรายการไม่ผ่าน'),
           React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-warning'}),'เลยกำหนดส่ง'),
           React.createElement('span',{className:'period-legend-item'},React.createElement(Icon,{name:'lock-01',size:11}),'รอเดือนก่อนหน้าส่งก่อน'),
           React.createElement('span',{className:'period-legend-item'},React.createElement('i',{className:'dot dot-gray'}),'ยังไม่ถึงรอบ')
-        ),
-        activeItem&&React.createElement('button',{type:'button',className:'period-history-btn',onClick:onOpenHistory},
-          React.createElement(Icon,{name:'clock',size:14}),'ดูประวัติการรายงาน'
-        )
       )
     ),
     React.createElement('div',{className:'period-grid period-grid--monthly'},
       periods.map(p=>React.createElement(PeriodBox,{key:p.key,period:p,isSelected:p.key===selectedKey,onSelect,card:periodCard(p),isStart:p.key===startKey}))
+    ),
+    // tooltip อย่างเดียวไม่พอ เพราะไม่มีอะไรบอกว่าให้เอาเมาส์ไปชี้ จึงเขียนกติกาไว้ให้เห็นตลอด
+    React.createElement('p',{className:'period-bar-note'},
+      React.createElement(Icon,{name:'lock-01',size:13}),
+      'เดือนที่ยังไม่ถึงรอบจะกดไม่ได้ — ระบบจะเปิดให้บันทึกเมื่อถึงวันเปิดรอบของเดือนนั้น และยืนยันส่งได้เมื่อส่งรายงานเดือนก่อนหน้าครบแล้ว'
     )
   );
 }
@@ -414,7 +418,7 @@ function SubmitConfirmModal({period,count,onCancel,onConfirm}){
       React.createElement('p',{className:'rsm-text'},'กำลังส่งผลการดำเนินงาน '+count+' รายการของรอบ '+period.full+' ให้ กนอ. ในครั้งเดียว'),
       React.createElement('ul',{className:'rsm-list'},
         React.createElement('li',null,React.createElement('strong',null,'ยืนยันแล้วจะกลับมาแก้ไขเองไม่ได้'),' — รอบนี้จะถูกปิดรับการบันทึกทันที เหลือเพียงคุณซึ่งเป็นผู้ยืนยันส่ง และผู้มีสิทธิ์บันทึกคนอื่นของรายการนั้น ที่ยังแก้ไขได้ โดยทุกการแก้ไขจะถูกบันทึกไว้ใน "ประวัติการแก้ไข"'),
-        React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อน ใส่ข้อมูลและบันทึกร่างได้ตลอดจนถึงกำหนดส่ง '+period.due+' 2569')
+        React.createElement('li',null,'ถ้ายังไม่พร้อมส่ง ให้กด ',React.createElement('strong',null,'"บันทึกร่าง"'),' ไว้ก่อน ใส่ข้อมูลและบันทึกร่างได้ตลอดจนถึงกำหนดส่ง '+period.dueFull)
       ),
       React.createElement('div',{className:'rsm-foot'},
         React.createElement(Button,{variant:'secondary',size:'md',onClick:onCancel},'ยกเลิก'),
@@ -619,6 +623,8 @@ function App(){
   const selectedPeriodKey=rawSelectedPeriodKey||currentPeriodKey;
   const selectedPeriod=periods.find(pr=>pr.key===selectedPeriodKey);
   const isEditablePeriod=!!editableByPeriod[selectedPeriodKey];
+  // การ์ดเดือนที่ยังไม่ถึงรอบกดไม่ได้แล้ว ค่านี้จึงเป็น false เสมอในทางปฏิบัติ
+  // คงเส้นทาง "ดูล่วงหน้าแบบอ่านอย่างเดียว" ไว้ เผื่อวันหนึ่งผ่อนกติกาให้เปิดดูได้อีก
   const isUpcomingPeriod=selectedPeriod&&selectedPeriod.status==='upcoming';
   const isReadOnlyHistoricalView=!isEditablePeriod&&!isUpcomingPeriod;
 
@@ -791,18 +797,22 @@ function App(){
 
   return React.createElement(React.Fragment,null,
     React.createElement(window.PageHeader,{
-      backHref:'/',
-      breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'รายงานผล SLA (ระดับฝ่าย)'}],
+      // ปุ่มกลับพาไปหน้าภาพรวมการรายงานผล SLA ซึ่งเป็นหน้าที่ลิงก์เข้ามาที่ฟอร์มนี้
+      backHref:'/sla-overview',
+      breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวมการรายงานผล SLA',href:'/sla-overview'},{label:'รายงานผล SLA (ระดับฝ่าย)'}],
       title:'รายงานผลการดำเนินงาน SLA (ระดับฝ่าย)',
-      // Badge ของรอบอยู่กับปุ่มด้านขวา ส่วนใต้หัวข้อเหลือ หน่วยงาน · กำหนดส่ง บรรทัดเดียว
-      actions:React.createElement(React.Fragment,null,
+      // Badge ของรอบอยู่ใต้ชื่อหน้า เพราะมันบอกว่า "กำลังดูรอบไหน" ไม่ใช่ปุ่มให้กด
+      titleExtra:React.createElement('div',{className:'rpage-period-badge'},
         isReadOnlyHistoricalView?
           React.createElement(Badge,{label:'รอบ '+selectedPeriod.label+' 2569 · ย้อนหลัง',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
         isUpcomingPeriod?
           React.createElement(Badge,{label:'รอบ '+selectedPeriod.full+' · ยังไม่ถึงรอบ',type:'pill-color',color:'gray',icon:'dot',size:'md'}):
         selectedPeriod.overdue?
           React.createElement(Badge,{label:'รอบ '+selectedPeriod.full+' · เลยกำหนด',type:'pill-color',color:'warning',icon:'dot',size:'md'}):
-          React.createElement(Badge,{label:'รอบ '+selectedPeriod.full,type:'pill-color',color:'brand',icon:'dot',size:'md'}),
+          React.createElement(Badge,{label:'รอบ '+selectedPeriod.full,type:'pill-color',color:'brand',icon:'dot',size:'md'})
+      ),
+      actions:React.createElement(React.Fragment,null,
+        activeItem&&React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'clock',size:16}),onClick:()=>setHistoryOpen(true)},'ประวัติการรายงาน'),
         React.createElement(Button,{variant:'secondary',size:'md',leadingIcon:React.createElement(Icon,{name:'help-circle',size:16}),onClick:()=>setGuideOpen(true)},'คำอธิบายรายละเอียด'),
         React.createElement(ReportLevelSelect)
       ),
@@ -811,13 +821,13 @@ function App(){
         React.createElement('div',{className:'rpage-head-meta'},
           React.createElement('span',{className:'rpage-head-subtitle'},window.SLA_REPORT_DEPT.name),
           !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-meta-divider'}),
-          !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-deadline'},React.createElement(Icon,{name:'clock',size:14}),'กำหนดส่ง '+selectedPeriod.due+' 2569')
+          !isReadOnlyHistoricalView&&!isUpcomingPeriod&&React.createElement('span',{className:'rpage-deadline'},React.createElement(Icon,{name:'clock',size:14}),'กำหนดส่ง '+selectedPeriod.dueFull)
         )
       )
     }),
     React.createElement('main',{className:'rcontent'},
       periodAlert&&React.createElement(PeriodAlert,periodAlert),
-      React.createElement(PeriodBar,{selectedKey:selectedPeriodKey,onSelect:selectPeriod,periodCard,startKey:startPeriod?startPeriod.key:null,activeItem,onOpenHistory:()=>setHistoryOpen(true)}),
+      React.createElement(PeriodBar,{selectedKey:selectedPeriodKey,onSelect:selectPeriod,periodCard,startKey:startPeriod?startPeriod.key:null}),
       isUpcomingPeriod&&React.createElement(LockedPeriodNotice,{onBack:goBackToWork,backLabel}),
       React.createElement('div',{className:'report-layout'+(isUpcomingPeriod?' report-layout--locked':'')},
         React.createElement('div',{className:'sidebar-col'},

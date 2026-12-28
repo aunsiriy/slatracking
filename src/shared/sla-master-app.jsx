@@ -44,7 +44,8 @@ function PeriodPercentGrid({values,setVal,required}){
   );
 }
 
-// กำหนดรอบส่งของทุกเดือน ค่าเริ่มต้นคือวันที่ 15 แต่แก้ได้ เพราะบาง SLA ใช้รอบอื่น
+// กำหนดรอบส่งของทุกเดือน ค่าเริ่มต้นคือวันที่ 15 ของเดือนถัดจากเดือนที่รายงาน (รอบ ก.ค. ครบกำหนด 15 ส.ค.)
+// เป็นค่ากลางค่าเดียวของทั้งระบบ แก้ที่ SLA ข้อใดข้อหนึ่งจะเปลี่ยนทุกข้อ
 function DueDayField({value,onChange,required}){
   return React.createElement('div',{className:'modal-field'},
     React.createElement('label',{className:'modal-label'},'กำหนดรอบส่งของแต่ละรอบเดือน',
@@ -56,7 +57,7 @@ function DueDayField({value,onChange,required}){
           const t=e.target.value.replace(/[^0-9]/g,'').slice(0,2);
           onChange(t===''?'':String(Math.min(31,Math.max(1,Number(t)))));
         }}),
-      React.createElement('span',{className:'due-day-text'},'ของทุกเดือน')
+      React.createElement('span',{className:'due-day-text'},'ของเดือนถัดไป')
     ),
     React.createElement('div',{className:'due-day-warn'},
       React.createElement(Icon,{name:'alert-circle',size:15}),
@@ -248,7 +249,7 @@ function SlaCard({item,onEdit,onDelete}){
     React.createElement('div',{className:'sla-card-meta-grid'},
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'หน่วยงานรับผิดชอบ'),React.createElement('div',null,item.owner)),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ค่าเฉลี่ยเป้าหมาย'),React.createElement('div',null,avg!==null?avg+'%':'—')),
-      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'กำหนดรอบส่ง'),React.createElement('div',null,'วันที่ '+SLA_DUE_DAY+' ของทุกเดือน')),
+      React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'กำหนดรอบส่ง'),React.createElement('div',null,'วันที่ '+SLA_DUE_DAY+' ของเดือนถัดไป')),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ผู้รับบริการ SLA'),React.createElement('div',null,item.servedBy||'—')),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'แหล่งข้อมูลตรวจสอบ'),React.createElement('div',null,item.source||'—'))
     ),
