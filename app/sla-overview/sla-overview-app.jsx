@@ -13,6 +13,20 @@ const STATUS_MAP={
   overdue:{label:'รายงานเกินกำหนด',color:'error'}
 };
 
+// สองมุมมองนี้เป็นคนละชุดข้อมูลกัน (ของหน่วยงานตัวเอง / ทั้งองค์กร) ไม่ใช่ตัวกรองของกันและกัน
+// จึงใช้แท็บแบบเดียวกับหน้าตั้งค่า SLA Master แทนปุ่มสลับ — เห็นตั้งแต่แรกว่ามีสองมุมมองให้เลือก
+const OVERVIEW_TABS=[
+{key:'own',icon:'building',label:'SLA ของหน่วยงานฉัน'},
+{key:'all',icon:'layout-grid',label:'ดู SLA ทุกหน่วยงาน'}
+];
+function TopTabs({active,setActive}){
+  return React.createElement('nav',{className:'top-tabs'},
+    OVERVIEW_TABS.map(t=>React.createElement(Button,{key:t.key,variant:'tertiary',size:'md',
+      className:'top-tab'+(active===t.key?' is-active':''),
+      leadingIcon:React.createElement(Icon,{name:t.icon,size:18}),onClick:()=>setActive(t.key)},t.label))
+  );
+}
+
 function KpiCards({data,showAll}){
   const k=showAll?{kpiTotal:data.kpiTotal,pass:data.pass,fail:data.fail}:data.ownKpi;
   const cards=[
@@ -71,6 +85,15 @@ function baCell(code,name){
 const NO_LINE='ไม่สังกัดสายงาน';
 function lineKey(it){return it.line||NO_LINE;}
 
+// สามช่องหน่วยงานรับผิดชอบ ย้ายตำแหน่งได้ทั้งชุดตามมุมมอง จึงสร้างจากที่เดียว
+function unitCells(it){
+  return [
+    React.createElement('td',{key:'u-line',className:'oslatable-unit'},orDash(it.line)),
+    React.createElement('td',{key:'u-fai',className:'oslatable-unit'},orDash(it.fai)),
+    React.createElement('td',{key:'u-kong',className:'oslatable-unit'},orDash(it.kong))
+  ];
+}
+
 // เรียงตามเวลาเหมือนตาราง: ปีก่อน แล้วเดือนตามปฏิทิน
 function byTime(a,b){
   return (Number(a.year)-Number(b.year))||(SLA_MONTH_INDEX[a.month]-SLA_MONTH_INDEX[b.month]);
@@ -97,43 +120,59 @@ function pctText(n){
 
 // ตารางสรุป สายงาน × รอบเดือน วางไว้เหนือตารางรายการ เพราะตารางรายการกว้างเกิน 2,000px
 // ถ้าไปอยู่เป็นคอลัมน์สุดท้ายของตารางนั้นจะต้องเลื่อนแนวนอนจนสุดถึงจะเห็น
-function LineSummary({periodItems,showAll,ownLines,year}){
-  const periods=[];
-  const seen={};
-  periodItems.slice().sort(byTime).forEach(it=>{
-    const k=it.year+'|'+it.month;
-    if(!seen[k]){seen[k]=true;periods.push({key:k,year:it.year,month:it.month});}
-  });
-  const present=[...new Set(periodItems.map(lineKey))];
-  // มุมมองหน่วยงานของฉันแสดงเฉพาะสายงานต้นสังกัด แต่ตัวเลขยังคิดจากทุกรายการของสายงานนั้น
-  const lines=(showAll?present:present.filter(l=>ownLines.indexOf(l)>=0))
+// แสดงเฉพาะมุมมอง "หน่วยงานของฉัน" — มุมมองทุกหน่วยงานไม่มีการ์ดนี้ (ดูที่จุดเรียกใช้)
+function LineSummary({periodItems,ownLines,year,month}){
+  // มุมมองนี้มีสายงานต้นสังกัดไม่กี่สายงาน ตารางจึงสั้นพอที่จะกางไว้เลย
+  // ปุ่มย่อยังมีไว้ให้กดเก็บ ตอนอยากเลื่อนลงไปดูตารางรายการ SLA เร็ว ๆ
+  const [open,setOpen]=React.useState(true);
+  const allYears=year==='all';
+  // คอลัมน์เดือนแสดงครบทั้ง 12 เดือนของปีที่เลือกเสมอ ไม่ใช่เฉพาะเดือนที่มีข้อมูล
+  // เพราะช่องว่างคือข้อมูลอย่างหนึ่ง — บอกว่าเดือนนั้นยังไม่มีหน่วยงานใดรายงานเข้ามาเลย
+  // ถ้ากรองเลือกเดือนเดียวจากตัวกรองด้านบน ก็เหลือคอลัมน์เดียวตามที่เลือก
+  const monthCols=month==='all'?SLA_MONTHS_TH:[month];
+  // แสดงเฉพาะสายงานต้นสังกัดของผู้ใช้ แต่ตัวเลขยังคิดจากทุกรายการของสายงานนั้น
+  const lines=[...new Set(periodItems.map(lineKey))].filter(l=>ownLines.indexOf(l)>=0)
     .sort((a,b)=>a===NO_LINE?1:b===NO_LINE?-1:a.localeCompare(b,'th'));
-  if(!lines.length||!periods.length)return null;
-  return React.createElement('div',{className:'olinesum'},
-    React.createElement('div',{className:'olinesum-head'},
-      React.createElement('h4',null,'ผลรวมร้อยละการดำเนินงานของสายงาน'),
-      React.createElement('span',{className:'olinesum-note'},
-        '(ความครบถ้วนของการรายงาน + การบรรลุค่าเป้าหมาย) ÷ 2 · คิดจากทุกรายการของสายงานในเดือนนั้น ไม่ว่ากำลังดูหน่วยงานใดอยู่')
+  // มุมมอง "ทุกปี" ต้องแยกปีเป็นคนละแถว ไม่งั้นคอลัมน์ "มกราคม" จะเอา ม.ค. ของหลายปีมารวมช่องเดียว
+  const rows=[];
+  lines.forEach(l=>{
+    const ys=allYears?[...new Set(periodItems.filter(it=>lineKey(it)===l).map(it=>it.year))].sort():[year];
+    ys.forEach(y=>rows.push({key:l+'|'+y,line:l,year:y}));
+  });
+  if(!rows.length)return null;
+  // ตอนหุบอยู่บอกไว้ว่าข้างในมีอะไร จะได้ไม่ต้องกดเปิดเพื่อเดา
+  const shortNote=rows.length+(allYears?' แถว (สายงาน × ปี)':' สายงาน')+' · '+(allYears?'ทุกปี':'ปี '+year)+' · '+(month==='all'?'12 เดือน':month);
+  return React.createElement('div',{className:'olinesum'+(open?' is-open':'')},
+    React.createElement('button',{type:'button',className:'olinesum-toggle','aria-expanded':open,onClick:()=>setOpen(v=>!v)},
+      React.createElement(Icon,{name:'chevron-down',size:16,className:'olinesum-chevron'}),
+      React.createElement('div',{className:'olinesum-head'},
+        React.createElement('h4',null,'ผลรวมร้อยละการดำเนินงานของสายงาน'),
+        React.createElement('span',{className:'olinesum-note'},
+          open?'(ความครบถ้วนของการรายงาน + การบรรลุค่าเป้าหมาย) ÷ 2 · คิดจากทุกรายการของสายงานในเดือนนั้น รวมหน่วยงานอื่นในสายงานเดียวกันด้วย · เดือนที่ยังไม่มีรายงานแสดงเป็น -':shortNote)
+      ),
+      React.createElement('span',{className:'olinesum-toggle-label'},open?'ย่อ':'ขยาย')
     ),
-    React.createElement('div',{className:'olinesum-scroll'},
+    open&&React.createElement('div',{className:'olinesum-scroll'},
       React.createElement('table',{className:'olinesum-table'},
         React.createElement('thead',null,
           React.createElement('tr',null,
             React.createElement('th',{className:'olinesum-line'},'สายงาน'),
-            periods.map(pd=>React.createElement('th',{key:pd.key},pd.month+' '+pd.year))
+            // ปีอยู่ที่ตัวกรองด้านบน (หรือที่ชื่อแถวในมุมมองทุกปี) หัวคอลัมน์จึงเหลือแค่ชื่อเดือน
+            monthCols.map(mo=>React.createElement('th',{key:mo},mo))
           )
         ),
         React.createElement('tbody',null,
-          lines.map(l=>React.createElement('tr',{key:l},
-            React.createElement('td',{className:'olinesum-line'},l),
-            periods.map(pd=>{
-              const sc=slaLineScore(periodItems.filter(it=>lineKey(it)===l&&it.year===pd.year&&it.month===pd.month));
-              return React.createElement('td',{key:pd.key,className:'olinesum-cell'},
-                sc?React.createElement(React.Fragment,null,
-                  React.createElement('div',{className:'olinesum-score'},pctText(sc.score)),
-                  React.createElement('div',{className:'olinesum-parts'},
-                    'ครบ '+pctText(sc.completeness)+' · ผ่าน '+pctText(sc.achievement)+' · '+sc.total+' รายการ')
-                ):dash()
+          rows.map(r=>React.createElement('tr',{key:r.key},
+            React.createElement('td',{className:'olinesum-line'},
+              r.line,
+              allYears&&React.createElement('div',{className:'olinesum-line-year'},'ปี '+r.year)
+            ),
+            monthCols.map(mo=>{
+              const sc=slaLineScore(periodItems.filter(it=>lineKey(it)===r.line&&it.year===r.year&&it.month===mo));
+              return React.createElement('td',{key:mo,className:'olinesum-cell'+(sc?'':' is-empty'),
+                title:sc?('ครบ '+pctText(sc.completeness)+' · ผ่าน '+pctText(sc.achievement)+' · '+sc.total+' รายการ'):'ยังไม่มีรายงานของสายงานนี้ในเดือนนั้น'},
+                // ในช่องเหลือแค่ตัวเลขรวม ส่วนที่มาของตัวเลข (ครบ/ผ่าน/จำนวนรายการ) อ่านได้จาก tooltip
+                sc?React.createElement('div',{className:'olinesum-score'},pctText(sc.score)):dash()
               );
             })
           ))
@@ -143,23 +182,75 @@ function LineSummary({periodItems,showAll,ownLines,year}){
   );
 }
 
-function ListSection({data,year,setYear,showAll,setShowAll}){
+// แถบตัวกรอง: ช่องเลือกโผล่ให้เห็นตลอด ไม่ต้องกดเปิดแผงก่อน แล้วกด "ค้นหา" จึงมีผลกับตาราง
+// (ถ้ากรองสดทุกครั้งที่เลือก ปุ่ม "ค้นหา" จะกลายเป็นปุ่มที่กดแล้วไม่มีอะไรเกิดขึ้น)
+// ไม่มีช่องพิมพ์ค้นหา — ทุกอย่างเป็น dropdown
+function FilterBar({showAll,draft,setDraftField,applyDraft,lineOptions,faiOptions,kongOptions}){
+  const field=(label,node)=>React.createElement('div',{key:label,className:'ofilter-field'},
+    React.createElement('span',{className:'ofilter-field-label'},label),node);
+  const menu=(key,options)=>React.createElement(window.SelectMenu,{style:{width:'100%'},value:draft[key],
+    onChange:v=>setDraftField(key,v),options});
+  return React.createElement('div',{className:'ofilter-bar'},
+    field('ปี',menu('year',[{value:'all',label:'ทุกปี'},...window.SLA_OVERVIEW_YEARS.map(y=>({value:y,label:'ปี '+y}))])),
+    // เลือกทุกปีแล้วชื่อเดือนห้ามมีปีต่อท้าย ไม่งั้นจะอ่านเหมือนกรองปีไปในตัว
+    field('รอบเดือน',menu('month',[{value:'all',label:'ทุกรอบเดือน'},
+      ...SLA_MONTHS_TH.map(mo=>({value:mo,label:'รอบเดือน'+mo+(draft.year==='all'?'':' '+draft.year)}))])),
+    // หน่วยงานไล่ตามผังองค์กร สายงาน → ฝ่าย → กอง ตัวเลือกชั้นล่างจำกัดตามชั้นบนที่เลือกไว้
+    showAll&&field('สายงาน',menu('line',[{value:'all',label:'ทุกสายงาน'},...lineOptions.map(l=>({value:l,label:l}))])),
+    showAll&&field('ฝ่าย',menu('fai',[{value:'all',label:'ทุกฝ่าย'},...faiOptions.map(f=>({value:f,label:f}))])),
+    showAll&&field('กอง',menu('kong',[{value:'all',label:'ทุกกอง'},...kongOptions.map(k=>({value:k,label:k}))])),
+    React.createElement('div',{className:'ofilter-apply'},
+      React.createElement(Button,{variant:'primary',size:'md',
+        leadingIcon:React.createElement(Icon,{name:'search',size:15}),onClick:applyDraft},'ค้นหา'))
+  );
+}
+
+function ListSection({data,year,setYear,showAll}){
   // ดูรายละเอียดรายรายการได้เฉพาะหน่วยงานของตัวเอง — มุมมอง "ดูหน่วยงานอื่น" เปิดรายละเอียดได้เฉพาะ กนอ.
   const canOpenDetail=SO_IS_ADMIN||!showAll;
   // ค่าตั้งต้นคือทุกรอบเดือน เพื่อให้เห็นครบทุกเดือนในหน้าเดียว ตัวกรองไว้ใช้ตอนอยากดูเฉพาะเดือน
   const [month,setMonth]=React.useState('all');
-  React.useEffect(()=>{setMonth('all');},[year]);
+  // ตัวกรองหน่วยงาน ใช้เฉพาะมุมมองทุกหน่วยงาน — มุมมองหน่วยงานของฉันถูกกรองด้วยหน่วยงานตัวเองอยู่แล้ว
+  const [line,setLine]=React.useState('all');
+  const [fai,setFai]=React.useState('all');
+  const [kong,setKong]=React.useState('all');
+  // ค่าที่กำลังเลือกในแถบตัวกรอง เก็บแยกจากค่าที่ใช้จริง ตารางยังไม่ขยับจนกว่าจะกด "ค้นหา"
+  const [draft,setDraft]=React.useState({year,month,line,fai,kong});
+  // ค่าที่ใช้จริงเปลี่ยนทางอื่นได้ด้วย (สลับมุมมอง) ต้องดึงกลับเข้าแถบตัวกรองให้ตรงกันเสมอ
+  React.useEffect(()=>{setDraft({year,month,line,fai,kong});},[year,month,line,fai,kong]);
+  function setDraftField(k,v){
+    setDraft(d=>{
+      const next={...d,[k]:v};
+      // เปลี่ยนปีแล้วรอบเดือนเดิมอาจไม่มีข้อมูล ส่วนหน่วยงานเป็นลำดับชั้น เปลี่ยนชั้นบนต้องล้างชั้นล่าง
+      // ไม่งั้นจะเหลือฝ่าย/กองที่ไม่ได้อยู่ใต้สายงานที่เลือก แล้วตารางจะว่างโดยไม่รู้สาเหตุ
+      if(k==='year')next.month='all';
+      if(k==='line'){next.fai='all';next.kong='all';}
+      if(k==='fai')next.kong='all';
+      return next;
+    });
+  }
+  function applyDraft(){setYear(draft.year);setMonth(draft.month);setLine(draft.line);setFai(draft.fai);setKong(draft.kong);}
+  // ออกจากมุมมองทุกหน่วยงานแล้วล้างตัวกรองทิ้ง จะได้ไม่มีตัวกรองที่มองไม่เห็นค้างอยู่ตอนกลับเข้ามาใหม่
+  React.useEffect(()=>{if(!showAll){setLine('all');setFai('all');setKong('all');}},[showAll]);
   const allYears=year==='all';
   // แยกสองชั้น: periodItems = ทุกหน่วยงานในรอบเวลาที่เลือก (ใช้เป็นฐานของผลรวมรายสายงาน)
   // items = ชั้นที่กรองหน่วยงานแล้ว ใช้กับตารางรายการ
   const periodItems=data.items.filter(it=>month==='all'||it.month===month);
-  const items=periodItems.filter(it=>showAll||it.dept===window.SLA_OWN_UNIT);
+  // ตัวเลือกของตัวกรองคิดจากทั้งปีที่เลือก ไม่ใช่เฉพาะเดือนที่กรองอยู่ จะได้ไม่มีตัวเลือกหายไปมา
+  const lineOptions=[...new Set(data.items.map(lineKey))].sort((a,b)=>a===NO_LINE?1:b===NO_LINE?-1:a.localeCompare(b,'th'));
+  const faiOptions=[...new Set(data.items.filter(it=>draft.line==='all'||lineKey(it)===draft.line).map(it=>it.fai).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'th'));
+  const kongOptions=[...new Set(data.items
+    .filter(it=>(draft.line==='all'||lineKey(it)===draft.line)&&(draft.fai==='all'||it.fai===draft.fai))
+    .map(it=>it.kong).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+  function matchesUnit(it){
+    return (line==='all'||lineKey(it)===line)&&(fai==='all'||it.fai===fai)&&(kong==='all'||it.kong===kong);
+  }
+  const items=periodItems.filter(it=>showAll?matchesUnit(it):it.dept===window.SLA_OWN_UNIT);
   const ownLines=[...new Set(data.items.filter(it=>it.dept===window.SLA_OWN_UNIT).map(lineKey))];
   // ไล่ตามเวลาจากเก่าไปใหม่ทั้งตาราง (ปี แล้วเดือนตามปฏิทิน) กฎเดียวกันทั้งมุมมองปีเดียวและทุกปี
   // ไม่มีแถบคั่นหัวเดือนแล้ว เพราะมีคอลัมน์เดือนอยู่ในตาราง
   const rows=items.slice().sort(byTime);
-  // มุมมองทุกปี เดือนชื่อเดียวกันคนละปีถือเป็นคนละรอบ จึงนับคู่ ปี+เดือน
-  const monthCount=new Set(items.map(it=>it.year+'-'+it.month)).size;
   return React.createElement('div',{className:'card olist-card'},
     React.createElement('div',{className:'olist-head'},
       React.createElement('div',{className:'olist-head-title'},
@@ -167,36 +258,30 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
         React.createElement('span',{className:'olist-scope-note'},
           showAll?('แสดงทุกหน่วยงานในองค์กร'+(canOpenDetail?'':' · ดูได้อย่างเดียว ไม่สามารถเปิดรายละเอียดของหน่วยงานอื่นได้')):window.SLA_OWN_UNIT)
       ),
-      React.createElement('div',{className:'olist-head-actions'},
-        React.createElement(Button,{variant:showAll?'secondary':'tertiary',size:'sm',leadingIcon:React.createElement(Icon,{name:showAll?'corner-up-left':'building',size:15}),onClick:()=>setShowAll(v=>!v)},showAll?'กลับไปหน่วยงานของฉัน':'ดูหน่วยงานอื่น')
-      )
     ),
-    React.createElement('div',{className:'oslacycle'},
-      React.createElement('span',{className:'oslacycle-label'},
-        React.createElement(Icon,{name:'calendar',size:15}),
-        'รอบรายงาน'
-      ),
-      React.createElement(window.SelectMenu,{style:{width:'150px'},value:year,onChange:setYear,
-        options:[{value:'all',label:'ทุกปี'},...window.SLA_OVERVIEW_YEARS.map(y=>({value:y,label:'ปี '+y}))]}),
-      // เลือกทุกปีแล้วชื่อเดือนห้ามมีปีต่อท้าย ไม่งั้นจะอ่านเหมือนกรองปีไปในตัว
-      React.createElement(window.SelectMenu,{style:{width:'220px'},value:month,onChange:setMonth,
-        options:[{value:'all',label:'ทุกรอบเดือน'},...SLA_MONTHS_TH.map(mo=>({value:mo,label:'รอบเดือน'+mo+(allYears?'':' '+year)}))]}),
-      React.createElement('span',{className:'oslacycle-count'},
-        month==='all'?('ทั้งหมด '+items.length+' รายการ · '+monthCount+' รอบเดือน'):('ทั้งหมด '+items.length+' รายการ'))
-    ),
-    React.createElement(LineSummary,{periodItems,showAll,ownLines,year}),
+    // การ์ด KPI อยู่ในแท็บ ไม่ใช่เหนือแท็บ เพราะตัวเลขคนละชุดกันในแต่ละมุมมอง
+    React.createElement(KpiCards,{data,showAll}),
+    React.createElement(FilterBar,{showAll,draft,setDraftField,applyDraft,lineOptions,faiOptions,kongOptions}),
+    // มุมมองทุกหน่วยงานตัดการ์ดนี้ทิ้ง — ผู้ใช้กำลังดูข้ามหน่วยงานอยู่แล้ว
+    // ผลรวมของ "สายงานต้นสังกัดฉัน" จึงไม่ใช่สิ่งที่กำลังหา และกินพื้นที่เหนือตารางรายการเปล่า ๆ
+    !showAll&&React.createElement(LineSummary,{periodItems,ownLines,year,month}),
     items.length===0?React.createElement('div',{className:'olist-empty'},'ไม่มีข้อมูล SLA ของหน่วยงานนี้ในรอบที่เลือก'):
     React.createElement('div',{className:'oslatable-scroll'},
       React.createElement('table',{className:'oslatable oslatable--matrix'},
         // หัวตารางสองชั้น: ชั้นบนรวม "หน่วยงานรับผิดชอบ" ไว้ ชั้นล่างแยก สายงาน/ฝ่าย/กอง
         React.createElement('thead',null,
           React.createElement('tr',null,
-            React.createElement('th',{rowSpan:2},'Level 0: กระบวนการทำงานที่สำคัญ (Key Work Process)'),
-            React.createElement('th',{rowSpan:2},'Level 1: กระบวนการทำงาน (Work Process)'),
-            React.createElement('th',{rowSpan:2},'Level 2: งาน (Job)'),
-            React.createElement('th',{rowSpan:2},'ข้อตกลงการให้บริการ (SLA)'),
-            React.createElement('th',{colSpan:3,className:'oslatable-th-group'},'หน่วยงานรับผิดชอบ'),
-            React.createElement('th',{rowSpan:2},'เดือน'),
+            // เดือนมาก่อนทุกคอลัมน์ เพราะตารางนี้เรียงตามเวลา และกว้างเกินหน้าจอ
+            // ถ้าเดือนไปอยู่กลางตารางจะต้องเลื่อนแนวนอนก่อนถึงจะรู้ว่าแถวนั้นเป็นรอบไหน
+            React.createElement('th',{key:'month',rowSpan:2},'เดือน'),
+            // มุมมองทุกหน่วยงานเอา "หน่วยงานรับผิดชอบ" มาไว้ต้นตาราง เพราะเป็นสิ่งที่ใช้แยกแถวออกจากกัน
+            // ส่วนมุมมองหน่วยงานของฉันทุกแถวเป็นหน่วยงานเดียวกันอยู่แล้ว จึงคงลำดับเดิมตามแบบฟอร์ม กฟภ.
+            showAll&&React.createElement('th',{key:'unit',colSpan:3,className:'oslatable-th-group'},'หน่วยงานรับผิดชอบ'),
+            React.createElement('th',{key:'l0',rowSpan:2},'Level 0: กระบวนการทำงานที่สำคัญ (Key Work Process)'),
+            React.createElement('th',{key:'l1',rowSpan:2},'Level 1: กระบวนการทำงาน (Work Process)'),
+            React.createElement('th',{key:'l2',rowSpan:2},'Level 2: งาน (Job)'),
+            React.createElement('th',{key:'sla',rowSpan:2},'ข้อตกลงการให้บริการ (SLA)'),
+            !showAll&&React.createElement('th',{key:'unit',colSpan:3,className:'oslatable-th-group'},'หน่วยงานรับผิดชอบ'),
             React.createElement('th',{rowSpan:2},'ค่าเป้าหมายการดำเนินงาน'),
             React.createElement('th',{rowSpan:2},'ผลการดำเนินงาน'),
             React.createElement('th',{rowSpan:2},'สถานะการดำเนินงาน (ผ่าน/ไม่ผ่าน)'),
@@ -219,26 +304,26 @@ function ListSection({data,year,setYear,showAll,setShowAll}){
             const openDetail=()=>{window.location.href='/sla-report-form';};
             return React.createElement('tr',{key:i,className:canOpenDetail?'oslatable-row':'oslatable-row oslatable-row--static',
               onClick:canOpenDetail?openDetail:undefined},
-              React.createElement('td',{className:'oslatable-ba'},baCell(it.l0,it.l0name)),
-              React.createElement('td',{className:'oslatable-ba'},baCell(it.code,it.process)),
-              React.createElement('td',{className:'oslatable-ba'},baCell(it.l2,it.l2name)),
-              React.createElement('td',{className:'oslatable-sla'},it.sla),
-              React.createElement('td',{className:'oslatable-unit'},orDash(it.line)),
-              React.createElement('td',{className:'oslatable-unit'},orDash(it.fai)),
-              React.createElement('td',{className:'oslatable-unit'},orDash(it.kong)),
-              React.createElement('td',{className:'oslatable-month'},allYears?(it.month+' '+it.year):it.month),
+              React.createElement('td',{key:'month',className:'oslatable-month'},allYears?(it.month+' '+it.year):it.month),
+              // ลำดับของสามช่องนี้ต้องตรงกับหัวตารางด้านบน (ดูคอมเมนต์ที่ thead)
+              ...(showAll?unitCells(it):[]),
+              React.createElement('td',{key:'l0',className:'oslatable-ba'},baCell(it.l0,it.l0name)),
+              React.createElement('td',{key:'l1',className:'oslatable-ba'},baCell(it.code,it.process)),
+              React.createElement('td',{key:'l2',className:'oslatable-ba'},baCell(it.l2,it.l2name)),
+              React.createElement('td',{key:'sla',className:'oslatable-sla'},it.sla),
+              ...(showAll?[]:unitCells(it)),
               React.createElement('td',{className:'oslatable-num'},'ร้อยละ '+it.target),
               React.createElement('td',{className:'oslatable-num'},
                 (it.result===null||it.result===undefined)?dash():('ร้อยละ '+it.result)),
               React.createElement('td',null,perf?React.createElement(Badge,{label:PERF_STATUS[perf].label,type:'pill-color',color:PERF_STATUS[perf].color,size:'sm'}):dash()),
               React.createElement('td',null,React.createElement(Badge,{label:rep.label,type:'pill-color',color:rep.color,size:'sm'})),
               React.createElement('td',{className:'oslatable-person'},(()=>{
-                // ชื่อผู้บันทึก พร้อมสังกัดและเบอร์ภายใน เพื่อให้ติดต่อกลับได้โดยไม่ต้องไปเปิดทะเบียนพนักงาน
+                // ชื่อผู้บันทึก พร้อมสังกัดและเบอร์โทร เพื่อให้ติดต่อกลับได้โดยไม่ต้องไปเปิดทะเบียนพนักงาน
                 const meta=window.slaRecorderMeta?window.slaRecorderMeta(it.recorder):null;
                 return React.createElement(React.Fragment,null,
                   React.createElement('div',{className:'oslatable-person-name'},it.recorder),
                   meta&&React.createElement('div',{className:'oslatable-person-unit'},meta.pos+' / '+window.slaUnitLabel(meta)),
-                  meta&&React.createElement('div',{className:'oslatable-person-ext'},'เบอร์ '+meta.ext)
+                  meta&&React.createElement('div',{className:'oslatable-person-ext'},'เบอร์โทร '+meta.ext)
                 );
               })()),
               React.createElement('td',{className:'oslatable-date'},it.date||'-'),
@@ -283,15 +368,15 @@ function App(){
       systemSubtitle:'ภาพรวมการรายงานผล SLA',
       breadcrumb:[{label:'หน้าหลัก',href:'/'},{label:'ภาพรวมการรายงานผล SLA'}],
       title:'ภาพรวมการรายงานผล SLA',
-      subtitle:'สรุปผลการดำเนินงาน SLA ของหน่วยงานคุณ กดดูหน่วยงานอื่นเพื่อดูภาพรวมทั้งองค์กร',
+      subtitle:'สรุปผลการดำเนินงาน SLA ของหน่วยงานคุณ สลับแท็บเพื่อดูภาพรวมทั้งองค์กร',
+      tabs:React.createElement(TopTabs,{active:showAll?'all':'own',setActive:k=>setShowAll(k==='all')}),
       actions:React.createElement(React.Fragment,null,
         React.createElement(Button,{variant:'secondary',size:'md',trailingIcon:React.createElement(Icon,{name:'download',size:16})},'Export Excel'),
-        React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'file-text',size:16}),onClick:()=>{window.location.href='/sla-report-form';}},'รายงานผล SLA')
+        React.createElement(Button,{variant:'primary',size:'md',leadingIcon:React.createElement(Icon,{name:'plus',size:16}),onClick:()=>{window.location.href='/sla-report-form';}},'รายงานผล SLA')
       )
     }),
     React.createElement('main',{className:'ocontent'},
-      React.createElement(KpiCards,{data,showAll}),
-      React.createElement(ListSection,{data,year,setYear,showAll,setShowAll})
+      React.createElement(ListSection,{data,year,setYear,showAll})
     )
   );
 }

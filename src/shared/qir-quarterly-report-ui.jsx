@@ -140,7 +140,7 @@ function QqModalTabs({view,setView,historyCount}){
   );
 }
 
-// หารหัสพนักงาน/เบอร์ภายในจากชื่อ เพื่อให้การ์ดผู้รายงานระบุตัวคนได้ ไม่ใช่มีแค่ชื่อ
+// หารหัสพนักงาน/เบอร์โทรจากชื่อ เพื่อให้การ์ดผู้รายงานระบุตัวคนได้ ไม่ใช่มีแค่ชื่อ
 // ดู EMPLOYEES (ชุดเดียวกับที่ฟอร์มรายงาน SLA ใช้) ก่อน แล้วค่อย fallback ไปที่ผู้ใช้ที่ล็อกอิน
 function qqPersonMeta(name){
   if(!name)return null;
@@ -155,7 +155,7 @@ function qqPersonMeta(name){
 }
 function qqPersonMetaLine(meta){
   if(!meta)return null;
-  return 'รหัส '+meta.empId+' · เบอร์ภายใน '+meta.ext;
+  return 'รหัส '+meta.empId+' · เบอร์โทร '+meta.ext;
 }
 
 // ถามยืนยันก่อน เพราะการกดยืนยันคือการปิดรายงานของไตรมาสนั้นและนับเป็น "ส่งรายงานแล้ว" ทันที
@@ -315,7 +315,7 @@ function QqReportForm({process,quarter,onSaved,onClose,readOnly}){
           React.createElement('span',{className:'report-field-label'},React.createElement(Icon,{name:'check-circle',size:13}),window.QIR_QUARTERLY_APPROVER.position),
           React.createElement('div',{className:'qq-people-name'},window.QIR_QUARTERLY_APPROVER.name),
           React.createElement('div',{className:'qq-people-meta'},
-            'รหัส '+window.QIR_QUARTERLY_APPROVER.empId+' · เบอร์ภายใน '+window.QIR_QUARTERLY_APPROVER.ext),
+            'รหัส '+window.QIR_QUARTERLY_APPROVER.empId+' · เบอร์โทร '+window.QIR_QUARTERLY_APPROVER.ext),
           React.createElement('div',{className:'qq-people-note'},'ผู้อนุมัติของหน่วยงาน')
         )
       )

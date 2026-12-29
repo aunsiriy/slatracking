@@ -7,8 +7,11 @@ const MONTH_HISTORY_LABELS=['ม.ค. 2569','ก.พ. 2569','มี.ค. 2569','
 const MONTH_HISTORY_MONTHNUM=[1,2,3,4,5,6];
 // one deliberately negative slot (มี.ค.) so the "ไม่ผ่าน SLA" period status has a real example to show
 const HISTORY_VARIANTS=[1,2,-5,3,1,2];
-// day-of-month the round was first confirmed — mixed on-time (<=15) and late (>15) so the
-// "ตรงเวลา" (timeliness) demo has real examples of both, independent of the ผ่าน/ไม่ผ่าน result above
+// กำหนดส่งของรอบหนึ่ง คือ วันที่ 15 ของเดือนถัดไป (ดูกติกาข้อ 6)
+const SLA_DUE_DAY_OF_MONTH=15;
+// วันที่ของเดือนถัดไปที่กดยืนยันส่งรอบนั้น เกินวันที่ 15 คือส่งล่าช้า
+// ผสมทั้งตรงเวลาและล่าช้าไว้ เพื่อให้สถานะ "ผ่านเกณฑ์ SLA เลยกำหนดรายงาน" มีตัวอย่างจริง
+// และเป็นคนละแกนกับผล ผ่าน/ไม่ผ่าน ด้านบน
 const CONFIRM_DAY_VARIANTS=[12,16,9,14,15,18];
 
 const HISTORY_DETAIL_TEXT='ดำเนินการตามแผนงานประจำเดือนนี้ครบถ้วน ตรวจสอบและบันทึกผลตามรอบที่กำหนด';
@@ -70,12 +73,14 @@ function genHistory(item,labels,monthNums){
  const target=Number(item.target);
  return labels.map((period,i)=>{
   const result=Math.max(0,Math.min(100,target+HISTORY_VARIANTS[i%HISTORY_VARIANTS.length]));
-  const confirmMonth=monthNums[i%monthNums.length];
+  // รายงานผลของเดือนหนึ่งทำได้หลังเดือนนั้นจบแล้ว วันที่ยืนยันส่งจึงอยู่ในเดือนถัดไปเสมอ
+  const confirmMonth=monthNums[i%monthNums.length]+1;
   const confirmDay=CONFIRM_DAY_VARIANTS[i%CONFIRM_DAY_VARIANTS.length];
   const confirmedAt='2026-'+String(confirmMonth).padStart(2,'0')+'-'+String(confirmDay).padStart(2,'0')+'T10:00:00+07:00';
+  const late=confirmDay>SLA_DUE_DAY_OF_MONTH;
   const outcome=result>=target?'pass':'fail';
   const improvement=outcome==='fail'?HISTORY_IMPROVEMENT_TEXT:'';
-  return {period,result,target,outcome,recorder:SLA_REPORT_RECORDER,reported:true,confirmedAt,
+  return {period,result,target,outcome,recorder:SLA_REPORT_RECORDER,reported:true,confirmedAt,late,
    detail:HISTORY_DETAIL_TEXT,improvement,
    editLog:genEditLog({result:String(result),detail:HISTORY_DETAIL_TEXT,improvement,
     preparer:SLA_REPORT_RECORDER_ID,authorizedPreparers:item.authorizedPreparers,confirmedAt,seed:item.id*3+i})};
@@ -135,13 +140,9 @@ const SLA_REPORT_ITEMS=SLA_REPORT_ITEMS_RAW.map(it=>{
  }
  return withHistory;
 });
-// S1.3 also missed filing its มี.ค. round — demonstrates the "ยังไม่รายงาน" state in the
-// history table (consistent with it being late again on the current ก.ค. round too).
-{
- const s13=SLA_REPORT_ITEMS.find(it=>it.id===1);
- if(s13)s13.history[2]={...s13.history[2],reported:false,confirmedAt:null};
-}
-
+// ประวัติการรายงานของทุกรายการต้องเป็น "ส่งแล้วต่อเนื่องจากต้นปี แล้วตามด้วยรอบที่ยังไม่ส่งท้ายสุด" เท่านั้น
+// เพราะยืนยันส่งเดือนถัดไปไม่ได้จนกว่าเดือนก่อนหน้าจะส่งครบ (กติกาข้อ 23) ช่องว่างกลางทางจึงเกิดขึ้นจริงไม่ได้
+// (เคย seed ให้รอบ มี.ค. เป็น "ยังไม่รายงาน" ทั้งที่ เม.ย./พ.ค. ส่งแล้ว ซึ่งขัดกับกติกาตัวเอง — เอาออกแล้ว)
 // มิ.ย. 2569 เป็นรอบที่ "ค้างส่ง" — ยังไม่เคยกดยืนยันส่ง จึงต้องลบผลออกจากประวัติของทุกรายการ
 // ไม่งั้นตารางประวัติจะบอกว่ารายงานไปแล้วทั้งที่การ์ดรอบบอกว่ายังค้าง
 SLA_REPORT_ITEMS.forEach(it=>{it.history[5]={...it.history[5],reported:false,confirmedAt:null};});
@@ -158,6 +159,10 @@ const SLA_REPORT_ITEMS_JUN=SLA_REPORT_ITEMS.map(it=>{
 });
 
 // Period-bar model — two independent axes, never mixed into one color:
+// opens = วันเปิดให้บันทึกของรอบนั้น = วันที่ 1 ของ "เดือนถัดจากเดือนที่รายงาน" เสมอ
+// (รอบ ก.ย. เปิด 1 ต.ค. กำหนดส่ง 15 ต.ค.) เพราะผลของเดือนหนึ่งสรุปได้ก็ต่อเมื่อเดือนนั้นจบแล้ว
+// ตรงกับกติกาที่ว่าวันยืนยันส่งต้องอยู่ในเดือนถัดจากเดือนที่รายงาน — วันที่ 16 ไม่ใช่วันเปิดรอบถัดไป
+// แต่เป็นวันที่รอบเดิมกลายเป็น "เลยกำหนด" (ยังส่งได้ ระบบระบุว่าส่งช้า)
 //   status  'done'     = ยืนยันส่งครบแล้ว → การ์ดจึงแสดงผล SLA (เขียว=ผ่านครบ / แดง=มีไม่ผ่าน)
 //           'open'     = ถึงรอบแล้วแต่ยังไม่ได้ยืนยันส่ง → การ์ดแสดงความคืบหน้าการกรอก (บันทึกแล้ว x/y)
 //           'upcoming' = ยังไม่ถึงรอบ → ดูฟอร์มได้อย่างเดียว
@@ -165,18 +170,18 @@ const SLA_REPORT_ITEMS_JUN=SLA_REPORT_ITEMS.map(it=>{
 // ส่วน "ล็อก" (ยืนยันส่งไม่ได้เพราะเดือนก่อนหน้ายังค้าง) คำนวณจากลำดับเดือนในหน้าฟอร์ม
 // ไม่ได้ fix ไว้ที่นี่ เพราะพอส่งเดือนที่ค้างแล้วเดือนถัดไปต้องปลดล็อกเองทันที
 const SLA_REPORT_PERIODS_MONTHLY=[
-{key:'jan',label:'ม.ค.',full:'มกราคม 2569',due:'15 ก.พ.',dueFull:'15 ก.พ. 2569',opens:'1 ม.ค.',status:'done'},
-{key:'feb',label:'ก.พ.',full:'กุมภาพันธ์ 2569',due:'15 มี.ค.',dueFull:'15 มี.ค. 2569',opens:'1 ก.พ.',status:'done'},
-{key:'mar',label:'มี.ค.',full:'มีนาคม 2569',due:'15 เม.ย.',dueFull:'15 เม.ย. 2569',opens:'1 มี.ค.',status:'done'},
-{key:'apr',label:'เม.ย.',full:'เมษายน 2569',due:'15 พ.ค.',dueFull:'15 พ.ค. 2569',opens:'1 เม.ย.',status:'done'},
-{key:'may',label:'พ.ค.',full:'พฤษภาคม 2569',due:'15 มิ.ย.',dueFull:'15 มิ.ย. 2569',opens:'1 พ.ค.',status:'done'},
-{key:'jun',label:'มิ.ย.',full:'มิถุนายน 2569',due:'15 ก.ค.',dueFull:'15 ก.ค. 2569',opens:'1 มิ.ย.',status:'open',overdue:true},
-{key:'jul',label:'ก.ค.',full:'กรกฎาคม 2569',due:'15 ส.ค.',dueFull:'15 ส.ค. 2569',opens:'1 ก.ค.',status:'open',isCurrent:true},
-{key:'aug',label:'ส.ค.',full:'สิงหาคม 2569',due:'15 ก.ย.',dueFull:'15 ก.ย. 2569',opens:'1 ส.ค.',status:'upcoming'},
-{key:'sep',label:'ก.ย.',full:'กันยายน 2569',due:'15 ต.ค.',dueFull:'15 ต.ค. 2569',opens:'1 ก.ย.',status:'upcoming'},
-{key:'oct',label:'ต.ค.',full:'ตุลาคม 2569',due:'15 พ.ย.',dueFull:'15 พ.ย. 2569',opens:'1 ต.ค.',status:'upcoming'},
-{key:'nov',label:'พ.ย.',full:'พฤศจิกายน 2569',due:'15 ธ.ค.',dueFull:'15 ธ.ค. 2569',opens:'1 พ.ย.',status:'upcoming'},
-{key:'dec',label:'ธ.ค.',full:'ธันวาคม 2569',due:'15 ม.ค.',dueFull:'15 ม.ค. 2570',opens:'1 ธ.ค.',status:'upcoming'}
+{key:'jan',label:'ม.ค.',full:'มกราคม 2569',due:'15 ก.พ.',dueFull:'15 ก.พ. 2569',opens:'1 ก.พ.',status:'done'},
+{key:'feb',label:'ก.พ.',full:'กุมภาพันธ์ 2569',due:'15 มี.ค.',dueFull:'15 มี.ค. 2569',opens:'1 มี.ค.',status:'done'},
+{key:'mar',label:'มี.ค.',full:'มีนาคม 2569',due:'15 เม.ย.',dueFull:'15 เม.ย. 2569',opens:'1 เม.ย.',status:'done'},
+{key:'apr',label:'เม.ย.',full:'เมษายน 2569',due:'15 พ.ค.',dueFull:'15 พ.ค. 2569',opens:'1 พ.ค.',status:'done'},
+{key:'may',label:'พ.ค.',full:'พฤษภาคม 2569',due:'15 มิ.ย.',dueFull:'15 มิ.ย. 2569',opens:'1 มิ.ย.',status:'done'},
+{key:'jun',label:'มิ.ย.',full:'มิถุนายน 2569',due:'15 ก.ค.',dueFull:'15 ก.ค. 2569',opens:'1 ก.ค.',status:'open',overdue:true},
+{key:'jul',label:'ก.ค.',full:'กรกฎาคม 2569',due:'15 ส.ค.',dueFull:'15 ส.ค. 2569',opens:'1 ส.ค.',status:'open',isCurrent:true},
+{key:'aug',label:'ส.ค.',full:'สิงหาคม 2569',due:'15 ก.ย.',dueFull:'15 ก.ย. 2569',opens:'1 ก.ย.',status:'upcoming'},
+{key:'sep',label:'ก.ย.',full:'กันยายน 2569',due:'15 ต.ค.',dueFull:'15 ต.ค. 2569',opens:'1 ต.ค.',status:'upcoming'},
+{key:'oct',label:'ต.ค.',full:'ตุลาคม 2569',due:'15 พ.ย.',dueFull:'15 พ.ย. 2569',opens:'1 พ.ย.',status:'upcoming'},
+{key:'nov',label:'พ.ย.',full:'พฤศจิกายน 2569',due:'15 ธ.ค.',dueFull:'15 ธ.ค. 2569',opens:'1 ธ.ค.',status:'upcoming'},
+{key:'dec',label:'ธ.ค.',full:'ธันวาคม 2569',due:'15 ม.ค.',dueFull:'15 ม.ค. 2570',opens:'1 ม.ค. 2570',status:'upcoming'}
 ];
 
 // ชุดรายการของแต่ละรอบที่ยังเปิดให้กรอก (status:'open') — รอบที่ส่งไปแล้วดึงจาก history แทน

@@ -9,56 +9,86 @@ button{font-family:inherit}
 
 .rcontent{max-width:var(--app-content-max-width);margin:0 auto;padding:28px 24px 80px}
 
+.assign-demo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;margin-bottom:16px;border:1px dashed var(--pea-border-brand);border-radius:10px;background:var(--pea-bg-brand-primary)}
+.assign-demo-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--pea-text-brand-secondary);white-space:nowrap}
+.assign-demo-opts{display:flex;gap:6px;flex-wrap:wrap}
+.assign-demo-opt{border:1px solid var(--pea-border-brand);background:#fff;color:var(--pea-text-brand-secondary);font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;font-family:inherit}
+.assign-demo-opt:hover{background:var(--pea-bg-brand-primary-hover,var(--pea-bg-brand-primary))}
+.assign-demo-opt.is-active{background:var(--pea-bg-brand-solid);border-color:var(--pea-bg-brand-solid);color:#fff}
+
 .rlevel-select{width:196px}
 .rlevel-select .peasel-trigger{font-weight:600;color:var(--pea-text-brand-secondary)}
+.rpage-head-desc{font-size:13.5px;color:var(--pea-text-tertiary);margin-bottom:4px}
 .rpage-head-subtitle{font-size:14px;color:var(--pea-text-tertiary)}
-.rpage-head-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rpage-head-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.rpage-meta-divider{width:1px;height:12px;background:var(--pea-border-secondary)}
 .rpage-deadline{display:flex;align-items:center;gap:5px;font-size:13.5px;color:var(--pea-text-tertiary)}
 
 /* period bar */
 .period-bar{margin-bottom:22px}
-.period-bar-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.period-bar-title{font-size:13.5px;font-weight:700;color:var(--pea-text-secondary)}
-.period-bar-head-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.period-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.period-legend-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--pea-text-tertiary)}
-.period-history-btn{display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:var(--pea-text-brand-secondary);font-size:12.5px;font-weight:600;padding:0;font-family:inherit}
-.period-history-btn:hover{color:var(--pea-text-brand-secondary-hover)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.dot-success{background:var(--pea-fg-success-primary)}
-.dot-error{background:var(--pea-fg-error-primary)}
-.dot-warning{background:var(--pea-utility-orange-500,#ef6820)}
-.dot-gray{background:var(--pea-text-quaternary)}
+/* เหลือแค่คำอธิบายสัญลักษณ์ในแถวนี้ จึงชิดซ้ายและเว้นบน-ล่างให้หายใจ แทนที่จะแปะติดการ์ดเดือน */
+.period-bar-head{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding:6px 0 4px;margin-bottom:0}
+.period-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0 14px}
+.period-legend-title{font-size:12px;font-weight:700;color:var(--pea-text-secondary)}
+.period-legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--pea-text-secondary)}
+/* ชิปไอคอนวงกลม ชุดสีเดียวกับการ์ดเดือน (แบบเดียวกับแถบสถานะของระบบ QIR เฟส 1) */
+.period-legend-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;border:1px solid var(--pea-border-secondary);background:#fff;flex-shrink:0}
+.period-legend-icon--submitted{background:var(--pea-utility-success-50);border-color:var(--pea-utility-success-200);color:var(--pea-fg-success-primary)}
+.period-legend-icon--late{background:var(--pea-utility-yellow-50,#fefbe8);border-color:var(--pea-utility-yellow-300,#fac515);color:var(--pea-utility-yellow-700,#a15c07)}
+.period-legend-icon--overdue{background:var(--pea-utility-orange-50,#fef6ee);border-color:var(--pea-utility-orange-300,#f7b27a);color:var(--pea-utility-orange-700,#b93815)}
+.period-legend-icon--pending{background:var(--pea-utility-blue-50,#eff8ff);border-color:var(--pea-utility-blue-200,#b2ddff);color:var(--pea-utility-blue-700,#175cd3)}
+.period-legend-icon--locked{background:var(--pea-utility-gray-50,var(--pea-bg-secondary));border-color:var(--pea-border-secondary);color:var(--pea-text-tertiary)}
+.period-legend-icon--upcoming{background:#fff;border-style:dashed;border-color:var(--pea-border-primary);color:var(--pea-text-quaternary)}
 .period-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+.period-grid--quarterly{grid-template-columns:repeat(4,1fr)}
 .period-box{position:relative;border:1px solid var(--pea-border-secondary);border-radius:10px;background:#fff;padding:10px 8px;display:flex;flex-direction:column;gap:4px;min-height:74px;width:100%;font-family:inherit;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
-.period-box:hover:not(.is-disabled):not(.is-current){border-color:var(--pea-border-brand)}
-/* สีของการ์ดบอกได้เรื่องเดียวเท่านั้น (โมเดลเดียวกับหน้าระดับฝ่าย):
-   เขียว/แดง = ผล SLA ของเดือนที่ "ส่งครบแล้ว"  ·  ส้ม = เลยกำหนดส่ง
-   ขอบแบรนด์ = กำลังรายงานและยังอยู่ในกำหนด    ·  เทา/เส้นประ = ล็อกหรือยังไม่ถึงรอบ
-   ส่วนจะกรอก/ส่งได้ไหม อ่านจากไอคอนบนบรรทัดกลาง ไม่ใช่จากสี */
-.period-box--pass{background:var(--pea-utility-success-50);border-color:var(--pea-utility-success-200)}
-.period-box--pass .period-box-metric{color:var(--pea-fg-success-primary)}
-.period-box--fail{background:var(--pea-utility-error-50);border-color:var(--pea-utility-error-200)}
-.period-box--fail .period-box-metric{color:var(--pea-fg-error-primary)}
-.period-box--ongoing{background:#fff;border-color:var(--pea-border-brand)}
-.period-box--ongoing .period-box-metric{color:var(--pea-text-brand-secondary)}
+.period-box:hover:not(.is-current){border-color:var(--pea-border-brand)}
+/* สีของการ์ด = สถานะการรายงานของเดือนนั้นเท่านั้น (6 สถานะ ชุดเดียวกับคำอธิบายสัญลักษณ์ด้านบน)
+   เขียว = ส่งแล้ว · เหลือง = ส่งแล้วเลยกำหนด · ส้ม = ยังไม่รายงานและเลยกำหนด
+   ฟ้า = ยังไม่รายงานแต่ยังอยู่ในกำหนด · เทา = ค้างเดือนก่อนหน้า · เส้นประ = ยังไม่ถึงรอบ
+   ผ่าน/ไม่ผ่านเกณฑ์ SLA ไม่อยู่ในสีการ์ด แต่อยู่ที่สีตัวอักษรของบรรทัดล่าง (.period-box-sub--pass/fail) */
+.period-box--submitted{background:var(--pea-utility-success-50);border-color:var(--pea-utility-success-200)}
+.period-box--submitted .period-box-metric{color:var(--pea-fg-success-primary)}
+.period-box--late{background:var(--pea-utility-yellow-50,#fefbe8);border-color:var(--pea-utility-yellow-300,#fac515)}
+.period-box--late .period-box-metric{color:var(--pea-utility-yellow-700,#a15c07)}
 .period-box--overdue{background:var(--pea-utility-orange-50,#fef6ee);border-color:var(--pea-utility-orange-300,#f7b27a)}
-.period-box--overdue .period-box-metric,.period-box--overdue .period-box-sub{color:var(--pea-utility-orange-700,#b93815)}
+.period-box--overdue .period-box-metric{color:var(--pea-utility-orange-700,#b93815)}
+.period-box--pending{background:var(--pea-utility-blue-50,#eff8ff);border-color:var(--pea-utility-blue-200,#b2ddff)}
+.period-box--pending .period-box-metric{color:var(--pea-utility-blue-700,#175cd3)}
 .period-box--locked{background:var(--pea-utility-gray-50,var(--pea-bg-secondary));border-color:var(--pea-border-secondary)}
 .period-box--locked .period-box-metric{color:var(--pea-text-tertiary)}
 .period-box--upcoming{background:#fff;border-style:dashed;border-color:var(--pea-border-primary)}
 .period-box--upcoming .period-box-metric{color:var(--pea-text-quaternary);font-weight:600}
+/* เดือนที่ยังไม่ถึงรอบกดไม่ได้ — ตัด hover/cursor ทิ้งเพื่อไม่ให้ดูเหมือนปุ่มที่กดได้ */
+.period-box.is-notyet{cursor:default;opacity:.75}
+.period-box.is-notyet:hover{border-color:var(--pea-border-primary);box-shadow:none;transform:none}
 .period-box.is-current{border-color:var(--pea-border-brand);border-width:2px;box-shadow:0 0 0 3px var(--pea-bg-brand-primary)}
 .period-box.is-selected{border-color:var(--pea-text-brand-secondary);box-shadow:0 0 0 2px var(--pea-bg-brand-primary)}
-.period-box.is-disabled{opacity:.6;cursor:not-allowed}
 .period-box-badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--pea-bg-brand-solid);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
 /* "เริ่มที่นี่" ต่างจาก "รอบปัจจุบัน" — พอมีเดือนค้าง เดือนตามปฏิทินกับเดือนที่ต้องลงมือทำคนละเดือนกัน */
 .period-box-badge--start{background:var(--pea-utility-orange-600,#e04f16)}
 .period-box-label{font-size:13px;font-weight:700;color:var(--pea-text-primary);text-align:center}
+.period-box-range{font-size:10px;color:var(--pea-text-quaternary);text-align:center}
 .period-box-status{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;color:var(--pea-text-tertiary);text-align:center;margin-top:auto}
-.period-box-metric{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700;color:var(--pea-text-secondary);text-align:center;margin-top:auto}
+/* ไอคอนวางแบบ inline ไม่ใช่ flex item เพื่อให้ข้อความสถานะที่ยาว (เช่น "ส่งแล้ว · เลยกำหนด")
+   ตัดบรรทัดโดยไอคอนยังอยู่ติดกับคำแรก ไม่หลุดไปอยู่บรรทัดของตัวเอง */
+.period-box-metric{display:block;font-size:10px;font-weight:700;color:var(--pea-text-secondary);text-align:center;line-height:1.35;margin-top:auto}
+.period-box-metric .icon{margin-right:3px;position:relative;top:-1px}
+/* บรรทัด "เลยกำหนด" ของเดือนที่ส่งช้า แยกจากคำว่า "ส่งแล้ว" เพื่อไม่ให้ตัดคำกลางคันในการ์ดแคบ ๆ */
+.period-box-flag{font-size:9.5px;font-weight:700;text-align:center;line-height:1.3;color:var(--pea-utility-yellow-700,#a15c07)}
 /* บรรทัดล่างบอกวันที่เสมอ (ส่งภายใน / เลยกำหนด / เปิดวันไหน) จะได้รู้ว่าต้องทำเมื่อไรโดยไม่ต้องกดเข้าไปดู */
 .period-box-sub{font-size:9.5px;font-weight:500;color:var(--pea-text-quaternary);text-align:center;line-height:1.3}
+/* ผลเกณฑ์ SLA ของเดือนที่ส่งแล้ว — เปลี่ยนแค่สีตัวอักษร ไม่แตะสีการ์ด
+   เพื่อไม่ให้ "มีรายการไม่ผ่าน" ไปปนกับ "ยังไม่ได้ส่ง" เหมือนดีไซน์เดิม */
+.period-box-sub--pass{font-weight:700;color:var(--pea-fg-success-primary)}
+.period-box-sub--fail{font-weight:700;color:var(--pea-fg-error-primary)}
+
+/* ผ่าน/ไม่ผ่าน chips — error (red) uses a different icon shape too, not color alone, so it
+   stays distinguishable for colorblind users. */
+.result-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.result-chip--success{background:var(--pea-utility-success-50);border-color:var(--pea-utility-success-200);color:var(--pea-utility-success-700)}
+.result-chip--error{background:var(--pea-utility-error-50);border-color:var(--pea-utility-error-200);color:var(--pea-utility-error-700)}
+.result-chip--muted{background:var(--pea-utility-gray-50);border-color:var(--pea-utility-gray-200);color:var(--pea-utility-gray-700)}
 
 /* แบนเนอร์เหนือแถบเดือน — สรุปว่าติดอะไรอยู่ พร้อมปุ่มพาไปเดือนที่ต้องทำ */
 .rperiod-alert{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 12px 10px 14px;border:1px solid var(--pea-utility-orange-300,#f7b27a);background:var(--pea-utility-orange-50,#fef6ee);border-radius:12px}
@@ -67,16 +97,17 @@ button{font-family:inherit}
 .report-submit-lock-note{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--pea-text-tertiary)}
 .report-submit-lock-note .icon{background-color:var(--pea-text-quaternary)}
 
+/* two column layout */
+.report-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+
 /* รอบที่ยังไม่เปิดให้กรอก: แบนเนอร์บอกเหตุผลเหนือฟอร์ม แล้วปล่อยฟอร์มอ่านอย่างเดียวไว้ข้างล่าง */
 .rlocked-note{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:14px 16px;border:1px solid var(--pea-border-secondary);border-left:4px solid var(--pea-fg-quaternary,#98a2b3);border-radius:12px;background:var(--pea-bg-primary,#fff)}
 .rlocked-note .icon{background-color:var(--pea-fg-quaternary,#98a2b3);flex-shrink:0}
 .rlocked-note-body{flex:1;min-width:0}
 .rlocked-note-body strong{display:block;font-size:14.5px;font-weight:700;color:var(--pea-text-primary)}
 .rlocked-note-body p{margin:2px 0 0;font-size:13px;color:var(--pea-text-tertiary);line-height:1.5}
+/* ฟอร์มที่ถูกล็อกจางลงเล็กน้อย ให้เห็นชัดว่าเป็นตัวอย่างที่ยังแก้ไม่ได้ */
 .report-layout--locked .panel-card,.report-layout--locked .sidebar-card{opacity:.92}
-
-/* two column layout */
-.report-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
 .sidebar-col{display:flex;flex-direction:column;gap:16px;position:sticky;top:84px}
 .sidebar-card{padding:16px}
 .sidebar-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -85,19 +116,26 @@ button{font-family:inherit}
 .sidebar-count-badge--muted{background:var(--pea-bg-tertiary);color:var(--pea-text-secondary)}
 .sidebar-progress{font-size:12px;font-weight:600;color:var(--pea-text-tertiary)}
 .sidebar-list{display:flex;flex-direction:column;gap:8px}
-.sidebar-item{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--pea-border-tertiary);background:#fff;cursor:pointer;font-family:inherit}
-.sidebar-item.is-active{border-color:var(--pea-fg-error-primary);background:var(--pea-utility-error-25,#fffbfa)}
-.sidebar-card--submitted .sidebar-item.is-active{border-color:var(--pea-border-brand);background:var(--pea-bg-brand-primary)}
+.sidebar-item{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--pea-border-tertiary);background:#fff;cursor:pointer;font-family:inherit;transition:background .12s ease,border-color .12s ease}
+.sidebar-item.is-active{border-color:var(--pea-border-brand);background:var(--pea-bg-brand-primary)}
+/* แต่ละรายการเป็นปุ่มกดเพื่อเปิดฟอร์มทางขวา แต่เดิมไม่มี state ตอนชี้เลย
+   หน้าตาเหมือนกล่องอ่านอย่างเดียว ผู้ใช้จึงไม่รู้ว่ากดได้ */
+.sidebar-item:hover:not(.is-active){border-color:var(--pea-border-brand);background:var(--pea-bg-secondary-hover)}
+/* รายการที่เปิดอยู่พื้นหลังเป็นสีแบรนด์อ่อนอยู่แล้ว และ design system ไม่มีโทนอ่อนกว่านี้
+   ให้เข้มที่เส้นขอบแทน จะได้มี feedback โดยไม่ต้องตั้งสีเองนอกชุด token */
+.sidebar-item.is-active:hover{border-color:var(--pea-bg-brand-solid)}
+.sidebar-item:active{transform:translateY(1px)}
+/* เดินด้วยคีย์บอร์ดต้องเห็นเหมือนกันว่าอยู่ที่รายการไหน */
+.sidebar-item:focus-visible{outline:2px solid var(--pea-border-brand);outline-offset:2px}
 .sidebar-item.is-complete .sidebar-item-num{background:var(--pea-fg-success-primary)}
 .sidebar-item-num{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--pea-text-quaternary);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.sidebar-item.is-active:not(.sidebar-item--submitted) .sidebar-item-num{background:var(--pea-fg-error-primary)}
+.sidebar-item.is-active:not(.sidebar-item--submitted) .sidebar-item-num{background:var(--pea-bg-brand-solid)}
 .sidebar-item-num.is-done{background:var(--pea-fg-success-primary)}
 .sidebar-item-body{min-width:0;flex:1}
 .sidebar-item-title{font-size:13px;font-weight:600;color:var(--pea-text-primary);line-height:1.4}
-.sidebar-item-reason{font-size:11.5px;font-weight:600;margin-top:3px}
-.sidebar-item-reason--returned{color:var(--pea-fg-error-primary)}
-.sidebar-item-reason--overdue{color:var(--pea-fg-error-primary)}
-.sidebar-item-reason--normal{color:var(--pea-text-tertiary)}
+/* ชื่อ SLA เต็มใต้ชื่อกระบวนการ บีบให้เหลือบรรทัดเดียวเสมอ ทุกรายการในลิสต์จะได้สูงเท่ากัน
+   และยังอ่านข้อความเต็มได้จาก tooltip ของรายการนั้น */
+.sidebar-item-sla{font-size:11.5px;color:var(--pea-text-tertiary);margin-top:3px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebar-item--submitted{align-items:center;justify-content:space-between}
 .sidebar-done-box{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:10px;background:var(--pea-utility-success-25,#f6fef9);border:1px solid var(--pea-utility-success-300);color:var(--pea-fg-success-primary);font-size:13px;font-weight:600}
 
@@ -107,20 +145,29 @@ button{font-family:inherit}
 .panel-tags{display:flex;gap:8px;flex-wrap:wrap}
 .ba-tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--pea-bg-tertiary);color:var(--pea-text-secondary)}
 .ba-tag--sub{background:var(--pea-bg-brand-primary);color:var(--pea-fg-brand-primary)}
+.panel-title-kicker{display:block;font-size:12px;font-weight:600;color:var(--pea-text-tertiary);text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
 .panel-title{font-size:19px;font-weight:700;color:var(--pea-text-primary)}
 .panel-status-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:4px}
 .panel-status-pair{display:flex;align-items:center;gap:8px;font-size:12.5px}
 .panel-status-label{color:var(--pea-text-tertiary)}
 .panel-status-due{display:flex;align-items:center;gap:5px;color:var(--pea-text-tertiary);margin-left:auto}
-.panel-static-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+/* Reference info about the item itself (target/customer/source, status) — a tinted, bordered
+   section that reads as "about this item", never as a row of fields waiting to be filled in. */
+.panel-ref-section{background:var(--pea-bg-secondary);border:1px solid var(--pea-border-tertiary);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.panel-ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
 .panel-view-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.report-field-label{display:block;font-size:13px;font-weight:600;color:var(--pea-text-secondary);margin-bottom:6px}
-.report-field-static{font-size:14px;color:var(--pea-text-primary);padding:9px 12px;background:var(--pea-bg-secondary);border-radius:8px;border:1px solid var(--pea-border-tertiary)}
-.report-field-static--multiline{white-space:pre-wrap;line-height:1.6;min-height:42px}
+/* Marks the start of the section the user actually fills in (or edits) — a clear visual break
+   from the reference section above it. */
+.panel-fill-heading{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--pea-text-primary)}
+.panel-fill-heading .icon{background-color:var(--pea-fg-brand-primary)}
+.report-field-label{display:block;font-size:12px;font-weight:600;color:var(--pea-text-tertiary);margin-bottom:4px}
+.report-field-static{font-size:14px;font-weight:500;color:var(--pea-text-primary)}
+.report-field-static--multiline{white-space:pre-wrap;line-height:1.6}
 
 .step-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--pea-bg-brand-solid);color:#fff;font-size:10.5px;font-weight:700;margin-right:6px;vertical-align:middle}
 .result-input-col{width:240px;flex-shrink:0}
 
+.report-item-footer{display:flex;justify-content:flex-end}
 .submitted-note{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--pea-fg-success-primary)}
 .panel-footer-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--pea-border-tertiary)}
 .panel-footer-count{font-size:12.5px;color:var(--pea-text-tertiary);font-weight:600}
@@ -140,7 +187,12 @@ button{font-family:inherit}
 /* edit-after-confirm + audit log */
 .edit-form-actions{display:flex;justify-content:flex-end;gap:10px}
 .panel-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;padding-top:4px}
-.panel-no-edit-note{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--pea-text-tertiary)}
+/* บรรทัดบอกว่าแก้เองไม่ได้ ชิดซ้ายของแถว ปุ่มขอแก้ไข/ประวัติอยู่ชิดขวา */
+.panel-no-edit-note{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--pea-text-tertiary);margin-right:auto}
+.panel-edit-requested{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--pea-fg-success-primary)}
+.edit-request-modal{width:560px}
+.edit-request-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.edit-request-text{font-size:13px;line-height:1.65;color:var(--pea-text-secondary)}
 .history-log-modal{width:520px}
 .history-modal{width:900px}
 .history-log-list{padding:6px 22px 20px;display:flex;flex-direction:column;gap:2px}
@@ -164,6 +216,7 @@ button{font-family:inherit}
 .report-submit-jump:hover{color:var(--pea-text-brand-secondary-hover)}
 .report-submit-draft-note{font-size:12px;color:var(--pea-text-tertiary)}
 .report-submit-history-note{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--pea-text-secondary);font-weight:600}
+.report-submit-future-note{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--pea-fg-brand-primary);font-weight:600}
 @media (max-width:720px){.report-submit-bar{padding:12px 16px}.report-submit-right{width:100%}.report-submit-right>*{flex:1}}
 @media (max-width:720px){.ph-actions{flex-wrap:wrap}.rlevel-select{width:100%}}
 
@@ -185,18 +238,20 @@ button{font-family:inherit}
   .report-layout{grid-template-columns:1fr}
   .sidebar-col{position:static}
   .period-grid{grid-template-columns:repeat(6,1fr)}
+  .period-grid--quarterly{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:720px){
-  .panel-static-grid{grid-template-columns:1fr}
+  .panel-ref-grid{grid-template-columns:1fr}
   .panel-view-grid{grid-template-columns:1fr}
   .result-input-col{width:100%}
 }
 
-/* โมดัลยืนยันส่ง / ส่งสำเร็จ ของแถบยืนยันส่งทั้งหมด (ชุดเดียวกับระดับฝ่าย) */
+/* โมดัลยืนยันส่ง / ส่งสำเร็จ ของแถบยืนยันส่งทั้งหมด */
 .rsm-overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:300}
 .rsm-card{background:#fff;border-radius:16px;max-width:470px;width:100%;padding:26px 24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;box-shadow:0 20px 48px rgba(0,0,0,.2)}
 .rsm-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%}
 .rsm-icon--ok{background:var(--pea-bg-success-primary);color:var(--pea-fg-success-primary)}
+.rsm-icon--lock{background:var(--pea-bg-warning-primary,#fffaeb);color:var(--pea-fg-warning-primary,#dc6803)}
 .rsm-title{font-size:17px;font-weight:700;color:var(--pea-text-primary)}
 .rsm-text{font-size:13.5px;color:var(--pea-text-tertiary);line-height:1.6;margin:0}
 .rsm-list{margin:4px 0 0;padding:12px 14px 12px 30px;width:100%;text-align:left;list-style:disc;border-radius:10px;background:var(--pea-bg-secondary);display:flex;flex-direction:column;gap:7px}
@@ -207,3 +262,6 @@ button{font-family:inherit}
 .rsm-foot{display:flex;gap:10px;margin-top:14px;width:100%}
 .rsm-foot>*{flex:1}
 .rsm-redirect{margin:10px 0 0;font-size:12.5px;color:var(--pea-text-tertiary)}
+
+/* Badge บอกรอบที่กำลังดู อยู่ใต้ชื่อหน้าแทนที่จะอยู่แถวเดียวกับปุ่ม */
+.rpage-period-badge{margin-top:8px;display:flex}

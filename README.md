@@ -21,7 +21,7 @@
 | กติกาทางธุรกิจ (ดูเอกสารส่งมอบ) | วิธีเก็บข้อมูล (`localStorage`, mock data ในไฟล์หน้า) |
 | รายการ field และกติกา validate | วิธีจัดการ state (`window.*` globals) |
 | ข้อความภาษาไทยทุกคำ (ผ่าน user testing แล้ว) | การระบุ role ผ่าน query string |
-| Design token / สีจาก PEA design system | รหัสพนักงาน เบอร์ภายใน ชื่อบุคคล (เป็นข้อมูลสมมติทั้งหมด) |
+| Design token / สีจาก PEA design system | รหัสพนักงาน เบอร์โทร ชื่อบุคคล (เป็นข้อมูลสมมติทั้งหมด) |
 
 ## เอกสารประกอบ
 

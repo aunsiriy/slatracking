@@ -2,7 +2,7 @@ const {Button,Badge}=window.DesignSystem_cbd181;
 
 // มุมมองของสายงาน (default) — ติดตามและคัดเลือก QIR ของฝ่ายภายใต้สายงาน
 const QLO_LINE_NAME='สายงานดิจิทัลและการสื่อสาร';
-// ผู้คัดเลือกของแต่ละปี — เก็บรหัสพนักงานและเบอร์ภายในไว้ด้วย ตารางประวัติจะได้ระบุตัวคนได้จริง
+// ผู้คัดเลือกของแต่ละปี — เก็บรหัสพนักงานและเบอร์โทรไว้ด้วย ตารางประวัติจะได้ระบุตัวคนได้จริง
 // ไม่ใช่มีแค่ชื่อซึ่งซ้ำกันได้
 const QLO_ROWS=[
   {year:'2569',recorder:'สวิชญา พฤกษหิรัญ',recorderId:'489717',recorderExt:'9520',picked:0,lineAdded:0,date:'—',status:'pending'},
@@ -441,7 +441,7 @@ function App(){
                   React.createElement('td',null,
                     React.createElement('div',{className:'qlo-person-name'},r.recorder),
                     React.createElement('div',{className:'qlo-person-meta'},
-                      'รหัส '+r.recorderId+' · เบอร์ภายใน '+r.recorderExt)
+                      'รหัส '+r.recorderId+' · เบอร์โทร '+r.recorderExt)
                   ),
                   React.createElement('td',null,r.picked?r.picked+' ข้อเสนอ':'—'),
                   React.createElement('td',null,r.lineAdded?r.lineAdded+' รายการ':'—'),
