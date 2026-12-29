@@ -9,7 +9,7 @@ const SO_IS_ADMIN=(typeof window!=='undefined'&&new URLSearchParams(window.locat
 
 const STATUS_MAP={
   reported:{label:'รายงานแล้ว',color:'success'},
-  not_reported:{label:'ยังไม่รายงาน',color:'gray'},
+  not_reported:{label:'รอรายงานผล',color:'gray'},
   overdue:{label:'รายงานเกินกำหนด',color:'error'}
 };
 
@@ -55,18 +55,18 @@ const SLA_MONTH_INDEX={};
 SLA_MONTHS_TH.forEach((m,i)=>{SLA_MONTH_INDEX[m]=i;});
 
 // ผ่าน/ไม่ผ่าน คำนวณจากผลการดำเนินงานเทียบค่าเป้าหมายของเดือนนั้น ไม่ได้เก็บซ้ำไว้ในข้อมูล
-// ยังไม่รายงานผล = ยังตัดสินไม่ได้ จึงแสดงขีด
+// รอรายงานผล = ยังตัดสินไม่ได้ จึงแสดงขีด
 function slaPerf(it){
   if(it.result===null||it.result===undefined)return null;
   return it.result>=it.target?'pass':'fail';
 }
 
-// รวม "ยังไม่รายงาน" ไว้ในคอลัมน์เดียวกับ ทันเวลา/ไม่ทันเวลา เพราะทั้งสามค่าเป็นคำตอบ
+// รวม "รอรายงานผล" ไว้ในคอลัมน์เดียวกับ ทันเวลา/ไม่ทันเวลา เพราะทั้งสามค่าเป็นคำตอบ
 // ของคำถามเดียวกันว่า "ส่งรายงานเดือนนี้หรือยัง และทันกำหนดไหม"
 const REPORT_STATUS={
   reported:{label:'ทันเวลา',color:'success'},
   overdue:{label:'ไม่ทันเวลา',color:'error'},
-  not_reported:{label:'ยังไม่รายงาน',color:'gray'}
+  not_reported:{label:'รอรายงานผล',color:'gray'}
 };
 const PERF_STATUS={pass:{label:'ผ่าน',color:'success'},fail:{label:'ไม่ผ่าน',color:'error'}};
 
@@ -101,7 +101,7 @@ function byTime(a,b){
 
 // ผลรวมร้อยละการดำเนินงานของสายงาน — ช่องสุดท้ายของแบบฟอร์มรายงานผล SLA รายเดือน
 //   ความครบถ้วนของการรายงาน = รายการที่รายงานแล้ว (ทันเวลาหรือไม่ก็นับ) ÷ รายการทั้งหมดของสายงานในเดือนนั้น
-//   การบรรลุค่าเป้าหมาย    = รายการที่ผลถึงค่าเป้าหมาย ÷ รายการทั้งหมด (รายการที่ยังไม่รายงานนับเป็นยังไม่บรรลุ
+//   การบรรลุค่าเป้าหมาย    = รายการที่ผลถึงค่าเป้าหมาย ÷ รายการทั้งหมด (รายการที่รอรายงานผลนับเป็นยังไม่บรรลุ
 //                            ไม่ได้ตัดออกจากตัวหาร ไม่งั้นยิ่งไม่รายงานยิ่งได้คะแนนดี)
 //   ผลรวม = ค่าเฉลี่ยน้ำหนักเท่ากัน 50/50 ของสองค่าข้างบน
 // ฐานคือทุกรายการของสายงานนั้น ไม่ขึ้นกับว่ากำลังกรองหน่วยงานใดอยู่ ตัวเลขจึงไม่เปลี่ยนตามมุมมอง
@@ -280,7 +280,7 @@ function ListSection({data,year,setYear,showAll}){
             React.createElement('th',{key:'l0',rowSpan:2},'Level 0: กระบวนการทำงานที่สำคัญ (Key Work Process)'),
             React.createElement('th',{key:'l1',rowSpan:2},'Level 1: กระบวนการทำงาน (Work Process)'),
             React.createElement('th',{key:'l2',rowSpan:2},'Level 2: งาน (Job)'),
-            React.createElement('th',{key:'sla',rowSpan:2},'ข้อตกลงการให้บริการ (SLA)'),
+            React.createElement('th',{key:'sla',rowSpan:2},'ข้อตกลงระดับการให้บริการ (SLA)'),
             !showAll&&React.createElement('th',{key:'unit',colSpan:3,className:'oslatable-th-group'},'หน่วยงานรับผิดชอบ'),
             React.createElement('th',{rowSpan:2},'ค่าเป้าหมายการดำเนินงาน'),
             React.createElement('th',{rowSpan:2},'ผลการดำเนินงาน'),

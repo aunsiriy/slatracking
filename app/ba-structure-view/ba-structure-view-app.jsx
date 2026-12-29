@@ -53,7 +53,7 @@ function ViewSlaCard({item}){
       React.createElement(Badge,{label:item.status==='active'?'ใช้งาน':'ปิดใช้งาน',type:'pill-color',color:item.status==='active'?'success':'gray',size:'sm'})
     ),
     !item.level2&&item.name&&item.name!=='-'&&React.createElement('div',null,React.createElement('span',{className:'bv-field-label'},'ตัวชี้วัดกระบวนการ'),React.createElement('h4',{className:'bv-card-title'},item.name)),
-    item.slaAgreement&&React.createElement('div',null,React.createElement('span',{className:'bv-field-label'},'ข้อตกลงการให้บริการ (SLA)'),React.createElement('div',{className:'bv-card-agreement'},item.slaAgreement)),
+    item.slaAgreement&&React.createElement('div',null,React.createElement('span',{className:'bv-field-label'},'ข้อตกลงระดับการให้บริการ (SLA)'),React.createElement('div',{className:'bv-card-agreement'},item.slaAgreement)),
     React.createElement('div',{className:'bv-card-meta-grid'},
       React.createElement('div',null,React.createElement('span',{className:'bv-field-label'},'หน่วยงานรับผิดชอบ'),React.createElement('div',null,item.owner)),
       React.createElement('div',null,React.createElement('span',{className:'bv-field-label'},'ค่าเฉลี่ยเป้าหมาย'),React.createElement('div',null,avg!==null?avg:'—')),

@@ -44,8 +44,8 @@ button{font-family:inherit}
 .period-box{position:relative;border:1px solid var(--pea-border-secondary);border-radius:10px;background:#fff;padding:10px 8px;display:flex;flex-direction:column;gap:4px;min-height:74px;width:100%;font-family:inherit;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
 .period-box:hover:not(.is-current){border-color:var(--pea-border-brand)}
 /* สีของการ์ด = สถานะการรายงานของเดือนนั้นเท่านั้น (6 สถานะ ชุดเดียวกับคำอธิบายสัญลักษณ์ด้านบน)
-   เขียว = ส่งแล้ว · เหลือง = ส่งแล้วเลยกำหนด · ส้ม = ยังไม่รายงานและเลยกำหนด
-   ฟ้า = ยังไม่รายงานแต่ยังอยู่ในกำหนด · เทา = ค้างเดือนก่อนหน้า · เส้นประ = ยังไม่ถึงรอบ
+   เขียว = ส่งแล้ว · เหลือง = ส่งแล้วเลยกำหนด · ส้ม = รอรายงานผลและเลยกำหนด
+   ฟ้า = รอรายงานผลแต่ยังอยู่ในกำหนด · เทา = ค้างเดือนก่อนหน้า · เส้นประ = ยังไม่ถึงรอบ
    ผ่าน/ไม่ผ่านเกณฑ์ SLA ไม่อยู่ในสีการ์ด แต่อยู่ที่สีตัวอักษรของบรรทัดล่าง (.period-box-sub--pass/fail) */
 .period-box--submitted{background:var(--pea-utility-success-50);border-color:var(--pea-utility-success-200)}
 .period-box--submitted .period-box-metric{color:var(--pea-fg-success-primary)}
@@ -150,7 +150,6 @@ button{font-family:inherit}
 .panel-status-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:4px}
 .panel-status-pair{display:flex;align-items:center;gap:8px;font-size:12.5px}
 .panel-status-label{color:var(--pea-text-tertiary)}
-.panel-status-due{display:flex;align-items:center;gap:5px;color:var(--pea-text-tertiary);margin-left:auto}
 /* Reference info about the item itself (target/customer/source, status) — a tinted, bordered
    section that reads as "about this item", never as a row of fields waiting to be filled in. */
 .panel-ref-section{background:var(--pea-bg-secondary);border:1px solid var(--pea-border-tertiary);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}

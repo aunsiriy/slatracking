@@ -245,7 +245,7 @@ function SlaCard({item,onEdit,onDelete}){
       React.createElement(SmBadge,{label:item.status==='active'?'ใช้งาน':'ปิดใช้งาน',type:'pill-color',color:item.status==='active'?'success':'gray',size:'sm'})
     ),
     !item.level2&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ตัวชี้วัดกระบวนการ'),React.createElement('h4',{className:'sla-card-title'},item.name)),
-    item.slaAgreement&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ข้อตกลงการให้บริการ (SLA)'),React.createElement('div',{className:'sla-card-agreement'},item.slaAgreement)),
+    item.slaAgreement&&React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ข้อตกลงระดับการให้บริการ (SLA)'),React.createElement('div',{className:'sla-card-agreement'},item.slaAgreement)),
     React.createElement('div',{className:'sla-card-meta-grid'},
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'หน่วยงานรับผิดชอบ'),React.createElement('div',null,item.owner)),
       React.createElement('div',null,React.createElement('span',{className:'report-field-label'},'ค่าเฉลี่ยเป้าหมาย'),React.createElement('div',null,avg!==null?avg+'%':'—')),

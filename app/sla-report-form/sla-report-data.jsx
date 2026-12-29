@@ -87,7 +87,7 @@ function genHistory(item,labels,monthNums){
  });
 }
 
-// Report-status model: exactly 3 values — not_reported / overdue / submitted (ยังไม่รายงาน /
+// Report-status model: exactly 3 values — not_reported / overdue / submitted (รอรายงานผล /
 // รายงานเกินกำหนด / รายงานแล้ว). There is no separate "returned/ถูกคืนแก้ไข" status: a
 // confirmed item can simply be edited again by anyone on its authorizedPreparers list — see
 // ReportPanel's edit-after-confirm flow. Pass/fail (ผลลัพธ์) stays a wholly separate axis,
@@ -142,7 +142,7 @@ const SLA_REPORT_ITEMS=SLA_REPORT_ITEMS_RAW.map(it=>{
 });
 // ประวัติการรายงานของทุกรายการต้องเป็น "ส่งแล้วต่อเนื่องจากต้นปี แล้วตามด้วยรอบที่ยังไม่ส่งท้ายสุด" เท่านั้น
 // เพราะยืนยันส่งเดือนถัดไปไม่ได้จนกว่าเดือนก่อนหน้าจะส่งครบ (กติกาข้อ 23) ช่องว่างกลางทางจึงเกิดขึ้นจริงไม่ได้
-// (เคย seed ให้รอบ มี.ค. เป็น "ยังไม่รายงาน" ทั้งที่ เม.ย./พ.ค. ส่งแล้ว ซึ่งขัดกับกติกาตัวเอง — เอาออกแล้ว)
+// (เคย seed ให้รอบ มี.ค. เป็น "รอรายงานผล" ทั้งที่ เม.ย./พ.ค. ส่งแล้ว ซึ่งขัดกับกติกาตัวเอง — เอาออกแล้ว)
 // มิ.ย. 2569 เป็นรอบที่ "ค้างส่ง" — ยังไม่เคยกดยืนยันส่ง จึงต้องลบผลออกจากประวัติของทุกรายการ
 // ไม่งั้นตารางประวัติจะบอกว่ารายงานไปแล้วทั้งที่การ์ดรอบบอกว่ายังค้าง
 SLA_REPORT_ITEMS.forEach(it=>{it.history[5]={...it.history[5],reported:false,confirmedAt:null};});

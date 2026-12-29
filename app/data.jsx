@@ -40,7 +40,7 @@ const ACTIVITY_ALL = [
 {id:14,actor:'ฝ่ายบริการลูกค้า เขต 2 (ภาคกลาง)',action:'คืนแก้ไขรายงาน',target:'"เวลาตอบสนอง Call Center 1129" — ข้อมูลไม่ครบรอบเดือน',statusKey:'returned',time:'13 วันที่แล้ว',audience:['admin','manager']},
 {id:15,actor:'กนอ.',action:'เปิดรอบรายงาน',target:'มิถุนายน 2569',statusKey:'not_reported',time:'15 วันที่แล้ว',audience:['admin','manager','province','branch']},
 {id:16,actor:'ฝ่ายปฏิบัติการเขต 4',action:'บันทึกร่างรายงาน SLA',target:'"อัตราไฟดับเฉลี่ยต่อราย (SAIFI)"',statusKey:'draft',time:'16 วันที่แล้ว',audience:['admin','manager']},
-{id:17,actor:'กนอ.',action:'แก้ไข SLA Master',target:'เพิ่มข้อตกลงการให้บริการใหม่ 3 รายการในกระบวนการ E5.1',statusKey:'locked',time:'18 วันที่แล้ว',audience:['admin']},
+{id:17,actor:'กนอ.',action:'แก้ไข SLA Master',target:'เพิ่มข้อตกลงระดับการให้บริการใหม่ 3 รายการในกระบวนการ E5.1',statusKey:'locked',time:'18 วันที่แล้ว',audience:['admin']},
 {id:18,actor:'ผู้บริหารกอง · วิภา รักงาน',action:'มอบหมายผู้รับผิดชอบ SLA',target:'กระบวนการ C7.4 จัดการข้อร้องเรียนลูกค้า',statusKey:'resubmitted',time:'20 วันที่แล้ว',audience:['admin','manager']},
 {id:19,actor:'ระบบ',action:'แจ้งเตือนใกล้ครบกำหนดส่ง',target:'รอบมิถุนายน 2569 เหลือเวลา 3 วัน',statusKey:'not_reported',time:'22 วันที่แล้ว',audience:['admin','manager','province','branch']},
 {id:20,actor:'กนอ.',action:'ล็อกข้อมูลรอบรายงาน',target:'พฤษภาคม 2569',statusKey:'locked',time:'30 วันที่แล้ว',audience:['admin','manager']}
